@@ -30,9 +30,11 @@ const BONUS_PLAYLISTS = {
 // ==========================================================================
 const LEVEL_CONFIG = [
     { mode: 'range', min: 1, max: 10 },
-    { mode: 'range', min: 10, max: 15 },
-    { mode: 'range', min: 15, max: 20 },
-    { mode: 'range', min: 1, max: 30 },
+    { mode: 'range', min: 10, max: 20 },
+    { mode: 'range', min: 20, max: 30 },
+    { mode: 'range', min: 30, max: 40 },
+    { mode: 'range', min: 40, max: 50 },
+    //{ mode: 'range', min: 1, max: 30 },
  //   { mode: 'list', numbers: [1, 2, 3, 4] },
  //   { mode: 'list', numbers: [10, 11, 12, 13, 14, 15] },
     { mode: 'range', min: 1, max: 19 }
