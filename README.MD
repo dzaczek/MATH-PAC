@@ -45,7 +45,7 @@ chmod +x getsound.sh
 
 ```
 
-*This script downloads numbers 1-39 and error messages for all 4 languages.*
+*This script downloads numbers 1-500 and error messages for all 4 languages.*
 
 ### 3. Run Local Server
 
