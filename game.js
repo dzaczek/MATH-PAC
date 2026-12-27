@@ -1,3 +1,7 @@
+import { adventureMap, setupVoice, lesson, announceExit, explain, pronounce, profile, win, quiet, friendIcon, save } from './lessons.js';
+let inLesson=false, lastGuide='', guideTime=0;
+import { createCourse } from './course.js';
+let course, jump=false, collecting=false;
 import * as THREE from 'three';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
@@ -9,7 +13,7 @@ import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 const ENABLE_BONUSES = false;
 const BONUS_TIME_SECONDS = 65;
 // Prędkość w jednostkach na sekundę (wcześniej było 0.05 na klatkę, przy 60fps ~3.0)
-const PACMAN_SPEED = 3.5; 
+const PACMAN_SPEED = 7.5;
 const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 800;
 
 // 📺 KONFIGURACJA FILMÓW
@@ -28,39 +32,23 @@ const BONUS_PLAYLISTS = {
 // ==========================================================================
 // 🧩 KONFIGURACJA POZIOMÓW (TWOJA NOWA LISTA)
 // ==========================================================================
-const LEVEL_CONFIG = [
-  //  { mode: 'range', min: 1, max: 10 },
-   // { mode: 'range', min: 10, max: 20 },
-   // { mode: 'range', min: 20, max: 30 },
-   // { mode: 'range', min: 30, max: 40 },
-   // { mode: 'range', min: 40, max: 50 },
-     { mode: 'range', min: 50, max: 60 },
-     { mode: 'range', min: 60, max: 70 },
-     { mode: 'range', min: 80, max: 90 },
-     { mode: 'range', min: 90, max: 100 },
-     { mode: 'range', min: 100, max: 110 },
-     { mode: 'range', min: 110, max: 120},
-     { mode: 'range', min: 120, max: 150 },
-     { mode: 'range', min: 150, max: 200 },
-     { mode: 'range', min: 200, max: 250 }
+const STAGES = 500;
+const saveKey = 'math-pac-stage';
+const stageInput = document.getElementById('stage');
+try { stageInput.value = localStorage.getItem(saveKey) || 1; } catch {}
+function selectedStage() {
+    return Math.max(1, Math.min(STAGES, Math.trunc(Number(stageInput.value)) || 1));
+}
+function previewStage() {
+    const n = selectedStage();
+    document.getElementById('range').textContent = ((n-1)*10+1)+'–'+n*10;
+}
+stageInput.addEventListener('input', previewStage);
+previewStage();
+adventureMap(stageInput,previewStage);
+setupVoice();
+document.getElementById('home').onclick=()=>{quiet();location.reload();};
 
-
-
-
-
-
-    //{ mode: 'range', min: 1, max: 30 },
- //   { mode: 'list', numbers: [1, 2, 3, 4] },
- //   { mode: 'list', numbers: [10, 11, 12, 13, 14, 15] },
-   // { mode: 'range', min: 1, max: 19 }
-];
-
-const SCENE_SIZE = 18;
-// const PACMAN_SPEED = 0.05; // USUNIĘTE - przeniesione wyżej jako stała "na sekundę"
-const SAFE_SPAWN_DISTANCE = 5.0;
-const MIN_NUMBER_SPACING = 2.5;
-
-// Ustawienia Kamery
 const BASE_CAMERA_POS = { x: 0, y: 14, z: 14 }; // Pozycja wyjściowa
 
 // ==========================================================================
@@ -137,7 +125,7 @@ function loadYouTubeAPI() {
 // 🎮 INICJALIZACJA GRY
 // ==========================================================================
 function init() {
-    loadYouTubeAPI();
+    if(ENABLE_BONUSES) loadYouTubeAPI();
 
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x202025);
@@ -176,16 +164,15 @@ function init() {
     }
     scene.add(dirLight);
 
-    const floorGeometry = new THREE.PlaneGeometry(SCENE_SIZE, SCENE_SIZE);
-    const floorMaterial = new THREE.MeshStandardMaterial({ color: 0x444444, side: THREE.DoubleSide });
-    const floor = new THREE.Mesh(floorGeometry, floorMaterial);
-    floor.rotation.x = -Math.PI / 2;
-    if (!IS_MOBILE) floor.receiveShadow = true;
-    scene.add(floor);
-
-    const gridHelper = new THREE.GridHelper(SCENE_SIZE, SCENE_SIZE / 2, 0x000000, 0x555555);
-    scene.add(gridHelper);
-
+    window.addEventListener('resize', () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+    });
+    window.addEventListener('blur', () => {
+        for (const key of Object.keys(keys)) keys[key] = false;
+        jump = false;
+    });
     const loader = new FontLoader();
     
     // Funkcja pomocnicza do pokazania menu
@@ -223,7 +210,12 @@ function init() {
     );
 
     window.addEventListener('keydown', (e) => {
-        if(gameState.bonusActive) return;
+        if(gameState.bonusActive || inLesson || !gameState.active) return;
+        if(e.target instanceof HTMLButtonElement && (e.code==='Enter'||(e.code==='Space' && e.target.matches(':focus-visible')))) return;
+        if (e.code === 'Space' && gameState.active) {
+            e.preventDefault();
+            if (!e.repeat) jump = true;
+        }
         handleInput(e.code, true);
         if (e.code === 'KeyH') {
             gameState.hintsEnabled = !gameState.hintsEnabled;
@@ -238,6 +230,7 @@ function init() {
 }
 
 function handleInput(code, isPressed) {
+    if(code==='Space') keys.glide=isPressed;
     if (code === 'KeyW' || code === 'ArrowUp') keys.w = isPressed;
     if (code === 'KeyS' || code === 'ArrowDown') keys.s = isPressed;
     if (code === 'KeyA' || code === 'ArrowLeft') keys.a = isPressed;
@@ -312,12 +305,12 @@ class Pacman {
         if (keys.a) this.velocity.x = -moveSpeed;
         if (keys.d) this.velocity.x = moveSpeed;
 
-        this.pivot.position.x += this.velocity.x;
-        this.pivot.position.z += this.velocity.z;
-
-        const boundary = SCENE_SIZE / 2 - 0.6;
-        this.pivot.position.x = Math.max(-boundary, Math.min(boundary, this.pivot.position.x));
-        this.pivot.position.z = Math.max(-boundary, Math.min(boundary, this.pivot.position.z));
+        if (this.velocity.x && this.velocity.z) {
+            this.velocity.x *= Math.SQRT1_2;
+            this.velocity.z *= Math.SQRT1_2;
+        }
+        collecting = course.move(this.pivot.position, this.velocity, jump, dt, keys.glide);
+        jump = false;
 
         if (this.velocity.x !== 0 || this.velocity.z !== 0) {
             const angle = Math.atan2(this.velocity.x, this.velocity.z);
@@ -337,59 +330,38 @@ class Pacman {
 
 // --- CYFERKI ---
 class NumberObj {
-    constructor(value) {
+    constructor(value, slot) {
         this.value = value;
         const geometry = new TextGeometry(value.toString(), {
             font: font, size: 0.7, height: 0.2, curveSegments: 8,
         });
         geometry.center();
         this.material = new THREE.MeshStandardMaterial({ color: 0xff0000 });
-    this.mesh = new THREE.Mesh(geometry, this.material);
-    if(!IS_MOBILE) this.mesh.castShadow = true;
-    this.mesh.position.y = 0.8;
-    this.mesh.rotation.x = -Math.PI / 5;
-        this.respawn();
+        this.mesh = new THREE.Mesh(geometry, this.material);
+        if(!IS_MOBILE) this.mesh.castShadow = true;
+        const backing = new THREE.Mesh(
+            new THREE.BoxGeometry(0.56 + String(value).length * .55, 1.15, .12),
+            new THREE.MeshBasicMaterial({color:0x122239})
+        );
+        backing.position.z = -.21;
+        this.mesh.add(backing);
+        this.backing = backing;
+        this.base = slot.y + .95;
+        this.mesh.position.set(slot.x, this.base, slot.z);
+        this.mesh.rotation.x = -Math.PI / 3;
         scene.add(this.mesh);
     }
 
-    respawn() {
-        let isValid = false;
-        let attempts = 0;
-        while (!isValid && attempts < 100) {
-            const x = (Math.random() - 0.5) * (SCENE_SIZE - 4);
-            const z = (Math.random() - 0.5) * (SCENE_SIZE - 4);
-            let safe = true;
-            if (pacman && pacman.pivot) {
-                const dx = pacman.pivot.position.x - x;
-                const dz = pacman.pivot.position.z - z;
-                if (Math.sqrt(dx*dx + dz*dz) < SAFE_SPAWN_DISTANCE) safe = false;
-            }
-            if (safe) {
-                for (const other of numbersOnBoard) {
-                    if (other === this) continue;
-                    const dx = other.mesh.position.x - x;
-                    const dz = other.mesh.position.z - z;
-                    if (Math.sqrt(dx*dx + dz*dz) < MIN_NUMBER_SPACING) {
-                        safe = false;
-                        break;
-                    }
-                }
-            }
-            if (safe) {
-                this.mesh.position.x = x;
-                this.mesh.position.z = z;
-                isValid = true;
-            }
-            attempts++;
-        }
-        if (!isValid) {
-            this.mesh.position.x = (Math.random() - 0.5) * (SCENE_SIZE - 2);
-            this.mesh.position.z = (Math.random() - 0.5) * (SCENE_SIZE - 2);
-        }
+    dispose() {
+        scene.remove(this.mesh);
+        this.backing.geometry.dispose();
+        this.backing.material.dispose();
+        this.mesh.geometry.dispose();
+        this.material.dispose();
     }
 
-    makeGreen() { this.material.color.set(0x00ff00); this.material.emissive.set(0x004400); }
-    makeRed() { this.material.color.set(0xff0000); this.material.emissive.set(0x000000); }
+    makeGreen() { this.material.color.set(0x72ff65); this.material.emissive.set(0x369c24); }
+    makeRed() { this.material.color.set(0xffedc4); this.material.emissive.set(0x684930); }
 }
 
 // --- LOGIKA GRY ---
@@ -430,42 +402,75 @@ window.addEventListener('init-game', (e) => {
     gameState.cameraZoom = 1.0; // Reset zoomu przy starcie
     document.getElementById('overlay').style.display = 'none';
     document.getElementById('hud').style.display = 'flex';
+    document.querySelectorAll('#tools button').forEach(button=>button.addEventListener('pointerdown',e=>e.preventDefault()));
     updateHud();
-    if (!pacman) pacman = new Pacman();
+    if (!pacman) {
+        pacman = new Pacman();
+        if(profile.hat){
+            const color=[0,0x39487e,0xffab22,0xdd4945][profile.hat];
+            const cap=new THREE.Mesh(new THREE.CylinderGeometry(.3,.34,.33,16),new THREE.MeshStandardMaterial({color}));
+            cap.position.y=.66;
+            pacman.body.add(cap);
+            const brim=new THREE.Mesh(new THREE.CylinderGeometry(.47,.47,.06,18),cap.material);
+            brim.position.y=.52;
+            pacman.body.add(brim);
+        }
+    }
     else {
         pacman.pivot.position.set(0, pacman.radius + 0.2, 0);
         pacman.pivot.rotation.set(0,0,0);
     }
-    startLevel(0);
+    startLevel(selectedStage()-1);
     animate();
 });
 
 function startLevel(idx) {
     clearBonusTimers();
     gameState.levelIndex = idx;
-    if (idx >= LEVEL_CONFIG.length) {
-        alert("GRATULACJE! KONIEC GRY!");
+    if (idx >= STAGES) {
+        alert("Brawo! Ostatnia liczba to 5000!");
         location.reload();
         return;
     }
-    numbersOnBoard.forEach(n => scene.remove(n.mesh));
+    course?.dispose();
+    course = createCourse(scene, idx,friendIcon(),()=>{
+        if(!profile.gems.includes(idx))profile.gems.push(idx);
+        save();
+        showFeedback('💎 Pisklak uratowany!','#98ffda');
+        explain('Brawo! Pisklak jest wolny. W domku możesz wybrać go jako towarzysza.');
+        guideTime=performance.now()+6200;
+        updateHud();
+    });
+    inLesson=true;
+    document.body.classList.add('in-lesson');
+    for(const k of Object.keys(keys))keys[k]=false;
+    jump=false;
+    collecting=false;
+    lastGuide='';
+    guideTime=0;
+    pacman.pivot.position.copy(course.spawn);
+    updateCamera(1);
+    numbersOnBoard.forEach(n => n.dispose());
     numbersOnBoard.length = 0;
-    const config = LEVEL_CONFIG[idx];
-    gameState.objectives = [];
-    if (config.mode === 'range') {
-        for (let i = config.min; i <= config.max; i++) {
-            gameState.objectives.push(i);
-        }
-    } else if (config.mode === 'list') {
-        gameState.objectives = [...config.numbers];
-    }
+    try { localStorage.setItem(saveKey, String(idx+1)); } catch {}
+    gameState.objectives = Array.from({length:10},(_,i)=>idx*10+i+1);
+    document.getElementById('world').textContent = course.name;
     gameState.currentObjIndex = 0;
     gameState.objectives.forEach(val => {
-        const num = new NumberObj(val);
+        const num = new NumberObj(val, course.slots[numbersOnBoard.length]);
         numbersOnBoard.push(num);
     });
     highlightTarget();
     updateHud();
+    lesson(idx,()=>{
+        inLesson=false;
+        updateHud();
+        document.body.classList.remove('in-lesson');
+        document.activeElement?.blur();
+        lastGuide=course.guide(pacman.pivot.position,true);
+        guideTime=performance.now()+4000;
+        explain('Zbieraj liczby po kolei, od '+gameState.objectives[0]+' do '+gameState.objectives.at(-1)+'. '+course.instructions);
+    });
 }
 
 function highlightTarget() {
@@ -479,11 +484,21 @@ function highlightTarget() {
 }
 
 function checkCollisions() {
-    if (!gameState.active || gameState.bonusActive) return;
+    if (inLesson || !gameState.active || gameState.bonusActive) return;
+    if (course.exitOpen) {
+        if (!course.enterExit(pacman.pivot.position)) return;
+        if (ENABLE_BONUSES) return triggerBonus();
+        showFeedback(win(gameState.levelIndex), "#ffdf63");
+        for (let i=-1;i<=1;i++) course.burst(course.exitPoint.clone().add(new THREE.Vector3(i*2,2,0)));
+        setTimeout(() => startLevel(gameState.levelIndex + 1), 3600);
+        return;
+    }
     for (let i = 0; i < numbersOnBoard.length; i++) {
         const numObj = numbersOnBoard[i];
         const dist = pacman.pivot.position.distanceTo(numObj.mesh.position);
-        if (dist < 1.2) {
+        if (dist > 1.35) numObj.ignore = false;
+        if (dist < 1.1 && !collecting) numObj.ignore = true;
+        if (dist < 1.1 && collecting && (!numObj.ignore || numObj.value === getCurrentTarget())) {
             handleCollision(numObj, i);
             break;
         }
@@ -494,25 +509,28 @@ function handleCollision(numObj, index) {
     if (gameState.bonusActive) return;
     const targetVal = getCurrentTarget();
     if (numObj.value === targetVal) {
-        playSound(numObj.value);
-        scene.remove(numObj.mesh);
+        course.advance();
+        course.burst(numObj.mesh.position);
+        numObj.dispose();
         numbersOnBoard.splice(index, 1);
         gameState.currentObjIndex++;
 
         if (gameState.currentObjIndex >= gameState.objectives.length) {
-            if (ENABLE_BONUSES) {
-                triggerBonus();
-            } else {
-                showFeedback("POZIOM UKOŃCZONY!", "#0f0");
-                setTimeout(() => startLevel(gameState.levelIndex + 1), 2000);
-            }
+            announceExit(numObj.value, gameState.lang, 'Wszystkie liczby zebrane! '+course.exitHint);
         } else {
+            playSound(numObj.value);
             highlightTarget();
         }
     } else {
+        numObj.ignore = true;
+        if(!profile.challenge) {
+            const advice='Teraz znajdź liczbę '+targetVal+'.';
+            showFeedback(advice,'#ffe792');
+            explain(advice);
+            return;
+        }
         playSound('wrong');
         gameState.lives--;
-        numObj.respawn();
         let errorMsg = "ERROR";
         const isSmall = numObj.value < 10;
         if (gameState.lang === 'pl') errorMsg = isSmall ? "ZŁA CYFRA!" : "ZŁA LICZBA!";
@@ -531,37 +549,32 @@ function handleCollision(numObj, index) {
 function updateCamera(dt) {
     if (!pacman || !camera) return;
 
-    // Pobieramy pozycję Pacmana
-    const pacX = pacman.pivot.position.x;
-    const pacZ = pacman.pivot.position.z;
-
-    // --- ŚLEDZENIE W OSI X (Lewo/Prawo) ---
-    // Kamera podąża za Pacmanem, ale z lekkim opóźnieniem i nie 1:1,
-    // żeby zachować perspektywę całej planszy.
-    // Mnożnik 0.6 oznacza, że kamera przesuwa się o 60% tego co Pacman.
-    const targetX = pacX * 0.6;
-
-    // --- ŚLEDZENIE W OSI Z (Głębokość) I ZOOM ---
-    // Jeśli Pacman idzie w stronę kamery (Z > 0), kamera odjeżdża
-    const zoomOffset = Math.max(0, pacZ * 0.8);
-
-    // Uwzględniamy manualny zoom (pinch)
-    const currentZoom = gameState.cameraZoom;
-
-    // Obliczamy docelowe pozycje
-    // Base positions są skalowane przez currentZoom
-    const targetZ = (BASE_CAMERA_POS.z * currentZoom) + zoomOffset;
-    const targetY = (BASE_CAMERA_POS.y * currentZoom) + (zoomOffset * 0.3);
-
-    // Płynna interpolacja (Lerp) niezależna od FPS
-    // Wzór: a += (b - a) * (1 - Math.exp(-speed * dt))
-    // Uproszczony Lerp: factor * dt * speed
-    const lerpSpeed = 5.0; // Prędkość podążania kamery
-    const factor = Math.min(1.0, dt * lerpSpeed);
-
-    camera.position.x += (targetX - camera.position.x) * factor;
-    camera.position.z += (targetZ - camera.position.z) * factor;
-    camera.position.y += (targetY - camera.position.y) * factor;
+    const p = pacman.pivot.position;
+    const distance = gameState.cameraZoom * (camera.aspect < .85 ? 24 : 17);
+    const center = new THREE.Vector3(p.x, p.y, p.z - 2.5);
+    camera.position.lerp(center.clone().add(new THREE.Vector3(0,distance,distance*.72)), Math.min(1,dt*7));
+    camera.lookAt(center);
+    camera.updateMatrixWorld();
+    const pointer = document.getElementById('direction');
+    const guide = course.guide(p,gameState.hintsEnabled);
+    const target = course.exitOpen ? course.exitPoint : numbersOnBoard[0]?.mesh.position;
+    const hint = document.getElementById('hint');
+    hint.textContent = guide;
+    if(!inLesson && !window.speechSynthesis?.speaking && gameState.hintsEnabled && guide!==lastGuide && performance.now()>guideTime && numbersOnBoard.length){
+        lastGuide=guide;
+        guideTime=performance.now()+2300;
+        explain(course.describe(guide));
+    }
+    hint.hidden = !gameState.hintsEnabled;
+    pointer.style.color = course.exitOpen ? '#ffdf46' : '#63ff76';
+    pointer.hidden = !target || !gameState.hintsEnabled || course.finished;
+    if (!pointer.hidden) {
+        const pos = target.clone().project(camera);
+        if (course.exitOpen) pos.sub(p.clone().project(camera));
+        pointer.hidden = course.exitOpen ? p.distanceTo(target)<2 : Math.abs(pos.x)<.88 && Math.abs(pos.y)<.78;
+        const angle = Math.atan2(-pos.y*innerHeight,pos.x*innerWidth);
+        pointer.style.transform = 'translate(-50%, -50%) rotate('+angle+'rad) translateX(29vmin)';
+    }
 }
 
 // ==========================================================================
@@ -653,16 +666,7 @@ function endBonus(forceNext = false) {
 
 // --- UTILITIES ---
 function playSound(name) {
-    const audio = new Audio(`assets/sounds/${gameState.lang}/${name}.mp3`);
-    audio.volume = 0.8;
-    
-    // Jeśli mamy kontekst audio (mobile fix), podpinamy go
-    if (audioContext && audioContext.state === 'running') {
-        // Nie musimy nic robić dla zwykłego tagu Audio, ale samo resume() wyżej powinno pomóc.
-        // Ewentualnie Web Audio API wymagałoby source node, ale dla prostych dźwięków wystarczy resume().
-    }
-    
-    audio.play().catch(e => console.warn("Audio error (może zablokowane przez przeglądarkę?):", e));
+    pronounce(name,gameState.lang);
 }
 
 function showFeedback(text, color = '#fff') {
@@ -678,12 +682,13 @@ function showFeedback(text, color = '#fff') {
 }
 
 function updateHud() {
-    document.getElementById('level-disp').innerText = gameState.levelIndex + 1;
+    document.getElementById('level-disp').innerText = (gameState.levelIndex + 1)+'/500';
+    document.getElementById('progress').value = gameState.currentObjIndex;
     const currentTarget = getCurrentTarget();
-    document.getElementById('target-disp').innerText = currentTarget !== undefined ? currentTarget : "-";
+    document.getElementById('target-disp').innerText = course?.exitOpen ? "Portal" : currentTarget ?? "-";
     let hearts = "";
-    for(let i=0; i<gameState.lives; i++) hearts += "❤";
-    document.getElementById('lives-disp').innerText = hearts;
+    for(let i=0; i<gameState.lives; i++) hearts += "♥";
+    document.getElementById('lives-disp').innerText = profile.challenge?hearts:'⭐ '+profile.stars.length+' 💎 '+profile.gems.length;
 }
 
 function gameOver() {
@@ -696,17 +701,19 @@ function gameOver() {
 function animate() {
     requestAnimationFrame(animate);
 
-    const dt = clock.getDelta(); // Pobieramy czas od ostatniej klatki w sekundach
+    const dt = Math.max(.0001,Math.min(.04,clock.getDelta())); // Pobieramy czas od ostatniej klatki w sekundach
 
-    if(gameState.active && !gameState.bonusActive) {
-        pacman.update(dt);
+    if(gameState.active && !gameState.bonusActive && !inLesson) {
+        course.effects(dt);
+        if (!course.finished) pacman.update(dt);
+        course.follow(pacman.pivot,dt);
         // --- AKTUALIZACJA KAMERY ---
         updateCamera(dt);
     }
 
     const time = Date.now() * 0.002;
     numbersOnBoard.forEach(n => {
-        n.mesh.position.y = 0.8 + Math.sin(time + n.value) * 0.15;
+        n.mesh.position.y = n.base + Math.sin(time + n.value) * 0.15;
         n.mesh.rotation.y = Math.sin(time * 0.5 + n.value) * 0.2;
     });
 
