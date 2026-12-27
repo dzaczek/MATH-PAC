@@ -1,0 +1,524 @@
+/* Podniebne ogrody */
+body[data-kind='sky'] {
+  --ink: #144667;
+  --paper: #fffcf0;
+  --lift: 0 3px #8acbce, 0 6px 12px #14527145;
+  --aqua: linear-gradient(#42ddd5, #14b6bf);
+  --honey: linear-gradient(#ffeb82, #ffbd29);
+}
+body[data-kind='sky'] :is(#lesson, #ui-layer, #mobile-controls),
+body[data-kind='sky'].in-lesson #tools {
+  font-family: ui-rounded, 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
+}
+
+body[data-kind='sky'].in-lesson #tools {
+  inset: 9px 0 auto;
+  justify-content: center;
+  max-width: none;
+  gap: 7px;
+}
+body[data-kind='sky'].in-lesson #tools button {
+  border: 2px solid white;
+  border-radius: 22px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: var(--lift);
+  padding: 5px 10px;
+  min-height: 38px;
+}
+body[data-kind='sky'].in-lesson #voice-note {
+  position: absolute;
+  top: 100%;
+  border-radius: 10px;
+  font-size: 11px;
+}
+body[data-kind='sky'] #lesson {
+  background: linear-gradient(#238fc337, #07739942);
+  backdrop-filter: blur(7px);
+  color: var(--ink);
+}
+
+/* The illustration and door share a grid cell so the horizon stays level. */
+body[data-kind='sky'] .quest {
+  --arch: clamp(92px, 20vh, 156px);
+  --gap: clamp(8px, 1.8vh, 18px);
+  display: grid;
+  grid-template-areas: 'name' 'door' 'question' 'sum' 'keys' 'action';
+  --action: 50px;
+  --foot: 26px;
+  grid-template-rows: auto auto auto auto auto var(--action);
+  justify-items: center;
+  align-items: center;
+  gap: var(--gap);
+  position: relative;
+  width: min(94vw, 600px);
+  margin: 76px auto var(--foot);
+  padding: 0 min(4vw, 30px) var(--gap);
+  border: 5px solid white;
+  border-radius: 42px;
+  background: var(--paper);
+  box-shadow: 0 7px #98e3e3, 0 10px #329ca9, 0 22px 45px #12496760;
+}
+/* Leave room for Undo without shifting the keys after the first tap. */
+body[data-kind='sky'] .quest:has(#undo[hidden]):has(#enter[hidden]) {
+  grid-template-rows: auto auto auto auto auto 0;
+  margin-bottom: calc(var(--foot) + var(--action));
+}
+body[data-kind='sky'] #quest-name {
+  grid-area: name;
+  color: white;
+  background: #087c99;
+  font-size: clamp(14px, 3.8vw, 18px);
+  padding: 9px 22px;
+  border-radius: 30px;
+  border: 3px solid white;
+  box-shadow: 0 4px #096580;
+  margin-top: -20px;
+}
+body[data-kind='sky'] .quest::before {
+  content: '';
+  grid-area: door;
+  width: 100%;
+  height: 100%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 180'%3E%3Cpath fill='%23c9f5ff' d='M38 161a32 32 0 0 1 32-56 49 49 0 0 1 70-41c12-72 141-90 172-17 42-19 87 13 84 54 34-18 83 21 50 60Z'/%3E%3Cpath fill='white' d='M33 140q-2-26 25-26a28 28 0 0 1 54 3q29-1 29 23zm264-44q4-27 30-22a22 22 0 0 1 43-3q32-4 32 25z'/%3E%3Cg id='b'%3E%3Cpath fill='%231aaf89' d='M123 157Q68 65 144 129Q124 23 173 110L184 158Z'/%3E%3Cpath fill='%2381d646' d='M104 162Q54 109 122 137Q112 90 162 145L178 161Z'/%3E%3Cg fill='%23ff776b'%3E%3Ccircle cx='129' cy='120' r='8'/%3E%3Ccircle cx='116' cy='124' r='8'/%3E%3Ccircle cx='125' cy='133' r='8'/%3E%3C/g%3E%3Ccircle fill='%23fff492' cx='123' cy='125' r='5'/%3E%3Cpath fill='%23ffbd27' d='M123 30q2 15 14 17-11 0-14 16-2-15-14-16 12-2 14-17M83 64l4 8 7 3-7 3-4 8-3-8-7-3 7-3Z'/%3E%3C/g%3E%3Cuse href='%23b' transform='translate(480 0) scale(-1 1)'/%3E%3Cellipse cx='240' cy='161' rx='162' ry='14' fill='%23a6e76b'/%3E%3Cellipse cx='240' cy='161' rx='100' ry='11' fill='%2363bc56'/%3E%3C/svg%3E") center bottom / contain no-repeat;
+}
+body[data-kind='sky'] #door {
+  grid-area: door;
+  margin: calc(var(--arch) * .14) 0 calc(var(--arch) * .12);
+  width: var(--arch);
+  height: var(--arch);
+  border: calc(var(--arch) * .06) solid #ffcf5a;
+  border-radius: 50% 50% 6px 6px;
+  box-shadow: 0 0 0 3px #995138, 0 4px 0 3px #783f32;
+}
+body[data-kind='sky'] #door i {
+  background: repeating-linear-gradient(90deg, #117b93 0 5%, #59e7dc 6% 10%, #1bbcb9 14% 33.33%);
+  box-shadow: inset 0 0 0 2px #116b82, inset 0 8px 10px #0f609e75;
+}
+body[data-kind='sky'] #door i::after {
+  background: #0c7488;
+  box-shadow: 0 -2px #035476, 0 2px #78ffdb;
+}
+body[data-kind='sky'] #door-number {
+  top: 28%;
+  color: #793b19;
+  font-size: calc(var(--arch) * .39);
+  padding: 0;
+  width: 1.3em;
+  border-radius: 50%;
+  border-color: #fff3a7;
+  background: var(--honey);
+  box-shadow: 0 3px #e69824, 0 5px #ab582a;
+}
+body[data-kind='sky'] #door::before {
+  font-size: calc(var(--arch) * .56);
+}
+body[data-kind='sky'] #prompt {
+  grid-area: question;
+  margin: 0;
+  font-size: clamp(17px, min(3vh, 4vw), 23px);
+  min-height: 2.54em;
+  display: grid;
+  align-items: center;
+}
+body[data-kind='sky'] #equation {
+  grid-area: sum;
+  color: #007f8f;
+  font-size: clamp(29px, 5.2vh, 43px);
+  line-height: 1.1;
+  word-spacing: .1em;
+}
+body[data-kind='sky'] #answers {
+  grid-area: keys;
+  margin: 0 0 6px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+body[data-kind='sky'] #answers button {
+  font-size: clamp(26px, 4.7vh, 38px);
+  line-height: 1;
+  min-width: 0;
+  padding: 6px 0;
+  border: 2px solid #ffdd73;
+  border-radius: 18px;
+  color: #713e18;
+  background: var(--honey);
+  box-shadow: inset 0 2px #fff6ae, 0 4px #f99d1f, 0 6px #bf671d;
+}
+body[data-kind='sky'] #answers [data-item]::before {
+  content: '';
+  height: .71em;
+  font-size: inherit;
+  margin-bottom: 3px;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 34 22' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23975820' stroke-width='4' stroke-linecap='round' transform='rotate(-18 17 11)'%3E%3Ccircle cx='9' cy='11' r='6'/%3E%3Cpath d='M15 11h15v5m-6-5v4'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+body[data-kind='sky'] #answers button.chosen {
+  background: #006f78;
+  border-color: #39d6bb;
+  color: white;
+  transform: translateY(3px);
+  box-shadow: 0 3px #075565;
+}
+body[data-kind='sky'] #answers button.chosen::before {
+  content: '✓';
+  background: none;
+  font-size: .71em;
+  height: 1em;
+}
+body[data-kind='sky'] #answers button.clue:disabled {
+  outline: none;
+}
+body[data-kind='sky'] #answers button.clue:enabled,
+body[data-kind='sky'] #lesson button:focus-visible {
+  outline: 4px solid #006cb1;
+  outline-offset: 3px;
+}
+body[data-kind='sky'] #lesson :is(#undo, #enter) {
+  grid-area: action;
+  color: #096278;
+  background: #d7f6f1;
+  border: 0;
+  border-radius: 30px;
+  min-height: 42px;
+  padding: 8px 20px;
+}
+body[data-kind='sky'] #lesson #enter {
+  font-size: clamp(16px, 5vw, 20px);
+  background: #087d82;
+  color: white;
+  box-shadow: 0 4px #04516e;
+}
+body[data-kind='sky'] :is(#lesson, #tools, #hud) button:hover:enabled {
+  filter: brightness(1.07);
+}
+body[data-kind='sky'] #lesson button:active:enabled {
+  transform: translateY(3px);
+}
+
+@media (max-width: 550px) and (min-height: 501px), (max-width: 469px) {
+  body[data-kind='sky'].in-lesson #tools button {
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+  body[data-kind='sky'] .quest {
+    --arch: min(25vw, 15vh);
+    border-radius: 30px;
+  }
+  body[data-kind='sky'] #prompt {
+    min-height: 3.81em;
+  }
+  body[data-kind='sky'] #answers {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 9px;
+  }
+  body[data-kind='sky'] #answers button {
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 52px;
+  }
+  body[data-kind='sky'] #answers [data-item]::before {
+    width: 1.1em;
+    margin: 0;
+  }
+}
+@media (max-height: 620px) {
+  body[data-kind='sky'] .quest {
+    --gap: 7px;
+    --arch: min(16vh, 25vw);
+  }
+  body[data-kind='sky'] #prompt {
+    font-size: 16px;
+  }
+}
+@media (max-height: 550px) and (max-width: 469px) {
+  body[data-kind='sky'] .quest {
+    --arch: 13vh;
+    --gap: 5px;
+    --foot: 14px;
+    --action: 42px;
+    margin-top: 70px;
+  }
+  body[data-kind='sky'] #answers button {
+    min-height: 44px;
+    font-size: 23px;
+  }
+  body[data-kind='sky'] #prompt {
+    font-size: 15px;
+  }
+}
+@media (max-height: 500px) and (min-width: 470px) {
+  body[data-kind='sky'] .quest {
+    width: min(96vw, 820px);
+    --arch: min(24vh, 12vw);
+    --gap: 6px;
+    grid-template-areas: 'name name' 'door question' 'door sum' 'door keys' 'door action';
+    grid-template-columns: 30% 1fr;
+    --foot: 13px;
+    --action: 42px;
+    grid-template-rows: auto auto auto auto var(--action);
+    padding-inline: 12px;
+    margin-top: 70px;
+  }
+  body[data-kind='sky'] .quest:has(#undo[hidden]):has(#enter[hidden]) {
+    grid-template-rows: auto auto auto auto 0;
+  }
+  body[data-kind='sky'] #door {
+    margin: 0;
+    align-self: center;
+  }
+  body[data-kind='sky'] .quest::before {
+    height: calc(var(--arch) * 1.37);
+    width: 110%;
+  }
+  body[data-kind='sky'] #answers {
+    gap: 6px;
+  }
+  body[data-kind='sky'] #answers button {
+    padding: 3px 0;
+    font-size: 23px;
+    border-radius: 13px;
+  }
+  body[data-kind='sky'] #prompt {
+    font-size: 15px;
+  }
+  body[data-kind='sky'] #quest-name {
+    padding: 5px 16px;
+    font-size: 15px;
+  }
+  body[data-kind='sky'] #lesson #enter {
+    font-size: 17px;
+  }
+}
+
+@media (max-height: 500px) and (min-width: 470px) and (max-width: 560px) {
+  body[data-kind='sky'] .quest {
+    grid-template-columns: 25% 1fr;
+  }
+  body[data-kind='sky'] #prompt {
+    font-size: 14px;
+  }
+}
+
+/* The middle of the scene stays clear of the HUD. */
+body[data-kind='sky'] :is(#map, #view-buttons, #transport, #lives-disp) {
+  display: none;
+}
+body[data-kind='sky'] #hud {
+  align-items: center;
+  padding: clamp(8px, 2vmin, 20px);
+}
+body[data-kind='sky'] #hud .hud-item,
+body[data-kind='sky'] #hint {
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid white;
+  border-radius: 26px;
+  box-shadow: var(--lift);
+}
+body[data-kind='sky'] #hud #status {
+  color: #006f78;
+  padding: 6px 19px;
+  min-width: 0;
+  text-align: center;
+  font-weight: bold;
+}
+body[data-kind='sky'] #hud :is(#world, #status span, #target-label, #number-count) {
+  color: var(--ink);
+}
+body[data-kind='sky'] #hud #world {
+  font-size: clamp(14px, 1.5vw, 18px);
+}
+body[data-kind='sky'] #hud #objective {
+  grid-template-areas: 'goal label label' 'goal bar count';
+  grid-template-columns: auto minmax(64px, 1fr) auto;
+  padding: 5px 20px 5px 6px;
+  border-radius: 42px;
+  gap: 0 14px;
+  font-size: 18px;
+}
+body[data-kind='sky'] #hud #target-disp {
+  grid-area: goal;
+  display: grid;
+  place-items: center;
+  height: 52px;
+  min-width: 52px;
+  color: #793b19;
+  background: var(--honey);
+  box-shadow: inset 0 -3px #efa22a;
+  border-radius: 40px;
+  font-size: 34px;
+}
+body[data-kind='sky'] #hud .exit-ready #target-disp {
+  font-size: 17px;
+  padding-inline: 12px;
+}
+body[data-kind='sky'] #hud #target-label {
+  grid-area: label;
+  text-align: left;
+}
+body[data-kind='sky'] #hud #number-count {
+  grid-area: count;
+  display: block;
+  color: #056d79;
+  font-size: 13px;
+}
+body[data-kind='sky'] #progress-track {
+  grid-area: bar;
+  margin: 0;
+}
+body[data-kind='sky'] #progress {
+  height: 8px;
+  border: 0;
+  appearance: none;
+  border-radius: 9px;
+  background: #cef0ee;
+  overflow: hidden;
+}
+body[data-kind='sky'] #progress::-webkit-progress-bar {
+  background: #cef0ee;
+}
+body[data-kind='sky'] #progress::-webkit-progress-value {
+  background: #0abc9e;
+}
+body[data-kind='sky'] #progress::-moz-progress-bar {
+  background: #0abc9e;
+}
+body[data-kind='sky'] #progress-track i {
+  background: white;
+  border-color: #58abb9;
+}
+body[data-kind='sky'] #progress-track i.reached {
+  background: #ffdf57;
+  border-color: #d57917;
+}
+body[data-kind='sky'] #hud #pause {
+  border-radius: 50%;
+  color: white;
+  background: #087c99;
+  box-shadow: 0 4px #0f6080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0;
+}
+body[data-kind='sky'] #hud #pause::before {
+  content: '';
+  width: 5px;
+  height: 18px;
+  border-inline: 5px solid white;
+  border-radius: 2px;
+}
+body[data-kind='sky'] #hint {
+  font-weight: bold;
+  text-wrap: balance;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(85vw, 680px);
+}
+body[data-kind='sky'] #message-area {
+  background: #00647a;
+  border: 2px solid white;
+  box-shadow: var(--lift);
+  text-wrap: balance;
+}
+body[data-kind='sky'] .control-btn {
+  color: var(--ink);
+  background: #fffcf0e8;
+  border: 3px solid white;
+  box-shadow: var(--lift);
+}
+body[data-kind='sky'] #btn-jump {
+  background: var(--honey);
+  font-size: 32px;
+}
+body[data-kind='sky'] #mobile-controls .control-btn.active {
+  background: var(--aqua);
+  transform: translateY(3px);
+}
+@media (max-width: 1024px), (pointer: coarse), (max-height: 500px) {
+  body[data-kind='sky'] #hud #objective {
+    padding: 3px 14px 3px 3px;
+    grid-template-columns: auto minmax(51px, 1fr) auto;
+    gap: 0 9px;
+    font-size: 14px;
+  }
+  body[data-kind='sky'] #hud #target-disp {
+    height: 40px;
+    min-width: 40px;
+    font-size: 26px;
+  }
+  body[data-kind='sky'] #hud .exit-ready #target-disp {
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+  body[data-kind='sky'] #hud #number-count {
+    font-size: 12px;
+  }
+  body[data-kind='sky'] #hud #status {
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+  body[data-kind='sky'] #hint {
+    top: 70px;
+    bottom: auto;
+  }
+}
+@media (max-width: 620px) {
+  body[data-kind='sky'] #hud {
+    grid-template-columns: 1fr auto 1fr;
+  }
+  body[data-kind='sky'] #hud #world {
+    display: none;
+  }
+  body[data-kind='sky'] #hud #status {
+    padding: 8px;
+  }
+}
+@media (max-width: 380px) {
+  body[data-kind='sky'] #hud #status {
+    padding-inline: 5px;
+  }
+  body[data-kind='sky'] #hud #objective {
+    gap: 0 6px;
+    font-size: 12px;
+  }
+  body[data-kind='sky'] #hud .exit-ready #number-count {
+    display: none;
+  }
+}
+@media (max-height: 500px), (max-width: 380px) {
+  body[data-kind='sky'] #mobile-controls {
+    grid-template-columns: repeat(3, 50px);
+    grid-template-rows: repeat(2, 50px);
+    gap: 6px;
+    bottom: 12px;
+    right: 12px;
+  }
+  body[data-kind='sky'] .control-btn:not(#btn-jump) {
+    width: 50px;
+    height: 50px;
+  }
+  body[data-kind='sky'] #hint {
+    top: 66px;
+    padding: 4px 9px;
+  }
+  body[data-kind='sky'] #message-area {
+    top: 28%;
+    padding: 5px 10px;
+  }
+}
+
+@media (max-height: 500px) and (min-width: 470px) {
+  body[data-kind='sky'] #hint {
+    top: auto;
+    bottom: 10px;
+    max-width: calc(100vw - 295px);
+    left: calc(50% - 44px);
+  }
+}

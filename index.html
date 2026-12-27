@@ -1,305 +1,179 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Math Pacman 3D</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcb35' d='m16 0 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z'/%3E%3C/svg%3E">
-    <style>
-        body { margin: 0; overflow: hidden; font-family: 'Arial', sans-serif; background: #222; }
-        
-        #ui-layer {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; display: flex; flex-direction: column; justify-content: space-between;
-        }
-
-        /* EKRAN BONUSOWY (YOUTUBE) */
-        #bonus-layer {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.95);
-            display: none; /* Domyślnie ukryty */
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 20;
-            pointer-events: auto;
-        }
-        
-        #bonus-text {
-            font-size: 5rem; color: #ff00ff; font-weight: bold;
-            margin-bottom: 20px; text-shadow: 0 0 20px #fff;
-            animation: pulse 1s infinite alternate;
-        }
-        
-        #yt-player-container {
-            width: 80%; height: 70%;
-            border: 5px solid #ff00ff;
-            box-shadow: 0 0 30px #ff00ff;
-        }
-
-        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.1); } }
-
-        /* MENU I HUD */
-        #overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85); display: flex; flex-direction: column;
-            justify-content: center; align-items: center; pointer-events: auto;
-            color: white; z-index: 10;
-        }
-
-        h1 { font-size: 4rem; color: #ffcc00; margin-bottom: 20px; text-shadow: 2px 2px #000; }
-        .btn {
-            padding: 15px 30px; font-size: 1.5rem; margin: 10px; cursor: pointer;
-            border: none; border-radius: 10px; background: #444; color: white; transition: 0.3s;
-        }
-        .btn:hover { background: #ffcc00; color: #000; transform: scale(1.1); }
-
-        #hud { padding: 20px; color: white; font-size: 1.5rem; display: flex; justify-content: space-between; text-shadow: 1px 1px 2px black; }
-        .hud-item span { font-weight: bold; color: #ffcc00; }
-        
-        #message-area {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            font-size: 3rem; color: #fff; text-shadow: 0 0 10px red; opacity: 0; transition: opacity 0.5s;
-        }
-
-        /* STEROWANIE MOBILNE */
-        #mobile-controls {
-            position: absolute; bottom: 20px; right: 20px;
-            display: none; /* Domyślnie ukryte na desktopie */
-            grid-template-columns: 60px 60px 60px;
-            grid-template-rows: 60px 60px;
-            gap: 10px;
-            z-index: 100;
-            pointer-events: auto;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        @media (max-width: 1024px), (pointer: coarse) {
-            body.game-running #mobile-controls { display: grid; }
-            #ui-layer { pointer-events: none; } /* Upewniamy się, że UI nie blokuje */
-        }
-
-        .control-btn {
-            width: 60px; height: 60px;
-            background: rgba(255, 255, 255, 0.2);
-            border: 2px solid rgba(255, 255, 255, 0.5);
-            border-radius: 50%;
-            color: white; font-size: 24px; font-weight: bold;
-            display: flex; justify-content: center; align-items: center;
-            cursor: pointer; touch-action: manipulation;
-        }
-        .control-btn:active, .control-btn.active { background: rgba(255, 204, 0, 0.5); border-color: #ffcc00; }
-
-        #btn-up { grid-column: 2; grid-row: 1; }
-        #btn-left { grid-column: 1; grid-row: 2; }
-        #btn-down { grid-column: 2; grid-row: 2; }
-        #btn-right { grid-column: 3; grid-row: 2; }
-        #direction { position:absolute; top:50%; left:50%; color:#63ff76; font-size:36px; text-shadow:0 2px 6px black; }
-        #btn-jump { position:fixed; bottom:30px; left:22px; background:#126282; }
-        #lang-menu { text-align:center; }
-        @media(max-width:650px), (max-height:550px) {
-            #overlay { overflow:auto; justify-content:safe center; }
-            h1 { font-size:clamp(22px,7vw,34px); margin:8px 0; }
-            .btn { font-size:16px; padding:10px; margin:4px; }
-            #lang-menu p { font-size:14px; margin:10px 0; }
-        }
-        @media(max-width:650px) {
-            #hud { padding:5px; }
-            #hud .hud-item { font-size:13px; padding:5px; }
-        }
-        #hud { align-items:center; gap:5px; font-size:clamp(13px,2vw,20px); padding:10px; }
-        .hud-item, #hint { border-radius:14px; padding:9px 14px; background:#0b1835e8; }
-        #world { display:block; font-size:.8em; color:#98e6ff; }
-        #lives-disp { color:#ff7291; }
-        #hint { align-self:center; color:white; position:absolute; bottom:18px; font-size:14px; }
-        #progress { width:100%; display:block; height:6px; accent-color:#63ff76; }
-        #stage { width:4em; border:1px solid #54cacc; background:#132440; color:white; font:inherit; border-radius:7px; padding:6px; }
-        #range { color:#ffe16e; }
-        #overlay { background:linear-gradient(150deg,#102444,#15142e); }
-        .btn { background:#234367; border:1px solid #447da3; }
-        @media(max-width:550px) { #hud .hud-item {font-size:12px;} #target-disp {font-size:1.35rem!important;} #hint {bottom:auto;top:65px;} }
-        #map { display:none; position:absolute; top:82px; right:12px; width:140px; background:#0b1835c9; border-radius:14px; }
-        .game-running #map { display:block; }
-        @media(max-width:1024px) { #hint { bottom:auto;top:78px;left:8px;font-size:12px; } #map {width:96px;top:76px;} }
-    </style>
-    
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcb35' d='m16 0 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z'/%3E%3C/svg%3E"
+    />
     <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-            }
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
         }
+      }
     </script>
-    
-<link rel="stylesheet" href="./adventure.css">
-</head>
-<body>
 
-    <div id="victory" hidden role="status"></div><nav id="tools">
-        <button id="repeat">▶ <span data-text="again">Powtórz</span></button><button id="voice"></button>
-        <button id="home">🗺 <span data-text="map">Mapa</span></button>
-        <small hidden id="voice-note"><span data-text="voiceError">Brak głosu. Sprawdź ustawienia mowy urządzenia.</span></small>
+    <link rel="stylesheet" href="./adventure.css?v=22" />
+    <link rel="stylesheet" href="./map.css?v=22" />
+    <link rel="stylesheet" href="./play.css?v=22" />
+    <link rel="stylesheet" href="./sky-ui.css?v=22" />
+  </head>
+  <body>
+    <div id="victory" hidden role="status"></div>
+    <nav id="tools">
+      <button id="repeat">▶ <span data-text="again">Powtórz</span></button><button id="voice"></button>
+      <button id="home">🗺 <span data-text="map">Mapa</span></button>
+      <small hidden id="voice-note"
+        ><span data-text="voiceError">Brak głosu. Sprawdź ustawienia mowy urządzenia.</span></small
+      >
     </nav>
     <section id="lesson" hidden aria-labelledby="quest-name">
-        <div class="quest">
-            <div id="quest-name"></div>
-            <div id="door"><i></i><i></i><b id="door-number"></b></div>
-            <div id="illustration"></div>
-            <h2 id="prompt" aria-live="polite"></h2>
-            <div id="equation"></div><div id="answers"></div>
-            <button id="undo" hidden>↶ <span data-text="undo">Wybierz od nowa</span></button>
-            <button id="enter" hidden><span data-text="enter">Ruszaj na planszę</span> →</button>
+      <div class="quest">
+        <div id="quest-name"></div>
+        <div id="door"><i></i><i></i><b id="door-number"></b></div>
+        <div id="illustration" aria-hidden="true"></div>
+        <h2 id="prompt" aria-live="polite"></h2>
+        <div id="clue-text" hidden></div>
+        <div id="equation"></div>
+        <div id="answers"></div>
+        <div id="switch-track" hidden>
+          <button data-branch="-1">🔵 <span data-text="blueRail"></span></button>
+          <button data-branch="1">🟡 <span data-text="goldRail"></span></button>
         </div>
+        <button id="undo" hidden>↶ <span data-text="undo">Wybierz od nowa</span></button>
+        <button id="enter" hidden><span data-text="enter">Ruszaj na planszę</span> →</button>
+      </div>
     </section>
     <dialog id="room">
-        <h2><span data-text="room">Mój domek</span></h2><div id="cottage"></div>
-        <p><span data-text="friendHelp">Ukończ etap, żeby poznać przyjaciela. Uratuj pisklaka na złotej wyspie, aby dołączył do drużyny.</span></p>
-        <div id="friend"></div><p><span data-text="starsHelp">Za gwiazdki dostajesz czapki i dekoracje.</span></p>
-        <div id="hat"></div><div id="home-style"></div>
-        <button id="close-room"><span data-text="back">Wróć na mapę</span></button>
+      <h2><span data-text="room">Mój domek</span></h2>
+      <div id="cottage"></div>
+      <p>
+        <span data-text="friendHelp"
+          >Ukończ etap, żeby poznać przyjaciela. Zwierzątka uratowane na złotych wyspach idą za tobą
+          gęsiego.</span
+        >
+      </p>
+      <div id="friend"></div>
+      <h3 id="rescued-count"></h3>
+      <div id="rescued-list"></div>
+      <p><span data-text="starsHelp">Za gwiazdki dostajesz czapki i dekoracje.</span></p>
+      <div id="hat"></div>
+      <div id="home-style"></div>
+      <button id="close-room"><span data-text="back">Wróć na mapę</span></button>
     </dialog>
     <div id="ui-layer">
-        <div id="hud" style="display: none;">
-            <div class="hud-item"><strong id="world"></strong><span data-text="stage">Etap</span> <span id="level-disp">1</span></div>
-            <div class="hud-item"><span data-text="find">Szukaj</span> <span id="target-disp" style="color: #0f0; font-size: 2rem;">1</span><progress id="progress" max="10"></progress></div>
-            <div class="hud-item"> <span id="lives-disp">❤❤❤❤❤</span></div>
+      <div id="hud" hidden>
+        <div class="hud-item" id="status">
+          <strong id="world"></strong>
+          <span data-text="stage"></span> <b id="level-disp"></b>
+          <span id="lives-disp"></span>
         </div>
-        <div id="view-buttons"><button id="turn-left" data-label="rotateLeft">↶</button><button id="center-view" data-label="centerView">◎</button><button id="turn-right" data-label="rotateRight">↷</button></div><canvas id="map" width="280" height="180"></canvas><div id="hint" hidden></div><div id="direction" hidden>➤</div><div id="message-area" aria-live="polite"></div>
+        <button class="hud-item" id="objective" data-label="again">
+          <span id="target-label" data-text="find"></span> <strong id="target-disp"></strong>
+          <span id="number-count"></span
+          ><span id="progress-track"><progress id="progress" max="10"></progress></span>
+        </button>
+        <button class="hud-item" id="pause" data-label="pause">Ⅱ</button>
+      </div>
+      <div id="switchboard" hidden>
+        <div id="rail-question" role="status"></div>
+        <div id="rail-options" role="group" aria-labelledby="rail-question"></div>
+      </div>
+      <div id="transport"><button hidden id="ride"></button><button hidden id="change-rail"></button></div>
+      <div id="view-buttons">
+        <button id="turn-left" data-label="rotateLeft">↶</button
+        ><button id="center-view" data-label="centerView">◎</button
+        ><button id="turn-right" data-label="rotateRight">↷</button>
+      </div>
+      <canvas id="map" width="280" height="180"></canvas>
+      <div id="hint" hidden></div>
+      <div id="direction" hidden>➤</div>
+      <div id="message-area" aria-live="polite"></div>
     </div>
 
     <!-- Sterowanie mobilne -->
     <div id="mobile-controls">
-        <div class="control-btn" id="btn-jump">⤒</div>
-        <div class="control-btn" id="btn-up">▲</div>
-        <div class="control-btn" id="btn-left">◀</div>
-        <div class="control-btn" id="btn-down">▼</div>
-        <div class="control-btn" id="btn-right">▶</div>
+      <button class="control-btn" id="btn-jump">⤒</button>
+      <button class="control-btn" id="btn-up">▲</button>
+      <button class="control-btn" id="btn-left">◀</button>
+      <button class="control-btn" id="btn-down">▼</button>
+      <button class="control-btn" id="btn-right">▶</button>
     </div>
 
     <div id="bonus-layer">
-        <div id="bonus-text">SUPER BONUS!!!</div>
-        <div id="yt-player-container">
-            <div id="player"></div>
-        </div>
-      
+      <div id="bonus-text">SUPER BONUS!!!</div>
+      <div id="yt-player-container">
+        <div id="player"></div>
+      </div>
     </div>
 
-    <div id="overlay">
-        <h1>MATH PACMAN</h1>
-        
-        <div id="loading-msg" style="font-size: 2rem; color: #ffcc00; animation: pulse 1s infinite alternate;">
-            ⏳ <span data-text="loading">Ładowanie…</span>
-        </div>
-
-        <div id="lang-menu" style="display: none;">
-            <div id="languages" class="menu-line">
-                <button lang="pl" data-lang="pl">🇵🇱 Polski</button>
-                <button lang="en" data-lang="en">🇺🇸 English</button>
-                <button lang="de" data-lang="de">🇩🇪 Deutsch</button>
-                <button lang="fr" data-lang="fr">🇫🇷 Français</button>
+    <main id="overlay">
+      <div id="loading-msg">⏳ <span data-text="loading">Ładowanie…</span></div>
+      <div id="lang-menu" hidden>
+        <header class="mast">
+          <h1><i class="mascot" aria-hidden="true"></i>MATH <em>PACMAN</em></h1>
+          <div id="languages">
+            <button lang="pl" data-lang="pl">🇵🇱 Polski</button>
+            <button lang="en" data-lang="en">🇺🇸 English</button>
+            <button lang="de" data-lang="de">🇩🇪 Deutsch</button>
+            <button lang="fr" data-lang="fr">🇫🇷 Français</button>
+          </div>
+        </header>
+        <div class="adventure">
+          <section class="island-picker">
+            <div class="page-nav">
+              <h2 data-text="chooseStage"></h2>
+              <button id="prev" data-label="prev">‹</button>
+              <b id="page-name"></b>
+              <button id="next" data-label="next">›</button>
             </div>
-            <div class="menu-line"><span id="score"></span>
-                <button id="collection">🏡 <span data-text="room">Mój domek</span></button>
-                <label><input id="mode" type="checkbox"> <span data-text="mode">Wyzwanie · 5 żyć</span></label>
-            </div>
-            <div class="menu-line"><button id="prev" data-label="prev">◀</button>
-                <b id="page-name"></b><button id="next" data-label="next">▶</button></div>
             <div id="atlas"><div id="islands"></div></div>
-            <label><span data-text="stage">Etap</span> <input id="stage" type="number" min="1" max="500" value="1"> / 500 · <span data-text="nums">Liczby</span> <output id="range"></output></label>
-            <p>WASD / ← ↑ ↓ → · <span data-text="controls">Spacja / ⤒ skok · Trzymaj kierunek na drabinie</span></p>
-            <p><span style="color:#46faff"><span data-text="lift">Winda</span></span> · <span style="color:#ffb32c"><span data-text="launch">Katapulta</span></span> · <span style="color:#ff68ba"><span data-text="slide">Zjazd</span> ↓</span></p>
-            <div><button id="play" class="btn" data-text="play">Graj</button></div>
+          </section>
+          <section class="mission">
+            <label class="level-picker"
+              ><span data-text="stage"></span>
+              <input id="stage" type="number" min="1" max="500" value="1" /> / 500</label
+            >
+            <h2 id="stage-name" aria-live="polite"></h2>
+            <div class="route"><strong id="route-kind"></strong><span id="route-icons"></span></div>
+            <p id="stage-tip"></p>
+            <div class="goal"><span id="range-label"></span><output id="range"></output></div>
+            <div class="goal"><span data-text="rescueGoal"></span><b id="stage-pet"></b></div>
+            <button id="play" class="btn"><span data-text="play">Graj</span> ▶</button>
+            <div class="route-label">
+              <span data-text="rideMode"></span><strong id="mode-name"></strong>
+            </div>
+            <div class="route-modes" role="radiogroup" data-label="rideMode"></div>
+            <label class="option"><input id="mode" type="checkbox" /> <span data-text="mode"></span></label>
+          </section>
         </div>
-    </div>
-
-    <script type="module" src="./game.js?v=9"></script>
+        <footer class="collection-bar">
+          <span id="score"></span>
+          <button id="collection">🏡 <span data-text="room"></span></button>
+        </footer>
+      </div>
+    </main>
+    <dialog id="pause-menu" aria-labelledby="pause-heading">
+      <h2 id="pause-heading" data-text="pause"></h2>
+      <strong id="pause-title"></strong>
+      <p id="pause-help"></p>
+      <div id="pause-tools"></div>
+      <label><input id="toggle-hints" type="checkbox" checked /> <span data-text="hints"></span></label>
+      <button id="recover"></button>
+      <button id="resume" autofocus data-text="resume"></button>
+    </dialog>
+    <script type="module" src="./game.js?v=22"></script>
     <script>
-        window.startGame = (lang) => {
-            window.dispatchEvent(new CustomEvent('init-game', { detail: { lang } }));
-        };
+      window.startGame = (lang) => {
+        window.dispatchEvent(new CustomEvent('init-game', { detail: { lang } }));
+      };
 
-        window.addEventListener('init-game', () => {
-            document.body.classList.add('game-running');
-        });
-
-        // Obsługa sterowania mobilnego
-        const setupMobileControls = () => {
-            const buttons = {
-                'btn-jump': 'Space',
-                'btn-up': 'ArrowUp',
-                'btn-down': 'ArrowDown',
-                'btn-left': 'ArrowLeft',
-                'btn-right': 'ArrowRight'
-            };
-
-            Object.keys(buttons).forEach(id => {
-                const btn = document.getElementById(id);
-                const code = buttons[id];
-                
-                const triggerKey = (isDown) => {
-                    const eventType = isDown ? 'keydown' : 'keyup';
-                    const event = new KeyboardEvent(eventType, { code: code });
-                    window.dispatchEvent(event);
-                    if(isDown) btn.classList.add('active');
-                    else btn.classList.remove('active');
-                };
-
-                btn.addEventListener("touchcancel", () => triggerKey(false));
-                // Obsługa dotyku
-                btn.addEventListener('touchstart', (e) => { e.preventDefault(); triggerKey(true); }, { passive: false });
-                btn.addEventListener('touchend', (e) => { e.preventDefault(); triggerKey(false); }, { passive: false });
-                
-                // Obsługa myszy (dla testów na desktopie w trybie responsywnym)
-                btn.addEventListener('mousedown', (e) => { e.preventDefault(); triggerKey(true); });
-                btn.addEventListener('mouseup', (e) => { e.preventDefault(); triggerKey(false); });
-                btn.addEventListener('mouseleave', (e) => { if(btn.classList.contains('active')) triggerKey(false); });
-            });
-        };
-
-        setupMobileControls();
-
-        // Obsługa gestów (Pinch to Zoom)
-        const setupTouchGestures = () => {
-            let initialPinchDistance = null;
-
-            document.addEventListener('touchstart', (e) => {
-                if (!e.target.closest(".control-btn") && e.touches.length === 2) {
-                    initialPinchDistance = Math.hypot(
-                        e.touches[0].pageX - e.touches[1].pageX,
-                        e.touches[0].pageY - e.touches[1].pageY
-                    );
-                }
-            }, { passive: false });
-
-            document.addEventListener('touchmove', (e) => {
-                if (!e.target.closest(".control-btn") && e.touches.length === 2 && initialPinchDistance !== null) {
-                    const currentDistance = Math.hypot(
-                        e.touches[0].pageX - e.touches[1].pageX,
-                        e.touches[0].pageY - e.touches[1].pageY
-                    );
-
-                    const diff = initialPinchDistance - currentDistance;
-                    // Jeśli diff > 0 (zbliżamy palce) -> zoom out (większa wartość zoom)
-                    // Jeśli diff < 0 (oddalamy palce) -> zoom in (mniejsza wartość zoom)
-                    // Ale w naszej logice updateGameZoom: + to oddalanie, - to przybliżanie.
-                    
-                    if (window.updateGameZoom) {
-                        // Czułość
-                        window.updateGameZoom(diff * 0.005);
-                    }
-
-                    initialPinchDistance = currentDistance;
-                }
-            }, { passive: false });
-
-            document.addEventListener('touchend', () => {
-                initialPinchDistance = null;
-            });
-        };
-
-        setupTouchGestures();
+      window.addEventListener('init-game', () => {
+        document.body.classList.add('game-running');
+      });
     </script>
-</body>
+  </body>
 </html>

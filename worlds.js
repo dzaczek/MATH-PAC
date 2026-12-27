@@ -1,3 +1,4 @@
+import { extendRoute } from './expeditions.js';
 import { ledge, terrainMaterial, sea, wildlife } from './landscape.js';
 import { t } from './i18n.js';
 import * as THREE from 'three';
@@ -68,16 +69,31 @@ const designs = [
 ];
 export const names = designs.map((d) => d[0]);
 
+// The cut indices are the edges that separate whole districts on the grid.
+const layouts = [
+  { rows: ['0123', '...4', '...5', '9876'], cuts: [3, 5] }, // horseshoe
+  { rows: ['..45.', '..36.', '01278', '....9'], cuts: [1, 5] }, // switchback
+  { rows: ['...78', '..569', '.34..', '12...', '0....'], cuts: [2, 4, 6] }, // stairway
+  { rows: ['012..', '..3..', '..4..', '..5..', '..678', '....9'], cuts: [2, 5] }, // two elbows
+  { rows: ['..34..', '.125..', '.0.67.', '....89'], cuts: [1, 3, 7] }, // arch
+];
+function variant(theme, cycle) {
+  if ([2, 5, 6, 7].includes(theme)) return null;
+  if (cycle === 0 && theme < 3) return null;
+  return layouts[(theme - 3 + cycle * 3 + layouts.length) % layouts.length];
+}
+
 export function layout(level) {
   const theme = level % designs.length;
   const [nameKey, plan, heights, sky, top, wall] = designs[theme];
   const cycle = Math.floor(level / designs.length);
   const nodes = [];
-  plan.forEach((line, z) =>
+  const shape = variant(theme, cycle);
+  (shape?.rows ?? plan).forEach((line, z) =>
     [...line].forEach((letter, x) => {
       if (letter === '.') return;
       const i = parseInt(letter, 36);
-      const size = i === 0 ? 7.6 : 6.1 + ((i * 7 + cycle * 3) % 5) * 0.32;
+      const size = i === 0 ? 7.6 : 7.25 + ((i * 7 + cycle * 3) % 5) * 0.23;
       const height =
         heights[i] +
         (cycle && i > 0 && theme !== 2 && theme !== 5 ? ((cycle * 3 + i * cycle) % 7) * 0.45 : 0);
@@ -87,12 +103,18 @@ export function layout(level) {
         z: z * 9,
         y: height,
         w: size,
-        d: theme === 1 ? 6.6 : size,
+        d: theme === 1 ? 7.1 : size,
       };
     }),
   );
   // Keep the summit chute outside the buildings.
   if (theme === 2) nodes[9].z = nodes[0].z;
+
+  // Leave a full channel for the raft and keep both docks at water level.
+  if (theme === 6) {
+    nodes[0].x -= Math.sign(nodes[1].x - nodes[0].x) * 9;
+    nodes[1].y = nodes[0].y;
+  }
 
   // Mirror the paths and add a bypass through an unoccupied corner.
   if (cycle % 4 >= 2) for (const n of nodes) n.z *= -1;
@@ -106,7 +128,8 @@ export function layout(level) {
       }
     if (corners.length) nodes.push(corners[cycle % corners.length]);
   }
-  return { theme, name: t(nameKey), nodes, sky, top, wall, cycle };
+  const journeys = extendRoute(nodes, theme, cycle, shape?.cuts);
+  return { theme, name: t(nameKey), nodes, sky, top, wall, cycle, journeys };
 }
 
 export function scenery(scene, group, world) {

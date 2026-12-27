@@ -1,138 +1,86 @@
-# ᗧ • • • MATH-PAC
+# MATH-PAC
 
-**MATH-PAC** is a 3D browser-based educational game designed to help children master numbers and counting in multiple languages. The player controls a 3D character (Pacman style), eating numbers in the correct sequence to progress.
+A browser platformer for practising counting, addition and subtraction in Polish, English, German and French. Each stage has ten objectives and an exit portal. The 500 stages cover the numbers 1 through 5,000.
 
-The project is built with **Three.js** and features a YouTube API integration for a reward system.
+[Public game](https://math-pac.sysop.cat/)
 
-## Preveview 
-https://math-pac.sysop.cat/ 
+[Organizacja pracy studia i odpowiedzialność zespołów](STUDIO.md)
 
+![Sky Gardens and the winged medals](docs/podniebne-ogrody.jpg)
 
-## ✨ Key Features
+## Run locally
 
-* **3D Gameplay:** Full 3D board with character movement physics.
-* **Educational Value:** Teaches number sequences, even/odd numbers, tens, etc.
-* **Multilingual:** Supports 4 languages (English, Polish, German, French) – both text and audio (TTS).
-* **Smart Reward System:** Completing a level triggers a 60-second bonus video from YouTube (e.g., cartoons).
-* **"Safe Spawn" System:** Logic ensures numbers do not spawn on top of the player or overlap with each other, ensuring readability.
-* **Visual Hints:** Color-coded system (Green/Red) to help identify the next target (toggleable via `H` key).
+From the repository root, start a static server.
 
-## 🚀 Installation & Setup
-
-The game runs in a browser but **requires a local server** (due to CORS security policies and ES6 modules) and audio file generation.
-### 0. FAST TRACK
-
-```
-git  clone https://github.com/dzaczek/MATH-PAC
-cd MATH-PAC 
-python3 -m http.server
-```
-OPEN WEBBROWSER: localhost:8000     
-
-### 1. Download
-
-Clone the repository or download the files to a folder, e.g., `math-pac`.
-
-### 2. Generate Audio (Bash Required)
-
-The game relies on Google Text-to-Speech assets. You must run the provided script to download `.mp3` files into the `assets` folder.
-
-In a Terminal (Linux/Mac) or Git Bash (Windows):
-
-```bash
-chmod +x getsound.sh
-./getsound.sh
-
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-*This script downloads numbers 1-500 and error messages for all 4 languages.*
+Open [the game](http://127.0.0.1:8765/). The browser needs WebGL and access to Three.js on unpkg. Digits are drawn locally. The game uses recordings in `assets/sounds/` for the first 500 numbers and browser speech synthesis for instructions and larger numbers. Available voices depend on the device. The optional `getsound.sh` script regenerates the recordings.
 
-### 3. Run Local Server
+## Play
 
-**Do not** open `index.html` by double-clicking. Use one of the following methods:
+Choose an island or enter a stage number. The map selects a different adventure for each stage. You can override the mode for one stage. The portal returns you to the campaign. After the first 20 stages, each group of ten includes every mode in a different order. Progress markers light up at 3, 6 and 9 objectives. Flags and temporary effects last for the current run. Your browser saves the stage number and profile.
 
-* **VS Code (Recommended):** Install the "Live Server" extension, right-click `index.html`, and select "Open with Live Server".
-* **Python:**
-```bash
-python3 -m http.server
+| First stage | Mode | Goal |
+| --- | --- | --- |
+| 1 | Adventure | Follow the winged medals across the Sky Gardens. Later stages include open islands and platform courses. |
+| 2 | Train | Pick the only sign greater than the engine. |
+| 3 | River | Solve short addition and subtraction stories within ten, pick a channel and steer towards optional stars. |
+| 4 | Monsters | Eat smaller creatures to grow. Equal numbers bounce. A larger creature sends you to the last flag with three seconds of protection. Blue pads are safe. |
+| 6 | Rocket | Fly between numbered targets and boost through space. |
+| 7 | Dive | Swim across the reef using the arrow keys or touch controls. |
+| 8 | Climb | Jump up the mountain, then take the long slide down. |
+| 9 | Race | Steer through numbered gates. If you miss a gate, steer into it to continue. |
+| 10 | Castle | Follow the carpet and solve puzzles at the gates. |
+| 12 | Ice | Steer a sled with sliding turns and ramps. |
 
-```
+The default mode allows retries. On collection routes, the optional challenge starts with five hearts and costs a heart for a wrong pickup. Monsters on a manually selected stage 1 start at size 1 so that 0 is edible. The ten growth steps end at 11.
 
+* [Sky Gardens](http://127.0.0.1:8765/?stage=1) introduces the controls. Hold Up or W to follow the path. Left and right allow free movement. Walk onto the mushroom, balloon and slide to use them. A fall returns you to the last medal. The opening adventure always allows unlimited attempts.
+* The first open world in the campaign is stage **5**. To revisit the original waterside railway, select Adventure on stage 12. Try the ferry by the windmill, the summit lift and the rainbow slide. You can finish each route on foot.
+* The railway stops at four stations. The first boarding opens a counting puzzle. Choose the short blue track or the elevated gold track. Request a stop during the ride or step off at a station.
+* A rocket on an open island can land anywhere on that island. Select Rocket on the map to fly for one stage.
+* **Number Express** is the default route for stages 2 and 11. Select Train on any island for a single train stage. Stage 1 starts at 0. Each fork splits into two, three or four tracks. Choose the only number greater than the engine’s by tapping a sign or pressing 1–4 from left to right. Left and right arrows pick directly on two tracks. On wider forks use the arrows to focus a sign and Enter to confirm. Mistakes cost no hearts. The train stops at each fork until you choose correctly.
+* The map remembers the current stage. The house stores unlocked companions, rescued animals and decorations. Progress is stored locally in the browser.
 
-* **Node.js:**
-```bash
-npx http-server .
+| Control | Action |
+| --- | --- |
+| WASD or arrow keys | Walk or steer |
+| 1–4 | Choose a track or river channel from left to right |
+| Space or ⤒ | Jump, hold to glide or swim, boost during flight |
+| F or the action button | Use the nearby vehicle, disembark or land |
+| G | Switch tracks while stopped on the train |
+| Q and E, drag | Rotate the view in platform and open worlds |
+| Wheel or pinch | Zoom |
+| H | Toggle guidance |
+| Escape or Ⅱ | Pause, return to the last safe point, change voice settings or go to the map |
 
-```
+## Code guide
 
+| Area | Files |
+| --- | --- |
+| Stage selection, number ranges and previews | `stages.js`, `land-layout.js`, `atlas.js` |
+| Session, character, controls and navigation | `game.js`, `hero.js`, `controls.js`, `navigation.js`, `camera.js` |
+| Sky Gardens | `sky-course.js`, `sky-route.js`, `sky-art.js`, `sky-horizon.js`, `sky-landmarks.js`, `sky-crossings.js`, `sky-pilot.js`, `sky-ui.css` |
+| Platform worlds and crossings | `worlds.js`, `course.js`, `landscape.js`, `expeditions.js`, `airways.js`, `journeys.js`, `speedways.js` |
+| Open worlds and vehicles | `open-land.js`, `land-rides.js`, `railway-loop.js` |
+| Number Express and comparison rules | `express.js`, `rail-logic.js` |
+| Course registry and progress flags | `modes.js`, `checkpoints.js` |
+| River and boat | `river.js`, `river-logic.js`, `river-land.js` |
+| Monster arena | `monsters.js`, `monster-art.js` |
+| Racing and sledding | `racer.js`, `racer-art.js` |
+| Diving, climbing and castle | `exploration.js`, `exploration-worlds.js` |
+| Sound effects | `effects-audio.js` |
+| Full-stage flight | `rocket-course.js` |
+| Puzzles, speech, profile and translations | `lessons.js`, `i18n.js` |
+| Companions, pickups and victory animation | `animals.js`, `jewels.js`, `finale.js` |
+| Browser UI | `index.html`, `map.css`, `play.css`, `adventure.css` |
 
+The optional video reward integration is disabled by default. Its settings are in `game.js`.
 
-Open your browser at the address provided (usually `http://localhost:8000` or `http://127.0.0.1:5500`).
+## Verify changes
 
-## 🎮 Controls
+Open [the browser test page](http://127.0.0.1:8765/tests/smoke.html) and wait for `OK`. The checks cover stage plans and translations, arithmetic, generated platform routes, walking through the open worlds, riding and switching tracks, shortcuts, recovery, rescues, rocket flight and portals.
 
-* **W / Arrow Up** – Move Forward
-* **S / Arrow Down** – Move Backward
-* **A / Arrow Left** – Turn/Move Left
-* **D / Arrow Right** – Turn/Move Right
-* **H** – Toggle Hints (Turn target color highlighting On/Off)
-
-## ⚙️ Configuration (For Parents/Teachers)
-
-All game settings are located at the top of the `game.js` file.
-
-### Level Editing
-
-You can define custom levels in the `LEVEL_CONFIG` array.
-
-```javascript
-const LEVEL_CONFIG = [
-    // Range Mode: Generates numbers from min to max sequentially
-    { mode: 'range', min: 1, max: 10 },
-    
-    // List Mode: Spawns specific numbers in the defined order
-    { mode: 'list', numbers: [2, 4, 6, 8, 10] } 
-];
-
-```
-
-### Bonus Video Editing
-
-To change the cartoons played after completing a level, edit the `BONUS_PLAYLIST` array in `game.js`. Paste the **YouTube Video ID** (the part after `v=` in the URL).
-
-```javascript
-const BONUS_PLAYLIST = [
-    "wzb0uolNv5c", // Video ID for Level 1 reward
-    "dQw4w9WgXcQ", // Video ID for Level 2 reward
-];
-
-```
-
-## 📂 File Structure
-
-```text
-math-pac/
-├── index.html       # Main HTML (UI, Menu, YouTube Player container)
-├── game.js          # Game Logic (Three.js scene, config, controls)
-├── getsound.sh      # Bash script for downloading TTS audio
-└── assets/
-    └── sounds/      # Audio folder (generated by the script)
-        ├── pl/      # Polish
-        ├── en/      # English
-        ├── de/      # German
-        └── fr/      # French
-
-```
-
-## 🛠 Technologies Used
-
-* **HTML5 / CSS3**
-* **JavaScript (ES6 Modules)**
-* **Three.js** (3D Graphics Rendering)
-* **YouTube IFrame Player API** (Video handling)
-* **Google Translate TTS** (Audio generation)
-
-## ⚠️ Known Issues / Troubleshooting
-
-1. **No Sound:** Modern browsers block auto-playing audio. You must interact with the page (click the language button in the menu) for audio to work.
-2. **CORS Error (Access to script blocked):** If you see this error in the console, you are likely opening the file directly from the disk. Please follow the **Run Local Server** step in the Installation section.
+For an input check on stage 1, collect the first medal, walk away, pause, and return to it. The counter should still show 1/10 and the next target should be 2. Try this with the keyboard and the on-screen controls.

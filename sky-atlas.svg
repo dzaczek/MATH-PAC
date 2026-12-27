@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1400 820" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#1283df"/>
+      <stop offset=".48" stop-color="#54ccfa"/>
+      <stop offset="1" stop-color="#bff7fa"/>
+    </linearGradient>
+    <linearGradient id="white" x2=".04" y2="1">
+      <stop stop-color="#fffff4"/>
+      <stop offset=".55" stop-color="#e3fbff"/>
+      <stop offset="1" stop-color="#9edfff"/>
+    </linearGradient>
+    <linearGradient id="rock" x2=".2" y2="1">
+      <stop stop-color="#4288b8"/>
+      <stop offset="1" stop-color="#94d9f9"/>
+    </linearGradient>
+    <linearGradient id="red">
+      <stop stop-color="#ffb043"/>
+      <stop offset=".4" stop-color="#ff6846"/>
+      <stop offset=".9" stop-color="#d34355"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fffdd5" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ffffdd" stop-opacity="0"/>
+    </radialGradient>
+    <path id="cloud" d="M0 94Q1 74 34 71Q44 43 75 54C65 -6 166 -28 178 55Q189 35 218 49Q230 55 232 75Q265 70 274 94Q150 103 0 94Z" fill="url(#white)"/>
+    <path id="bird" d="M0 6Q9 3 16 11Q18 1 32 0Q22 4 17 16Q12 8 0 6" fill="#ffffec"/>
+    <path id="star" d="M0 -15 Q2 -2 12 0Q2 2 0 15Q-2 2 -12 0Q-2 -2 0 -15" fill="#fffde1"/>
+    <g id="isle">
+      <path d="M0 0L175 0 148 53 131 60 105 111 92 116 86 165 51 115 45 64 18 55Z" fill="url(#rock)"/>
+      <path d="M38 6L68 6 86 165 51 115Z M119 5L140 5 105 111Z" fill="#96d8ea" opacity=".8"/>
+      <ellipse cx="87" rx="88" ry="15" fill="#9fe7ac"/>
+      <path d="M59 1L96 -97 144 4ZM5 0L42 -50 84 1" fill="#53b9b7"/>
+      <path d="M96 -97L108 0H59ZM42 -50L39 0H5Z" fill="#8bdad0"/>
+      <path d="M77 -45L96 -97 119 -51 101 -57 98 -44 93 -57Z" fill="#edfff8"/>
+      <path d="M26 2Q54 1 47 28L36 202 20 201 29 27Q33 4 26 2" fill="#ebffff" opacity=".68"/>
+    </g>
+    <g id="airship">
+      <path d="M-19 31L-8 66H8L19 31" fill="none" stroke="#885041" stroke-width="2"/>
+      <rect x="-12" y="58" width="24" height="19" rx="5" fill="#b85d39"/>
+      <rect x="-14" y="57" width="28" height="7" rx="3" fill="#ffb746"/>
+      <path d="M-13 48C-20 27 -47 16 -47 -17C-47 -78 47 -78 47 -17C47 16 20 27 13 48Z" fill="url(#red)"/>
+      <path d="M-9 47C-20 18 -59 -41 0 -62C-31 -37 -8 19 -3 47M9 47C20 18 59 -41 0 -62C31 -37 8 19 3 47" fill="#fff1bc"/>
+      <path d="M-47 -17Q0 3 47 -17L45 -1Q0 19 -45 -1" fill="#ffcc3b"/>
+      <rect x="-15" y="43" width="30" height="7" rx="3" fill="#ffcc3b"/>
+      <ellipse cx="-25" cy="-38" rx="6" ry="12" transform="rotate(32 -25 -38)" fill="#fff" opacity=".6"/>
+    </g>
+  </defs>
+  <style>
+    #balloon, #trail, #logo {display:none}
+    :target ~ #backdrop {display:none}
+    #balloon:target, #trail:target, #logo:target {display:inline}
+  </style>
+  <g id="balloon" transform="translate(700 364) scale(12.5 5.8)">
+    <use xlink:href="#airship" transform="rotate(8)"/>
+  </g>
+  <g id="trail" transform="scale(1.75 1.822)">
+    <path d="M100 65Q179 115 300 92T500 65T700 92C811 93 840 208 700 238Q570 264 500 215T300 238Q227 268 100 215C-15 196 -25 362 100 366Q218 368 300 391T500 366" fill="none" stroke="#fffde9" stroke-width="5" stroke-dasharray="4 11" stroke-linecap="round"/>
+  </g>
+  <g id="logo" transform="translate(700 410) scale(7 6.8)" stroke="#114889" stroke-linejoin="round" stroke-width="6">
+    <path d="M-33 38Q-66 37 -66 20Q-84 19 -81 1Q-96 -3 -96 -22L0 -9 96 -22Q96 -3 81 1Q84 19 66 20Q66 37 33 38" fill="#fff"/>
+    <path d="M-82 0L-40 7M-68 19L-39 24M82 0L40 7M68 19L39 24" stroke="#8bd3ff"/>
+    <path d="M0 -54L17 -20 54 -14 28 13 34 51 0 33 -34 51 -28 13 -54 -14 -17 -20Z" fill="#ffbe24"/>
+    <path d="M0 -46L15 -16 46 -12 -24 9 -46 -12 -15 -16Z" fill="#ffe864" stroke="none"/>
+    <path d="M-11 -7V2M11 -7V2" stroke-linecap="round" stroke-width="8"/>
+    <path d="M-7 12Q0 20 7 12" fill="none" stroke-linecap="round" stroke-width="4"/>
+  </g>
+  <g id="backdrop">
+    <rect width="1400" height="820" fill="url(#sky)"/>
+    <circle cx="153" cy="-35" r="510" fill="url(#glow)" opacity=".55"/>
+    <path d="M0 0L180 0 890 820H400ZM255 0H342L1198 820H1041ZM0 128V566L169 820H318Z" fill="#ffffec" opacity=".06"/>
+    <g opacity=".63">
+      <use xlink:href="#cloud" transform="translate(627 33) scale(.8 .48)"/>
+      <use xlink:href="#cloud" transform="translate(863 68) scale(.31 .25)"/>
+      <use xlink:href="#cloud" transform="translate(-124 153) scale(1.03 .79)"/>
+      <use xlink:href="#cloud" transform="translate(1125 39) scale(1.57)"/>
+      <use xlink:href="#cloud" transform="translate(402 369) scale(.7 .46)"/>
+      <use xlink:href="#cloud" transform="translate(126 535) scale(.45 .37)"/>
+      <use xlink:href="#cloud" transform="translate(728 470) scale(.93 .68)"/>
+      <use xlink:href="#cloud" transform="translate(1252 302) scale(1.39)"/>
+    </g>
+    <use xlink:href="#bird" transform="translate(633 58) rotate(-12)"/>
+    <use xlink:href="#bird" transform="translate(672 29) scale(.68)"/>
+    <use xlink:href="#bird" transform="translate(600 42) scale(.52)"/>
+    <use xlink:href="#bird" transform="translate(886 350) scale(.66)"/>
+    <use xlink:href="#bird" transform="translate(908 338) scale(.46)"/>
+    <use xlink:href="#isle" transform="translate(-70 421) scale(.97)" opacity=".57"/>
+    <use xlink:href="#isle" transform="translate(1307 558) scale(1.1)" opacity=".7"/>
+    <use xlink:href="#isle" transform="translate(738 697) scale(.47)" opacity=".56"/>
+    <use xlink:href="#star" transform="translate(462 123)"/>
+    <use xlink:href="#star" transform="translate(474 112) scale(.4)"/>
+    <use xlink:href="#star" transform="translate(195 344) scale(.55)"/>
+    <use xlink:href="#star" transform="translate(905 197) scale(.7)"/>
+    <use xlink:href="#star" transform="translate(722 501) scale(.65)"/>
+    <use xlink:href="#star" transform="translate(278 575) scale(.8)"/>
+    <use xlink:href="#star" transform="translate(45 112) scale(.58)"/>
+    <path fill="url(#white)" d="M0 479Q54 489 48 561Q154 519 154 638Q212 602 249 687Q324 639 369 718Q431 673 508 736Q605 670 680 735Q731 717 761 755Q817 661 882 707Q911 607 1009 675Q1088 559 1195 655Q1212 576 1301 634Q1293 548 1400 560V820H0Z"/>
+    <path fill="url(#white)" d="M0 652Q81 635 118 705Q190 661 216 747Q269 717 306 771Q367 729 415 785Q476 753 505 804Q571 741 645 795Q707 731 784 789Q869 711 952 764Q1049 666 1140 742Q1177 688 1264 704Q1289 622 1400 678V820H0Z"/>
+  </g>
+</svg>

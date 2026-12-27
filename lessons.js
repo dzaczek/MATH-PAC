@@ -1,8 +1,9 @@
+import { animalIcons, animalName } from './animals.js';
 import { t, language, locales } from './i18n.js';
 import { names } from './worlds.js';
+import { defaultMode, stageCount, stagePlan, modes, modeIcons } from './stages.js';
 
 const $ = (id) => document.getElementById(id);
-export const icons = ['🌳', '🍄', '🏙️', '🐠', '❄️', '🪐', '🏴‍☠️', '🌋', '🍭', '🏰', '🦕'];
 const friends = ['🐶', '🦊', '🐦', '🐬', '🐧', '👽', '🦜', '🐲', '🐰', '🦉', '🦖', '🐥'];
 const profile = {
   gems: [],
@@ -18,11 +19,15 @@ const profile = {
 try {
   Object.assign(profile, JSON.parse(localStorage.getItem('pac-adventure-v1')));
 } catch {}
+// Older versions applied a rocket override to every subsequent stage.
+delete profile.rocketMode;
 export function save() {
   try {
     localStorage.setItem('pac-adventure-v1', JSON.stringify(profile));
   } catch {}
 }
+// Older saves awarded a chick for every rescue.
+if (!profile.animals) profile.animals = profile.gems.length ? ['🐥'] : [];
 export { profile };
 let narration = '',
   spoken,
@@ -112,79 +117,113 @@ export function setupVoice() {
     else read(narration);
   };
 }
-export function task(index, assist = false) {
-  const theme = index % names.length;
-  const round = Math.floor(index / names.length);
-  const step = assist ? 1 : Math.min(10, 1 + Math.floor(round / 3));
-  const n = ((round % 4) + 3) * step,
-    m = 2 * step;
-  const answer = (art, question, visual, correct, clue) => ({
+function story(art, key, a, b, plus, clue) {
+  const correct = plus ? a + b : a - b;
+  return {
     art,
-    question,
-    visual,
+    a,
+    b,
+    plus,
+    question: t(key, a, b),
+    visual: a + (plus ? ' + ' : ' − ') + b + ' = ?',
     correct,
-    clue,
-    choices: [correct - step, correct + 2 * step, correct, correct + step],
-  });
-  const sum = (art, verb, goal) => {
-    const a = step,
-      b = 2 * step,
-      c = 3 * step;
-    return {
-      art,
-      question: verb + ' ' + t('sum', goal),
-      visual: String(goal),
-      goal,
-      choices: [c, goal - b, a, goal - c, b, goal - a],
-    };
+    choices: [correct - 1, correct, correct + 1],
+    clue: clue ?? t(plus ? 'add' : 'subtract', b, a),
   };
+}
+
+export function task(index, assist = false, theme = index % names.length) {
+  const round = Math.floor(index / names.length);
+  const a = assist ? 5 : 5 + (round % 3),
+    b = assist ? 2 : 2 + (round % 2);
+  const sum = (art, verb, goal) => ({
+    art,
+    question: t(verb) + ' ' + t('sum', goal),
+    visual: String(goal),
+    goal,
+    choices: [3, goal - 2, 1, goal - 3, 2, goal - 1],
+  });
+  const goal = assist ? 8 : 8 + (round % 3);
   switch (theme) {
     case 0:
-      return sum('🚪', t('garden'), (8 + (round % 3)) * step);
+      return sum('🚪', 'garden', goal);
     case 1:
-      return answer(
-        '🌉',
-        t('bridge', step),
-        [n, n + step, '?', n + 3 * step].join(' · '),
-        n + 2 * step,
-        t('add', step, n + step),
-      );
+      return story('🪵', 'bridge', a, b, true);
     case 2:
-      return answer('🛗', t('floor', n, m), n + ' + ' + m + ' = ?', n + m, t('add', m, n));
+      return story('🛗', 'floor', a - 2, b, true, t('floorHint', a - 2, b));
     case 3:
-      return answer('🐬', t('fish', n + m, m), n + m + ' − ' + m + ' = ?', n, t('subtract', m, n + m));
+      return story('🐟', 'fish', a, b, false);
     case 4:
-      return {
-        art: '🧊',
-        question: t('even'),
-        visual: '2 · 4 · 6 · …',
-        even: true,
-        choices: [n * 2 + 1, n * 2, n * 2 + 2, n * 2 + 3],
-      };
+      return story('🐧', 'ice', assist ? 5 : 10 - (round % 4), b, false);
     case 5:
-      return answer(
-        '🚀',
-        t('rocket', step),
-        [n + 2 * step, n + step, '?', n - step].join(' · '),
-        n,
-        t('subtract', step, n + step),
-      );
+      return story('⭐', 'rocket', a, b, false);
     case 6:
-      return sum('🪙', t('pay'), (9 + (round % 3)) * step);
+      return sum('🪙', 'pay', assist ? 8 : 8 + ((round + 1) % 3));
     case 7:
-      return answer('🐲', t('dragon', n + m, n), n + ' + ? = ' + (n + m), m, t('subtract', n, n + m));
+      return story('🍎', 'dragon', a + b, a, false, t('missingHint'));
     case 8:
-      return answer('🍬', t('candy', 2 * n), 2 * n + ' ÷ 2 = ?', n, t('half', 2 * n));
+      return story('🍬', 'candy', a, b, false);
     case 9:
-      return sum('🔑', t('castle'), (10 + (round % 3)) * step);
+      return sum('🔑', 'castle', assist ? 8 : 8 + ((round + 2) % 3));
     case 10:
-      return answer('🦕', t('dino', n), n + ' + ' + n + ' = ?', 2 * n, t('add', n, n));
+      return story('🦕', 'dino', a, b, true);
   }
 }
 
-export function lesson(index, done) {
-  const theme = index % names.length;
-  const q = task(index, profile.mistakes >= 2);
+const storyIcons = {
+  river: '🦆',
+  grove: '🍎',
+  crane: '📦',
+  tunnel: '💡',
+  chute: '🧒',
+  mail: '✉️',
+  fan: '🍃',
+  flight: '🔋',
+  loops: '🧒',
+  frost: '🛷',
+  train: '👤',
+  wings: '🐦',
+  lock: '🔑',
+  treasure: '💎',
+  torch: '🔥',
+};
+export function journeyTask(index, kind) {
+  const plus = ['crane', 'tunnel', 'fan', 'loops', 'flight', 'wings', 'lock', 'torch'].includes(kind);
+  const seed = index + Object.keys(storyIcons).indexOf(kind);
+  return story(
+    storyIcons[kind],
+    kind + 'Task',
+    5 + (seed % (plus ? 3 : 6)),
+    2 + (Math.floor(seed / 3) % 2),
+    plus,
+  );
+}
+
+// Added objects have a separate group. Removed objects remain visible for counting.
+function illustration(q) {
+  const row = $('illustration');
+  row.classList.toggle('counters', !q.goal);
+  if (q.goal) {
+    row.textContent = q.art;
+    return;
+  }
+  const pieces = [];
+  for (let i = 0; i < q.a + (q.plus ? q.b : 0); i++) {
+    if (q.plus && i === q.a) pieces.push(document.createTextNode(' + '));
+    const item = document.createElement('span');
+    item.textContent = q.art;
+    if (!q.plus && i >= q.correct) item.className = 'taken';
+    pieces.push(item);
+  }
+  row.replaceChildren(...pieces);
+}
+
+export function lesson(index, done, checkpoint = null, plan = stagePlan(index)) {
+  const theme =
+    { dive: 3, ice: 4, orbit: 5, climb: 2, castle: 9, race: 1 }[plan.mode] ?? index % names.length;
+  const q = checkpoint ? journeyTask(index, checkpoint) : task(index, profile.mistakes >= 2, theme);
+  const action = t(checkpoint ? 'onward' : 'enter');
+  $('enter').querySelector('span').textContent = action;
   const panel = $('lesson'),
     choices = $('answers'),
     result = $('equation'),
@@ -196,12 +235,17 @@ export function lesson(index, done) {
   panel.classList.remove('solved');
   $('enter').hidden = true;
   $('undo').hidden = true;
-  $('quest-name').textContent =
-    icons[theme] + '  ' + t(names[theme]) + '  ·  ' + t('stage') + ' ' + (index + 1);
+  $('quest-name').textContent = plan.icon + '  ' + plan.name + '  ·  ' + t('stage') + ' ' + (index + 1);
   $('door').hidden = !q.goal || theme === 6;
   $('door-number').textContent = q.goal || '';
   $('illustration').hidden = !!q.goal && theme !== 6;
-  $('illustration').textContent = q.art;
+  illustration(q);
+  const clue = $('clue-text');
+  clue.textContent = q.clue || '';
+  clue.hidden = !q.clue;
+  const tracks = $('switch-track');
+  tracks.hidden = true;
+  const narration = [q.question, q.clue].filter(Boolean).join(' ');
   function reset() {
     first = null;
     for (const button of choices.children) {
@@ -211,69 +255,63 @@ export function lesson(index, done) {
     $('undo').hidden = true;
     result.textContent = q.goal ? '? + ? = ' + q.goal : q.visual;
     message.textContent = q.question;
-    explain(
-      q.question +
-        (q.visual.includes(' · ') && !q.even
-          ? ' ' + q.visual.replaceAll(' · ', ', ').replace('?', t('missing'))
-          : ''),
-    );
+    explain(narration);
   }
   function choose(button, value) {
     if (solved || button.disabled) return;
-    const pair = q.goal || q.even;
-    if (pair && first === null && (!q.even || value % 2 === 0)) {
+    if (q.goal && first === null) {
       first = value;
       button.disabled = true;
       button.classList.add('chosen');
       $('undo').hidden = false;
-      result.textContent = q.even ? value + ' ' + t('and') + ' ?' : value + ' + ? = ' + q.goal;
-      message.textContent = q.even ? t('oneMore') : t('howMuch', value, q.goal);
+      result.textContent = value + ' + ? = ' + q.goal;
+      message.textContent = t('howMuch', value, q.goal);
       explain(message.textContent);
       return;
     }
-    const ok = q.even ? value % 2 === 0 : q.goal ? value + first === q.goal : value === q.correct;
+    const ok = q.goal ? value + first === q.goal : value === q.correct;
     if (!ok) {
       errors++;
-      const hint = q.even
-        ? t('evenHint')
-        : q.goal
-          ? t('wrongSum', first, value, first + value, q.goal)
-          : q.clue;
-      message.textContent = hint;
+      const hint = q.goal ? t('wrongSum', first, value, first + value, q.goal) : q.clue;
+      message.textContent = q.goal ? hint : q.question;
+      if (!q.goal) clue.textContent = t(q.plus ? 'countAll' : 'countLeft');
       if (errors >= 2)
         for (const b of choices.children) {
           const v = Number(b.textContent);
-          b.classList.toggle(
-            'clue',
-            !b.disabled && (q.even ? v % 2 === 0 : q.goal ? v + first === q.goal : v === q.correct),
-          );
+          b.classList.toggle('clue', !b.disabled && (q.goal ? v + first === q.goal : v === q.correct));
         }
-      explain(hint);
+      explain(q.goal ? hint : q.question + ' ' + clue.textContent);
       return;
     }
     solved = true;
     button.classList.add('chosen');
     for (const b of choices.children) b.disabled = true;
     $('undo').hidden = true;
-    const equation = q.even
-      ? first + ' ' + t('and') + ' ' + value
-      : q.goal
-        ? first + ' + ' + value + ' = ' + q.goal
-        : q.visual.replace('?', value);
+    const equation = q.goal ? first + ' + ' + value + ' = ' + q.goal : q.visual.replace('?', value);
     result.textContent = equation;
     profile.mistakes = errors;
-    if (!profile.stars.includes(index)) profile.stars.push(index);
+    if (!checkpoint && !profile.stars.includes(index)) profile.stars.push(index);
     save();
     panel.classList.add('solved');
-    const praise = t('success' + theme);
-    message.textContent = [t('bravo'), praise, t('wonStar')].join(' ');
-    const spokenMath = equation
-      .replace('+', t('plus'))
-      .replace('−', t('minus'))
-      .replace('÷', t('divide'))
-      .replace('=', t('equals'))
-      .replaceAll(' · ', ', ');
-    explain([t('bravo'), spokenMath + '.', praise, t('enter') + '!'].join(' '));
+    clue.hidden = true;
+    const praise = checkpoint ? t('unlocked') : t('success' + theme);
+    message.textContent = [t('bravo'), praise, checkpoint ? '' : t('wonStar')].join(' ');
+    const spokenMath = equation.replace('+', t('plus')).replace('−', t('minus')).replace('=', t('equals'));
+    if (checkpoint === 'train') {
+      message.textContent = t('bravo') + ' ' + t('switchTrack');
+      explain([t('bravo'), spokenMath + '.', t('switchTrack'), t('blueRail'), t('goldRail')].join(' '));
+      tracks.hidden = false;
+      for (const button of tracks.children) {
+        button.onclick = () => {
+          if (panel.hidden) return;
+          panel.hidden = true;
+          done(Number(button.dataset.branch));
+        };
+      }
+      tracks.firstElementChild.focus({ preventScroll: true });
+      return;
+    }
+    explain([t('bravo'), spokenMath + '.', praise, action + '!'].join(' '));
     $('enter').hidden = false;
     $('enter').focus({ preventScroll: true });
   }
@@ -284,61 +322,139 @@ export function lesson(index, done) {
   for (const value of order) {
     const button = document.createElement('button');
     button.textContent = value;
+    if (q.goal) {
+      button.dataset.item = theme === 6 ? '🪙' : '🔑';
+      button.setAttribute('aria-label', String(value));
+    }
     button.onclick = () => choose(button, value);
     choices.append(button);
   }
   $('undo').onclick = reset;
   $('enter').onclick = () => {
-    if (!solved || panel.hidden) return;
+    if (!solved || panel.hidden || checkpoint === 'train') return;
     panel.hidden = true;
     done();
   };
   reset();
 }
 
-export function adventureMap(stage, preview) {
+export function selectedMode() {
+  return document.querySelector('input[name="route-mode"]:checked').value;
+}
+const modeKeys = { adventure: 'journey', rail: 'train', orbit: 'rocket' };
+const modeLabel = (mode) => t(({ rail: 'train', orbit: 'rocket' }[mode] ?? mode) + 'Choice');
+export function adventureMap(stage) {
+  const selector = document.querySelector('.route-modes');
+  const radios = modes.map((mode) => {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'route-mode';
+    input.value = mode;
+    input.id = (modeKeys[mode] ?? mode) + '-mode';
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = modeIcons[mode];
+    label.append(input, icon);
+    selector.append(label);
+    return input;
+  });
+  const selectedIndex = () => Math.min(stageCount, Math.max(1, Math.trunc(+stage.value) || 1)) - 1;
+  function resetMode() {
+    const mode = defaultMode(selectedIndex());
+    radios.find((input) => input.value === mode).checked = true;
+  }
   const map = $('islands');
   const paint = () => {
-    const chosen = Math.min(500, Math.max(1, Math.trunc(+stage.value) || 1)) - 1;
+    const chosen = selectedIndex();
+    const plan = stagePlan(chosen, selectedMode());
+    for (const input of radios) {
+      const label = modeLabel(input.value);
+      input.parentElement.title = label;
+      input.setAttribute('aria-label', label);
+    }
+    $('mode-name').textContent = modeLabel(plan.mode);
+    $('mode').closest('label').hidden = ['rail', 'river', 'monsters', 'sky'].includes(plan.kind);
+    $('stage-name').textContent = plan.name;
+    $('route-kind').textContent = plan.type;
+    $('route-icons').textContent = plan.markers;
+    $('route-icons').title = plan.features || plan.type;
+    $('stage-tip').textContent = plan.description;
+    $('stage-pet').textContent = plan.animal + ' ' + animalName(plan.animal);
+    const monsters = plan.kind === 'monsters';
+    const size = Math.max(1, chosen * 10);
+    $('range-label').textContent = t(monsters ? 'sizeLabel' : plan.kind === 'river' ? 'lockLabel' : 'nums');
+    $('range').textContent = monsters
+      ? size + ' → ' + (size + plan.objectives.length)
+      : plan.objectives[0] + ' – ' + plan.objectives.at(-1);
     const start = chosen - (chosen % names.length);
     $('page-name').textContent =
-      t('pages') + ' ' + (start + 1) + ' – ' + Math.min(start + names.length, 500);
+      t('pages') + ' ' + (start + 1) + ' – ' + Math.min(start + names.length, stageCount);
     $('prev').disabled = start === 0;
-    $('next').disabled = start + names.length >= 500;
+    $('next').disabled = start + names.length >= stageCount;
+    const hadFocus = map.contains(document.activeElement);
     map.replaceChildren();
-    names.forEach((name, i) => {
+    names.forEach((_, i) => {
       const index = start + i;
-      if (index >= 500) return;
+      if (index >= stageCount) return;
+      const island = index === chosen ? plan : stagePlan(index);
       const button = document.createElement('button');
+      button.dataset.mode = island.kind === 'sky' ? 'sky' : island.mode;
       button.setAttribute('aria-pressed', String(index === chosen));
+      button.setAttribute('aria-label', [t('stage'), index + 1, island.name, island.type].join(' '));
       const badge = profile.won.includes(index) ? '🏆' : profile.stars.includes(index) ? '⭐' : '';
-      button.innerHTML =
-        '<b>' + icons[i] + '</b><span>' + (index + 1) + '. ' + t(name) + ' ' + badge + '</span>';
+      const image = document.createElement('b');
+      const modeBadge = document.createElement('i');
+      modeBadge.textContent = island.icon;
+      modeBadge.title = island.type;
+      const caption = document.createElement('span');
+      caption.textContent = index + 1 + '. ' + island.name + (badge ? ' ' + badge : '');
+      button.append(image, modeBadge, caption);
       button.style.setProperty('--pos', i >= 4 && i < 8 ? 7 - i : i % 4);
       button.style.setProperty('--row', Math.floor(i / 4));
       button.onclick = () => select(index + 1);
       map.append(button);
     });
+    if (hadFocus) map.children[chosen - start]?.focus({ preventScroll: true });
   };
   function select(value) {
     stage.value = value;
-    preview();
+    resetMode();
     paint();
   }
   $('prev').onclick = () => select(Math.max(1, Number(stage.value) - names.length));
-  $('next').onclick = () => select(Math.min(500, Number(stage.value) + names.length));
+  $('next').onclick = () => select(Math.min(stageCount, Number(stage.value) + names.length));
+  resetMode();
+  for (const input of radios) input.onchange = paint;
   $('mode').checked = profile.challenge;
   $('mode').onchange = (e) => {
     profile.challenge = e.target.checked;
     save();
   };
-  stage.addEventListener('input', paint);
+  stage.addEventListener('input', () => {
+    resetMode();
+    paint();
+  });
+  stage.addEventListener('change', () =>
+    select(Math.min(stageCount, Math.max(1, Math.trunc(+stage.value) || 1))),
+  );
   $('score').textContent =
     '⭐ ' + profile.stars.length + '   🏆 ' + profile.won.length + '   💎 ' + profile.gems.length;
   const room = $('room');
   const decorate = () => {
     $('cottage').textContent =
       ['🏡 🌱', '🌷 🏡 🌳', '🌈 🏰 🌻', '🌴 🏖️ 🐚'][profile.home] + '  ' + friends[profile.friend];
+    $('rescued-count').textContent = t('collectionCount', profile.animals.length, animalIcons.length);
+    $('rescued-list').replaceChildren(
+      ...animalIcons.map((icon, i) => {
+        const span = document.createElement('span');
+        const found = profile.animals.includes(icon);
+        span.textContent = found ? icon : '?';
+        span.title = found ? animalName(icon) : t('stage') + ' ' + (i + 1);
+        span.setAttribute('aria-label', span.title);
+        return span;
+      }),
+    );
     for (const [key, items] of [
       ['friend', friends],
       ['hat', [t('noHat'), '🎩', '👑', '🧢']],
@@ -348,12 +464,17 @@ export function adventureMap(stage, preview) {
       row.replaceChildren();
       items.forEach((item, i) => {
         const b = document.createElement('button');
-        const unlockedFriend = i === 0 || profile.won.some((n) => n % names.length === i);
+        const unlockedFriend =
+          profile.animals.includes(item) || i === 0 || profile.won.some((n) => n % names.length === i);
         if (key !== 'friend') b.disabled = profile.stars.length < i;
-        else b.disabled = i === names.length ? !profile.gems.length : !unlockedFriend;
+        else b.disabled = !unlockedFriend;
         b.textContent = b.disabled ? '🔒 ' + item : item;
         b.title =
-          key === 'friend' ? (i === names.length ? t('chick') : t('unlock', t(names[i]))) : t('stars', i);
+          key === 'friend'
+            ? i === names.length
+              ? t('chick')
+              : t('unlock', stagePlan(i).name)
+            : t('stars', i);
         b.setAttribute('aria-pressed', String(i === profile[key]));
         b.onclick = () => {
           profile[key] = i;
@@ -380,6 +501,6 @@ export function win(index) {
   explain(t('win'));
   return '🏆 ' + t('bravo') + ' ' + friend;
 }
-export function friendIcon() {
-  return friends[profile.friend];
+export function teamIcons() {
+  return [...new Set([friends[profile.friend], ...profile.animals])];
 }

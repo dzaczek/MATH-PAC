@@ -79,9 +79,9 @@ export function sea(group, theme) {
   ][theme];
   const clock = { value: 0 };
   const mat = new T.ShaderMaterial({
-    uniforms: { clock, base: { value: new T.Color(color) } },
+    uniforms: { clock, base: { value: new T.Color(color) }, horizon: { value: new T.Color(color) } },
     vertexShader: `varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader: `varying vec3 p;uniform float clock;uniform vec3 base;
+    fragmentShader: `varying vec3 p;uniform float clock;uniform vec3 base;uniform vec3 horizon;
       void main(){
         vec2 uv=p.xz*vec2(.8,2.);
         float wave=sin(uv.y+sin(uv.x+clock)*.8+clock*1.4)+sin(uv.x*.7+uv.y*.6-clock);
@@ -89,11 +89,12 @@ export function sea(group, theme) {
         float glint=pow(max(0.,dot(reflect(-sight,normalize(vec3(.08*cos(uv.x+clock),1.,.15*wave))),normalize(vec3(-.25,1.,-.7)))),26.);
         vec3 color=base*(.9+.11*wave);
         ${lava ? 'color+=vec3(1.,.54,.02)*(1.-smoothstep(.05,.35,abs(wave)));' : theme === 5 ? 'color+=vec3(.7,.82,1.)*step(1.997,wave);' : 'color+=vec3(.17,.36,.48)*smoothstep(1.84,2.,wave)+.09*glint;'}
-        gl_FragColor=vec4(color,1.);
+        gl_FragColor=vec4(mix(color,horizon,smoothstep(64.,98.,distance(cameraPosition,p))),1.);
         #include <colorspace_fragment>
       }`,
   });
-  const plane = new T.Mesh(new T.PlaneGeometry(200, 200), mat);
+  const plane = new T.Mesh(new T.PlaneGeometry(1100, 1100), mat);
+  plane.onBeforeRender = (_, scene) => mat.uniforms.horizon.value.copy(scene.background);
   plane.rotation.x = -Math.PI / 2;
   plane.position.y = -9.85;
   group.add(plane);

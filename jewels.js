@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+import { reduced } from './camera.js';
 
 function glowTexture() {
   const c = document.createElement('canvas');
@@ -15,29 +15,31 @@ function glowTexture() {
 }
 const glow = glowTexture();
 export class Jewel {
-  constructor(scene, font, value, slot) {
+  constructor(scene, value, slot) {
     this.value = value;
-    this.base = slot.y + 1.12;
+    this.flying = !!slot.flying;
+    this.base = slot.y + (this.flying ? 0 : 1.12);
     const pivot = (this.mesh = new T.Group());
     pivot.position.set(slot.x, this.base, slot.z);
-    const geometry = new TextGeometry(String(value), {
-      font,
-      size: 0.79,
-      height: 0.11,
-      curveSegments: 5,
-      bevelEnabled: true,
-      bevelSize: 0.022,
-      bevelThickness: 0.025,
-      bevelSegments: 2,
-    });
-    geometry.center();
-    geometry.computeBoundingBox();
-    const w = geometry.boundingBox.max.x + 0.38;
+    // Print the digits locally on the face of the solid token. No remote font is needed.
+    const text = String(value);
+    const w = 0.43 + 0.32 * text.length;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(256 * w);
+    canvas.height = 170;
+    const ctx = canvas.getContext('2d');
+    ctx.font = '900 144px Arial,sans-serif';
+    ctx.fillStyle = 'white';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, canvas.width / 2, 91, canvas.width - 22);
+    const map = new T.CanvasTexture(canvas);
     this.digits = new T.Mesh(
-      geometry,
-      new T.MeshStandardMaterial({ color: 0xffde64, emissive: 0x684000, roughness: 0.36 }),
+      new T.PlaneGeometry(w * 2, 1.33),
+      new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
     );
-    this.digits.position.z = 0.15;
+    this.digits.position.z = 0.075;
+    this.digits.renderOrder = 3;
     pivot.add(this.digits);
     const shape = new T.Shape();
     const corners = [
@@ -56,6 +58,7 @@ export class Jewel {
       new T.ExtrudeGeometry(shape, { depth: 0.07, bevelThickness: 0.06, bevelSize: 0.1, bevelSegments: 1 }),
       new T.MeshStandardMaterial({ color: 0x33155e, emissive: 0x190b37, flatShading: true }),
     );
+    this.face = crystal.material;
     crystal.position.z = -0.12;
     pivot.add(crystal);
     this.rim = new T.LineLoop(
@@ -99,19 +102,27 @@ export class Jewel {
     scene.add(pivot, this.beam, this.orbit);
   }
   highlight(active) {
-    this.beam.visible = this.aura.visible = this.orbit.visible = active;
-    this.rim.material.color.set(active ? 0x65ffbd : 0xffd26d);
-    this.digits.material.color.set(active ? 0x9cffac : 0xffde69);
-    this.digits.material.emissive.set(active ? 0x288954 : 0x76410e);
+    this.aura.visible = this.orbit.visible = active;
+    this.beam.visible = active && !this.flying;
+    this.active = active;
+    this.rim.material.color.set(active ? 0xfaffdf : 0xffd26d);
+    this.face.color.set(active ? 0x54f7aa : 0x362862);
+    this.face.emissive.set(active ? 0x156936 : 0x190b37);
+    this.digits.material.color.set(active ? 0x0b2540 : 0xffebad);
   }
-  update(time, camera) {
+  update(time, camera, player) {
+    if (reduced) time = 0;
+    const distance = this.mesh.position.distanceTo(player);
+    const scale = this.active ? 1.18 : 1 - 0.33 * T.MathUtils.smoothstep(distance, 3, 11);
+    this.mesh.scale.setScalar(scale);
     this.mesh.quaternion.copy(camera.quaternion);
-    this.mesh.position.y = this.base + Math.sin(time + this.value) * 0.13;
+    this.mesh.position.y = this.base + Math.sin(time + this.value) * (this.active ? 0.11 : 0.035);
     this.orbit.position.copy(this.mesh.position);
     this.orbit.rotation.y = time;
     this.aura.material.opacity = 0.7 + 0.18 * Math.cos(time * 2);
   }
   dispose() {
+    this.digits.material.map.dispose();
     for (const obj of [this.mesh, this.orbit, this.beam]) {
       obj.removeFromParent();
       obj.traverse((m) => {

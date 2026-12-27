@@ -1,0 +1,326 @@
+import { t } from '../i18n.js';
+import * as T from 'three';
+import { stagePlan, stageCount, modes, defaultMode } from '../stages.js';
+import { buildStage } from '../modes.js';
+import { landVariant } from '../land-layout.js';
+import { checkpointStep } from '../checkpoints.js';
+import { createMonsters } from '../monsters.js';
+import { riverQuestions } from '../river-logic.js';
+import { createRiver } from '../river.js';
+import { createRace, createIce } from '../racer.js';
+import { createDive, createClimb, createCastle } from '../exploration.js';
+
+function check(value, context) {
+  if (!value) throw Error(context);
+}
+
+const opening = [
+  'adventure',
+  'rail',
+  'river',
+  'monsters',
+  'adventure',
+  'orbit',
+  'dive',
+  'climb',
+  'race',
+  'castle',
+  'rail',
+  'ice',
+  'monsters',
+  'river',
+  'adventure',
+  'orbit',
+  'dive',
+  'race',
+  'climb',
+  'castle',
+];
+
+export function verifyCampaign(code) {
+  check(stageCount === 500 && new Set(modes).size === 10, 'Campaign size');
+  let previous;
+  for (let i = 0; i < stageCount; i++) {
+    const plan = stagePlan(i);
+    const context = code + ' stage ' + (i + 1);
+    check(plan.mode === defaultMode(i) && modes.includes(plan.mode) && plan.mode !== previous, context);
+    if (i < opening.length) check(plan.mode === opening[i], 'Opening ' + context);
+    previous = plan.mode;
+    const terrain = i === 0 ? 'sky' : landVariant(i) >= 0 ? 'land' : 'platform';
+    for (const mode of modes) {
+      const chosen = stagePlan(i, mode);
+      const kind = mode === 'adventure' ? terrain : mode;
+      check(chosen.kind === kind && chosen.mode === mode && chosen.index === i, context + ' ' + mode);
+      check(
+        [chosen.name, chosen.description, chosen.markers, chosen.icon, chosen.type, chosen.animal].every(
+          (s) => typeof s === 'string' && s.length && !/undefined|\{\d+\}/.test(s),
+        ),
+        'Missing labels ' + context + ' ' + mode,
+      );
+      check(
+        chosen.objectives.length === 10 && chosen.objectives.every((n, k) => n === i * 10 + k + 1),
+        'Objectives ' + context + ' ' + mode,
+      );
+      if (mode === plan.mode)
+        check(chosen.kind === plan.kind && chosen.name === plan.name, 'Manual ' + context);
+    }
+    const forks = riverQuestions(i, code, () => (i % 2 ? 0 : 0.999));
+    check(
+      forks.length === 10 && [2, 3, 4].every((n) => forks.some((q) => q.choices.length === n)),
+      'Channel count ' + context,
+    );
+    for (const { a, b, op, answer, choices, story } of forks) {
+      const operands = story.match(/\d+/g).map(Number);
+      check(
+        operands.includes(a) && operands.includes(b) && (op === '+' || op === '-'),
+        'River story ' + story,
+      );
+      check(
+        answer === (op === '+' ? a + b : a - b) &&
+          choices.includes(answer) &&
+          choices.length === new Set(choices).size &&
+          [a, b, ...choices].every((n) => Number.isInteger(n) && n >= 0 && n <= 10),
+        'River answers ' + story,
+      );
+    }
+  }
+}
+
+const dt = 1 / 60;
+const stride = 7.5 * dt;
+
+// Exercise the actual default stage selected by the map, including the builder dispatch.
+function firstStage(scene, level, team, rescue) {
+  const plan = stagePlan(level);
+  return buildStage(plan, scene, team, (animal) => {
+    check(animal === plan.animal, 'Sky rescue');
+    rescue(animal);
+  });
+}
+
+// Exercise each new course through its public movement and pickup API.
+export function verifyNewCourses(scene) {
+  [0, 0, 0, 3, 3, 3, 6, 6, 6, 9, 10].forEach((flag, n) =>
+    check(checkpointStep(n) === flag, 'Checkpoint ' + n),
+  );
+  for (const [factory, level, play] of [
+    [firstStage, 0, collect],
+    [firstStage, 0, assistedSky],
+    [createRiver, 2, paddle],
+    [createMonsters, 0, hunt],
+    [createMonsters, 3, hunt],
+    [createMonsters, 499, hunt],
+    [createDive, 6, collect],
+    [createClimb, 7, collect],
+    [createRace, 8, collect],
+    [createCastle, 9, collect],
+    [createIce, 11, collect],
+  ]) {
+    const children = scene.children.length;
+    let rescued = 0;
+    const c = factory(scene, level, ['🐶'], () => rescued++);
+    const cameras = [16 / 9, 320 / 680].map((aspect) => new T.PerspectiveCamera(45, aspect, 0.1, 100));
+    const pivot = new T.Group();
+    const p = pivot.position.copy(c.spawn);
+    let frames = 0;
+    function tick(x = 0, z = 0, jump = false, glide = false) {
+      c.effects(dt);
+      const canCollect = c.move(p, { x, z }, jump, dt, glide);
+      c.follow(pivot, dt);
+      check(Number.isFinite(p.length()), 'Pose ' + c.name);
+      if (c.frameCamera && frames++ % 60 === 0) {
+        for (const camera of cameras) {
+          c.frameCamera(camera, p, 1);
+          const point = p.clone().project(camera);
+          check(
+            point.toArray().every((n) => Math.abs(n) < 1),
+            'Camera ' + c.name + ' ' + point.toArray(),
+          );
+        }
+      }
+      return canCollect;
+    }
+    try {
+      check(
+        c.name && c.instructions && c.exitHint && c.steps === 0 && !c.enterExit(c.exitPoint),
+        'Start ' + c.name,
+      );
+      const guide = c.describe(c.guide(p, true));
+      check(guide && !/undefined|\{\d+\}/.test(guide), 'Missing guide ' + c.name);
+      play(c, p, tick, level);
+      check(
+        c.steps === 10 && c.exitOpen && c.enterExit(p) && c.finished && !c.enterExit(p),
+        'Portal ' + c.name,
+      );
+      check(rescued === 1, 'Rescues ' + c.name + ' ' + rescued);
+    } finally {
+      c.dispose();
+    }
+    check(children === scene.children.length, 'Leftover scenery ' + c.name);
+  }
+}
+
+function paddle(c, p, tick, level) {
+  for (let i = 0; i < 10; i++) {
+    const { choices, answer } = c.question;
+    const correct = choices.indexOf(answer);
+    const before = p.clone();
+    const sign = c.signs[correct];
+    // The moored boat bobs in place without leaving its bank.
+    const moored = () => c.waiting && p.x === before.x && p.z === before.z;
+    check(c.describe(c.guide()).includes(choices.join(', ')), 'Canal voice ' + i);
+    check(
+      c.signs.length === choices.length && c.signs.every((s, k) => !k || s.x > c.signs[k - 1].x),
+      'Canal signs ' + i,
+    );
+    check(c.waiting && c.steps === i && !c.choose(-1) && !c.choose(choices.length), 'Invalid canal ' + i);
+    check(c.choose((correct + 1) % choices.length) && !tick() && moored(), 'River retry ' + i);
+    check(c.choose(correct) && !c.choose(correct) && !c.waiting, 'Double paddle ' + i);
+    check(c.describe(c.guide()).includes(t('equals')), 'Spoken result ' + i);
+    if (i === 3) {
+      for (let k = 0; k < 30; k++) tick(stride);
+      c.recover(p);
+      check(moored() && c.steps === i, 'River recovery');
+      c.choose(correct);
+    }
+    let pickups = 0,
+      nearest = Infinity;
+    for (let k = 0; k < 480 && c.riding; k++) {
+      if (tick()) {
+        pickups++;
+        c.advance();
+        c.advance();
+      }
+      nearest = Math.min(nearest, Math.hypot(p.x - sign.x, p.z - sign.z));
+    }
+    check(nearest < 0.35, 'Wrong canal ' + i);
+    check(
+      !c.riding && pickups === 1 && c.steps === i + 1 && c.engineValue === level * 10 + i + 1,
+      'River bank ' + i,
+    );
+  }
+}
+
+// Place the player at the contact point to isolate comparison rules from the
+// random wander of each creature. A lost pickup after a rescue may be replayed.
+function hunt(c, p, tick, level) {
+  const initial = Math.max(1, level * 10);
+  function meet(sign) {
+    const creature = c.creatures.find((m) => Math.sign(m.value - c.engineValue) === sign);
+    check(creature, 'Missing monster ' + sign + ' at step ' + c.steps);
+    p.copy(creature.position);
+    return tick();
+  }
+  function eat() {
+    const n = c.steps;
+    check(
+      c.creatures.every((m) => m.value >= 0 && m.value <= 5000),
+      'Monster range ' + level,
+    );
+    check(meet(-1), 'Cannot eat at step ' + n);
+    c.advance();
+    c.advance();
+    check(c.steps === n + 1 && c.engineValue === initial + c.steps, 'Growth ' + n);
+  }
+  check(!meet(0) && c.steps === 0, 'Equal size');
+  check(c.takeMessage().includes(String(initial)) && !c.takeMessage(), 'Missing or repeated equality hint');
+  for (let n = 0; n < 5; n++) eat();
+  c.recover(p);
+  check(c.steps === 3 && c.protected, 'Monster recovery');
+  const flag = p.clone();
+  for (let k = 0; k < 200; k++) tick();
+  eat();
+  eat();
+  check(
+    !meet(1) && c.steps === 3 && c.engineValue === initial + 3 && c.protected && p.distanceTo(flag) < 0.01,
+    'Predator rollback',
+  );
+  check(c.takeMessage().includes(String(initial + 5)) && !c.takeMessage(), 'Predator comparison');
+  check(!meet(1) && c.catches === 1 && c.protected && c.steps === 3, 'Spawn protection');
+  for (let n = 3; n < 10; n++) eat();
+  p.copy(c.exitPoint);
+}
+
+function assistedSky(c, p, tick, level) {
+  check(c.sky && c.name.includes(stagePlan(level).name), 'Sky course and map disagree');
+  for (let i = 0; i < 60; i++) tick();
+  check(p.equals(c.spawn), 'Moving before input');
+
+  // Hold Up all the way to the portal. No steering, jumping or action button.
+  const rides = new Set();
+  function forward() {
+    const ready = tick(0, -stride);
+    if (c.riding) {
+      check(!ready, 'Pickup during sky ride');
+      rides.add(c.steps);
+    }
+    return ready;
+  }
+  collect(c, p, forward, level, true);
+  check([...rides].join() === '3,5,8', 'Missing spring, lift or slide');
+}
+
+function fallFromIsland(c, p, tick, target) {
+  // Walk sideways off the fifth island, then release the keys and wait for rescue.
+  for (let f = 0; f < 180 && p.y >= target.y - 0.1; f++) tick(stride);
+  check(p.y < target.y - 0.1, 'Sky fall did not start');
+  for (let f = 0; f < 240 && p.distanceTo(target) > 0.01; f++) tick();
+  check(
+    p.distanceTo(target) < 0.01 && c.steps === 5 && !c.riding && !c.airborne,
+    'Sky fall recovery ' + p.toArray(),
+  );
+}
+
+function collect(c, p, tick, level, forwardOnly = false) {
+  const name = c.name + ' stage ' + (level + 1) + (forwardOnly ? ' holding Up' : '');
+  check(c.slots.length === 10, 'Slots ' + name);
+  let gates = 0;
+  for (const [i, slot] of [...c.slots, c.exitPoint].entries()) {
+    const target = new T.Vector3(slot.x, slot.y + (i === 10 ? 0 : 0.6), slot.z);
+    const context = name + ' slot ' + (i + 1);
+    if (i === 1 && (c.race || c.ice)) {
+      // Deliberately miss one gate. Lateral steering must still work when stopped.
+      for (let k = 0; k < 420; k++) tick();
+      check(
+        Math.abs(p.z - target.z) < 0.01 && p.distanceTo(target) > 1.1 && c.steps === 1,
+        'Missed gate ' + context,
+      );
+    }
+    let reached = false;
+    for (let f = 0; f < 1200; f++) {
+      const d = (c.waypoint ?? target).clone().sub(p);
+      if (c.race || c.ice) {
+        const error = (slot.lane ?? 0) - c.lane;
+        d.set(Math.abs(error) < 0.35 ? 0 : Math.sign(error), 0, 0);
+      } else if (c.dive) d.set(d.x, 0, -d.y);
+      else d.y = 0;
+      d.clampLength(0, stride);
+      const ready = tick(d.x, d.z, false, !!c.climb);
+      if (c.checkpoint) {
+        gates++;
+        const before = p.clone();
+        tick(stride);
+        check(p.equals(before), 'Puzzle moved player ' + context);
+        c.solveCheckpoint();
+        check(!c.checkpoint, 'Locked gate ' + context);
+      }
+      if (i === 10 ? !c.riding && p.distanceTo(target) < 0.85 : ready && p.distanceTo(target) < 1.1) {
+        reached = true;
+        break;
+      }
+    }
+    check(reached, 'Unreachable ' + context + ' pos ' + p.toArray());
+    if (i === 10) break;
+    check(!c.enterExit(c.exitPoint) && !c.exitOpen, 'Early portal ' + context);
+    c.advance();
+    check(c.steps === i + 1, 'Progress ' + context);
+    if (forwardOnly) continue;
+    if (i === 4 && c.sky) fallFromIsland(c, p, tick, target);
+    if (i === 3) {
+      p.setScalar(77);
+      c.recover(p);
+      check(p.distanceTo(target) < 0.01 && c.steps === 4, 'Recovery ' + context);
+    }
+  }
+  if (c.castle) check(gates === 3, 'Castle gates ' + gates);
+}

@@ -1,8 +1,10 @@
+import { crossing } from './expeditions.js';
+import { animalTrain, animalName, rescueIcon } from './animals.js';
 import { t } from './i18n.js';
 import * as THREE from 'three';
 import { layout, scenery } from './worlds.js';
 
-export function createCourse(scene, level, friend, rescue) {
+export function createCourse(scene, level, team, rescue) {
   const world = layout(level);
   const { nodes, theme, name, cycle } = world;
   const group = new THREE.Group();
@@ -277,9 +279,19 @@ export function createCourse(scene, level, friend, rescue) {
         );
       }
     } else if (kind === 'lift') {
+      base.name = `lift-${from.i}-${to.i}`;
+      // The leading edge overlaps the upper deck slightly when docked.
+      pad.top = start.clone();
+      pad.top.y = end.y;
+      pad.dock = end.clone().addScaledVector(dir, -(deckInset + 0.9));
       const foot = start.clone().addScaledVector(dir, 1);
       for (const sign of [-1, 1]) {
         const p = foot.clone().addScaledVector(side, sign * 0.96);
+        const rail = side
+          .clone()
+          .multiplyScalar(sign * 0.96)
+          .addScaledVector(up, -0.06);
+        plank(pad.top.clone().add(rail), end.clone().add(rail), 0.12, 0.12, tint, true);
         box(p.x, (from.y + to.y) / 2, p.z, 0.18, to.y - from.y + 0.6, 0.18, tint, true);
       }
     } else {
@@ -332,10 +344,16 @@ export function createCourse(scene, level, friend, rescue) {
   if (theme === 5 || theme === 6) {
     const a = nodes[theme === 5 ? 3 : 0],
       b = nodes[theme === 5 ? 4 : 1];
-    const mesh = box(a.x, a.y - 0.22, a.z, 3.8, 0.44, 3.8, theme === 6 ? 0xd6944d : cyan, true);
-    ferry = { x: a.x, y: a.y, z: a.z, w: 3.8, d: 3.8, mesh, a, b };
+    const width = 3.8;
+    const direction = Math.sign(b.x - a.x);
+    // Keep a small seam at each stop, inside the walking tolerance.
+    const near = a.x + direction * ((a.w + width) / 2 + 0.04);
+    const far = b.x - direction * ((b.w + width) / 2 + 0.04);
+    const mesh = box(near, a.y - 0.22, a.z, width, 0.44, 3.8, theme === 6 ? 0xd6944d : cyan, true);
+    mesh.name = 'ferry';
+    ferry = { x: near, y: a.y, z: a.z, w: width, d: 3.8, mesh, a, b, near, far };
     if (theme === 6) {
-      for (const sign of [-1, 1]) mesh.add(box(0, 0.65, sign * 1.52, 3.8, 0.82, 0.16, 0x854823));
+      for (const sign of [-1, 1]) mesh.add(box(0, 0.65, sign * 1.52, width, 0.82, 0.16, 0x854823));
       mesh.add(box(-1.3, 1.54, -1.47, 0.15, 3, 0.14, 0x492f20));
       mesh.add(box(-0.36, 2.38, -1.47, 1.85, 1.14, 0.1, 0xffefb0));
       mesh.add(box(-0.36, 2.36, -1.38, 0.36, 1.14, 0.12, 0xc3313b));
@@ -526,6 +544,28 @@ export function createCourse(scene, level, friend, rescue) {
     y: n.y,
     height: [2.5, 1.5, 1, 1.45, 2.4, 1.8, 2, 1.7, 2.4, 3.8, 1.8][theme],
   }));
+  let checkpoint = null;
+  const journeys = world.journeys.map((route) => {
+    const span = crossing(route, group, surfaces, obstacles);
+    if (span.kind !== 'grove') {
+      for (const reverse of [false, true]) {
+        const from = reverse ? span.b : span.approach,
+          to = reverse ? span.approach : span.b;
+        const dir = span.dir.clone().multiplyScalar(reverse ? -1 : 1);
+        pads.push({
+          from,
+          to,
+          dir,
+          kind: span.kind,
+          span,
+          reverse,
+          start: deck(from, dir),
+          end: deck(to, dir.clone().negate()),
+        });
+      }
+    }
+    return span;
+  });
   const slots = nodes.slice(0, 10);
   const spawn = point(nodes[0]).add(new THREE.Vector3(0, 0.6, 1.95));
   const shadow = new THREE.Mesh(
@@ -540,35 +580,9 @@ export function createCourse(scene, level, friend, rescue) {
   );
   umbrella.visible = false;
   group.add(umbrella);
-  let buddy,
-    guest,
-    spin = 0;
-  if (friend) {
-    const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const paint = c.getContext('2d');
-    paint.font = '96px sans-serif';
-    paint.textAlign = 'center';
-    paint.fillText(friend, 64, 100);
-    const map = new THREE.CanvasTexture(c);
-    map.colorSpace = THREE.SRGBColorSpace;
-    if (island) {
-      const guestCanvas = document.createElement('canvas');
-      guestCanvas.width = guestCanvas.height = 128;
-      const pen = guestCanvas.getContext('2d');
-      pen.font = '96px sans-serif';
-      pen.textAlign = 'center';
-      pen.fillText('🐥', 64, 100);
-      const guestMap = new THREE.CanvasTexture(guestCanvas);
-      guestMap.colorSpace = THREE.SRGBColorSpace;
-      guest = new THREE.Sprite(new THREE.SpriteMaterial({ map: guestMap }));
-      guest.position.set(island.x + 2, island.y + 0.86, island.z - 1.9);
-      group.add(guest);
-    }
-    buddy = new THREE.Sprite(new THREE.SpriteMaterial({ map }));
-    buddy.position.copy(spawn).add(new THREE.Vector3(-1, 0, 0));
-    group.add(buddy);
-  }
+  let spin = 0;
+  const animal = rescueIcon(level);
+  const train = team && island ? animalTrain(group, spawn, team, island, animal) : null;
   let sled;
   if (theme === 4) {
     sled = new THREE.Group();
@@ -591,17 +605,7 @@ export function createCourse(scene, level, friend, rescue) {
       sled.position.copy(p).addScaledVector(up, -0.6);
       if (velocity.lengthSq() > 0.1) sled.rotation.y = Math.atan2(velocity.x, velocity.z);
     }
-    if (buddy) {
-      buddy.position.lerp(
-        new THREE.Vector3(p.x - 1.08, p.y + 0.13 + 0.14 * Math.sin(time * 5), p.z + 0.64),
-        1 - Math.exp(-5 * dt),
-      );
-    }
-    if (freed && guest)
-      guest.position.lerp(
-        new THREE.Vector3(p.x + 1.04, p.y + 0.5 + 0.2 * Math.sin(time * 5), p.z + 0.64),
-        1 - Math.exp(-4 * dt),
-      );
+    train?.follow(p, dt);
     umbrella.position.copy(p).addScaledVector(up, 1.17);
     spin = Math.max(0, spin - dt);
     pivot.rotation.x = spin > 0 ? (-Math.PI * 2 * spin) / 0.48 : 0;
@@ -624,16 +628,26 @@ export function createCourse(scene, level, friend, rescue) {
   const velocity = new THREE.Vector3();
   const contains = (s, p) => Math.abs(p.x - s.x) <= s.w / 2 + 0.12 && Math.abs(p.z - s.z) <= s.d / 2 + 0.12;
   const gravity = theme === 3 ? 10 : theme === 5 ? 14 : 21;
+  function resetDevice(pad) {
+    const { start, end, kind } = pad;
+    if (pad.cart) pad.cart.position.copy(start).addScaledVector(up, 0.25);
+    if (pad.handle) {
+      pad.handle.position
+        .copy(start)
+        .lerp(end, kind === 'vine' ? 0.5 : 0)
+        .addScaledVector(up, kind === 'vine' ? 2.2 : 1.05);
+      pad.handle.scale.y = 1;
+      pad.handle.quaternion.identity();
+    }
+  }
   function move(p, delta, jump, dt, glide = false) {
+    if (checkpoint) return false;
     umbrella.visible = false;
     cooldown = Math.max(0, cooldown - dt);
     if (ferry) {
       const old = ferry.x;
-      ferry.x = ferry.mesh.position.x = THREE.MathUtils.lerp(
-        ferry.a.x,
-        ferry.b.x,
-        0.5 - (theme === 6 ? 0.15 : 0.26) * THREE.MathUtils.clamp(1.6 * Math.cos(time * 1.25), -1, 1),
-      );
+      const phase = THREE.MathUtils.smoothstep(-Math.cos(time * 1.25), -0.625, 0.625);
+      ferry.x = ferry.mesh.position.x = THREE.MathUtils.lerp(ferry.near, ferry.far, phase);
       if (standing === ferry) p.x += ferry.x - old;
     }
     if (ride) {
@@ -641,9 +655,11 @@ export function createCourse(scene, level, friend, rescue) {
       const { start, end, kind, dir } = pad;
       const climb = kind === 'climb',
         lift = kind === 'lift';
-      if (climb && delta.x * dir.x + delta.z * dir.z <= 0) return false;
+      if ((climb || kind === 'crane' || kind === 'tunnel') && delta.x * dir.x + delta.z * dir.z <= 0)
+        return false;
       const duration =
-        kind === 'spiral'
+        pad.span?.duration ??
+        (kind === 'spiral'
           ? 4
           : kind === 'slide'
             ? Math.max(0.8, start.distanceTo(end) / 7)
@@ -651,9 +667,30 @@ export function createCourse(scene, level, friend, rescue) {
               ? 1.8
               : lift
                 ? 1.6
-                : 1;
+                : 1);
       const t = Math.min(1, (ride.elapsed += dt / duration));
-      if (kind === 'spiral') {
+      if (pad.span) {
+        const span = pad.span;
+        const ramp = Math.min(0.08, 0.58 / duration);
+        const f = THREE.MathUtils.clamp((t - ramp) / (1 - 2 * ramp), 0, 1);
+        ride.choosing = kind === 'river' && (3 * f + 0.13) % 1 < 0.32;
+        if (ride.choosing || ['frost', 'flight', 'wings'].includes(kind)) {
+          const steer = delta.x * span.side.x + delta.z * span.side.z;
+          if (Math.abs(steer) > 0.001) ride.targetBranch = Math.sign(steer);
+          else if (!ride.choosing) ride.targetBranch = 0;
+        }
+        ride.branch = THREE.MathUtils.damp(ride.branch, ride.targetBranch, kind === 'river' ? 18 : 3.6, dt);
+        ride.altitude = THREE.MathUtils.damp(ride.altitude ?? 0, glide || jump ? 1 : 0, 3.8, dt);
+        span.travel(pad.reverse ? 1 - f : f, ride.branch, pad.reverse, ride.altitude);
+        p.copy(span.position()).addScaledVector(up, 0.64);
+        if (t < ramp) p.lerp(origin, 1 - t / ramp);
+        if (t > 1 - ramp) p.lerp(end.clone().addScaledVector(up, 0.6), (t - 1 + ramp) / ramp);
+        if (
+          !span.solved &&
+          t >= (kind === 'train' ? 0.13 : kind === 'fan' ? 0.36 : kind === 'loops' ? 0.5 : 0.43)
+        )
+          checkpoint = span;
+      } else if (kind === 'spiral') {
         const f = t * (0.6 + 0.4 * t);
         p.copy(pad.curve.getPointAt(f)).addScaledVector(up, 0.66);
         if (t < 0.12) p.lerp(origin, 1 - t / 0.12);
@@ -686,25 +723,22 @@ export function createCourse(scene, level, friend, rescue) {
           else p.copy(pad.lip).lerp(end, (t - 0.85) / 0.15);
           p.y += 0.6;
         }
+      } else if (lift) {
+        const rise = Math.min(1, t / 0.55);
+        const across = THREE.MathUtils.clamp((t - 0.55) / 0.3, 0, 1);
+        const off = Math.max(0, (t - 0.85) / 0.15);
+        if (rise < 1) pad.platform.position.lerpVectors(start, pad.top, rise);
+        else pad.platform.position.lerpVectors(pad.top, pad.dock, across);
+        p.copy(pad.platform.position).lerp(end, off);
+        p.y += 0.6 + 0.175 * (1 - off);
+        if (t < 0.1) p.lerp(origin, 1 - t / 0.1);
       } else {
-        const f = lift ? Math.max(0, (t - 0.65) / 0.35) : kind === 'slide' ? t * (0.55 + 0.45 * t) : t;
+        const f = kind === 'slide' ? t * (0.55 + 0.45 * t) : t;
         p.copy(origin).lerp(end.clone().addScaledVector(up, 0.6), f);
-        if (lift) {
-          const rise = Math.min(1, t / 0.65) * (end.y - start.y);
-          p.y = start.y + rise + 0.6;
-          pad.platform.position.y = start.y + rise;
-        } else if (kind === 'launch') p.y += 13 * t * (1 - t);
+        if (kind === 'launch') p.y += 13 * t * (1 - t);
       }
       if (t === 1) {
-        if (pad.cart) pad.cart.position.copy(start).addScaledVector(up, 0.25);
-        if (pad.handle) {
-          pad.handle.position
-            .copy(start)
-            .lerp(end, kind === 'vine' ? 0.5 : 0)
-            .addScaledVector(up, kind === 'vine' ? 2.2 : 1.05);
-          pad.handle.scale.y = 1;
-          pad.handle.quaternion.identity();
-        }
+        resetDevice(pad);
         standing = pad.to;
         ride = null;
         cooldown = 0.52;
@@ -714,8 +748,14 @@ export function createCourse(scene, level, friend, rescue) {
       return false;
     }
     for (const pad of pads)
-      if (pad.kind === 'lift')
-        pad.platform.position.y = Math.max(pad.start.y, pad.platform.position.y - dt * 6);
+      if (pad.kind === 'lift') {
+        const pos = pad.platform.position;
+        if (pos.y === pad.top.y && !pos.equals(pad.top)) {
+          const distance = pos.distanceTo(pad.top);
+          if (distance <= dt * 8) pos.copy(pad.top);
+          else pos.lerp(pad.top, (dt * 8) / distance);
+        } else pos.y = Math.max(pad.start.y, pos.y - dt * 6);
+      }
     if (standing) grace = 0.13;
     else grace = Math.max(0, grace - dt);
     if (standing) airJump = true;
@@ -761,7 +801,8 @@ export function createCourse(scene, level, friend, rescue) {
             rescueTime = time;
             gem.visible = false;
             burst(gem.position);
-            rescue?.();
+            train?.release();
+            rescue?.(animal);
           }
         } else if (Math.abs(dx) > Math.abs(dz)) p.x = island.x + Math.sign(dx) * 1.03;
         else p.z = crate.position.z + (dz >= 0 ? 1.06 : -1.06);
@@ -785,15 +826,20 @@ export function createCourse(scene, level, friend, rescue) {
         speed = 0;
         standing = floor;
         if (
-          floor.i !== undefined &&
+          (floor.i !== undefined || floor.runway) &&
           Math.abs(p.x - floor.x) < floor.w / 2 - 0.65 &&
           Math.abs(p.z - floor.z) < floor.d / 2 - 0.65
         )
           safe.copy(p);
       }
     }
+    for (const span of journeys) {
+      if (span.kind !== 'grove' || span.solved || !contains(span.floor, p)) continue;
+      if (Math.abs(span.progress(p) - 0.5) * span.length < 1.6) checkpoint = span;
+    }
     if (p.y < safe.y - 5 && !floor) {
       p.copy(safe);
+      train?.reset(p);
       speed = 0;
       grace = 0;
       velocity.setScalar(0);
@@ -813,10 +859,11 @@ export function createCourse(scene, level, friend, rescue) {
           a.from === standing &&
           Math.hypot(p.x - a.start.x, p.z - a.start.z) < 1 &&
           a.dir.x * delta.x + a.dir.z * delta.z > 0 &&
-          a.platform.position.y < a.start.y + 0.05,
+          (a.span || a.platform.position.y < a.start.y + 0.05),
       );
       if (pad) {
-        ride = { pad, elapsed: 0, origin: p.clone() };
+        ride = { pad, elapsed: 0, origin: p.clone(), branch: 1, targetBranch: 1 };
+        if (pad.span) pad.span.travel(pad.reverse ? 1 : 0, 1);
         velocity.setScalar(0);
         shadow.visible = false;
         return false;
@@ -847,6 +894,10 @@ export function createCourse(scene, level, friend, rescue) {
   function effects(dt) {
     time += dt;
     animateWorld(dt);
+    for (const span of journeys) {
+      span.tick(dt);
+      span.moveBarriers?.(time);
+    }
     if (exitOpen) {
       halo.rotation.z = time * 1.25;
       core.material.uniforms.clock.value = time;
@@ -905,6 +956,57 @@ export function createCourse(scene, level, friend, rescue) {
       ctx.lineTo(X(b), Z(b));
       ctx.stroke();
     }
+    for (const span of journeys) {
+      ctx.strokeStyle = {
+        river: '#3eefff',
+        grove: '#92de67',
+        crane: '#ffc34d',
+        tunnel: '#bf9bff',
+        chute: '#ff77b4',
+        mail: '#4ae8fc',
+        fan: '#fff998',
+        flight: '#ffb847',
+        loops: '#ff69bc',
+        frost: '#aafaff',
+        train: '#ffb34e',
+        wings: '#fff6ca',
+      }[span.kind];
+      ctx.lineWidth = 3;
+      if (span.channels) {
+        for (const lane of span.channels) {
+          ctx.beginPath();
+          ctx.moveTo(X(span.a), Z(span.a));
+          for (const pt of lane) ctx.lineTo(X(pt), Z(pt));
+          ctx.lineTo(X(span.b), Z(span.b));
+          ctx.stroke();
+        }
+      } else if (span.trace) {
+        ctx.beginPath();
+        ctx.moveTo(X(span.a), Z(span.a));
+        for (const pt of span.trace) ctx.lineTo(X(pt), Z(pt));
+        ctx.lineTo(X(span.b), Z(span.b));
+        ctx.stroke();
+      } else
+        for (const sign of [-1, 1]) {
+          const offset = span.kind === 'crane' ? 0 : sign * scale * 6;
+          ctx.beginPath();
+          ctx.moveTo(X(span.a), Z(span.a));
+          ctx.quadraticCurveTo(
+            (X(span.a) + X(span.b)) / 2 + span.side.x * offset,
+            (Z(span.a) + Z(span.b)) / 2 + span.side.z * offset,
+            X(span.b),
+            Z(span.b),
+          );
+          ctx.stroke();
+        }
+      if (!span.solved) {
+        ctx.fillStyle = '#ffde65';
+        ctx.font = 'bold 17px sans-serif';
+        const center =
+          span.trace?.[Math.floor(span.trace.length / 2)] ?? point(span.a).lerp(point(span.b), 0.5);
+        ctx.fillText('?', X(center) - 4, Z(center) + 5);
+      }
+    }
     for (const n of nodes) {
       const size = scale * 6;
       ctx.fillStyle =
@@ -950,7 +1052,23 @@ export function createCourse(scene, level, friend, rescue) {
       !freed &&
       Math.hypot(p.x - base.x, p.z - base.z) < 1.4
     )
-      return t('rescue');
+      return t('rescue', animalName(animal));
+    if (
+      !ride &&
+      standing?.runway &&
+      !pads.some((a) => a.from === standing && Math.hypot(p.x - a.start.x, p.z - a.start.z) < 2.1)
+    )
+      return t('hurdle');
+    const forest = journeys.find((s) => s.floor && standing === s.floor);
+    if (forest) return t(forest.solved ? 'unlocked' : 'grove');
+    if (ride?.pad.kind === 'train') return t('trainRiding');
+    if (ride?.pad.kind === 'wings' || ride?.pad.kind === 'flight') return t('flyHint');
+    if (ride?.pad.kind === 'frost')
+      return t('frost') + (screenDir(ride.pad.dir.x, ride.pad.dir.z).match(/left|right/) ? ' ↑ ↓' : ' ← →');
+    if (ride?.pad.kind === 'river') {
+      if (!ride.choosing) return t('drift');
+      return t('steer') + (screenDir(ride.pad.dir.x, ride.pad.dir.z).match(/left|right/) ? ' ↑ ↓' : ' ← →');
+    }
     const pad =
       ride?.pad ||
       pads.find((a) => a.from === standing && Math.hypot(p.x - a.start.x, p.z - a.start.z) < 2.1);
@@ -971,6 +1089,35 @@ export function createCourse(scene, level, friend, rescue) {
   }
   return {
     follow,
+    recover(p) {
+      if (ride) {
+        const { pad } = ride;
+        resetDevice(pad);
+        if (pad.kind === 'lift') pad.platform.position.copy(pad.start);
+        pad.span?.travel(pad.reverse ? 1 : 0, 1, pad.reverse);
+        ride = null;
+      }
+      standing = slots[Math.max(0, collected - 1)];
+      if (collected) p.copy(point(standing)).addScaledVector(up, 0.6);
+      else p.copy(spawn);
+      speed = grace = 0;
+      airJump = false;
+      velocity.setScalar(0);
+      safe.copy(p);
+      cooldown = 0.4;
+      train?.reset(p);
+    },
+    get checkpoint() {
+      return checkpoint?.kind;
+    },
+    solveCheckpoint(branch) {
+      if (!checkpoint) return;
+      checkpoint.selectTrack?.(branch);
+      checkpoint.solved = true;
+      checkpoint.tick(0);
+      burst(checkpoint.position?.() ?? point(checkpoint.floor));
+      checkpoint = null;
+    },
     instructions: t('intro' + theme),
     describe(text) {
       return text
@@ -993,6 +1140,14 @@ export function createCourse(scene, level, friend, rescue) {
     },
     get airborne() {
       return !standing && !ride;
+    },
+    get railView() {
+      if (ride?.pad.kind !== 'train') return null;
+      return { dir: ride.pad.dir, progress: ride.elapsed };
+    },
+    get loopView() {
+      if (ride?.pad.kind !== 'loops') return null;
+      return { side: ride.pad.span.side, progress: ride.elapsed, centers: ride.pad.span.centers };
     },
     get riding() {
       return !!ride;
