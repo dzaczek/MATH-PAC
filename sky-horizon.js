@@ -55,7 +55,14 @@ function cloudSea(root) {
     banks.push([x, y, z, 6 * s, 1.35 * s, 3.9 * s]);
     for (let i = -1; i <= 1; i++) {
       const r = (2 + rand() * 1.35) * s;
-      banks.push([x + i * 3 * s, y + s * (1.15 - 0.8 * Math.abs(i)), z + rand() * s, r * 1.13, r * 0.84, r]);
+      banks.push([
+        x + i * 3 * s,
+        y + s * (1.15 - 0.8 * Math.abs(i)),
+        z + rand() * s,
+        r * 1.13,
+        r * 0.84,
+        r,
+      ]);
     }
   }
   for (let z = 12; z > -163; z -= 13) {
@@ -65,11 +72,17 @@ function cloudSea(root) {
   }
   // Wisps above the cloud deck, beyond either side of the path.
   for (let i = 0; i < 22; i++) {
-    bank((i % 2 ? 1 : -1) * (26 + rand() * 48), -5 + rand() * 14, 14 - rand() * 116, 0.64 + rand() * 1.08);
+    bank((i % 2 ? 1 : -1) * (39 + rand() * 35), -5 + rand() * 14, 14 - rand() * 116, 0.64 + rand() * 1.08);
   }
-  const clouds = new T.InstancedMesh(geometry, new T.MeshBasicMaterial({ vertexColors: true }), banks.length);
+  const clouds = new T.InstancedMesh(
+    geometry,
+    new T.MeshBasicMaterial({ vertexColors: true }),
+    banks.length,
+  );
   const m = new T.Matrix4();
-  banks.forEach(([x, y, z, w, h, d], i) => clouds.setMatrixAt(i, m.makeScale(w, h, d).setPosition(x, y, z)));
+  banks.forEach(([x, y, z, w, h, d], i) =>
+    clouds.setMatrixAt(i, m.makeScale(w, h, d).setPosition(x, y, z)),
+  );
   root.add(clouds);
   return clouds;
 }
@@ -250,8 +263,8 @@ export function horizon(root) {
   }
   castle(parts());
   const fleet = [
-    [-15.14, 5.46, -9, 0.98, 0xff284f, 0xffefa9],
-    [14.55, 5.72, -11, 1.09, 0x7143ee, 0x45f4dc],
+    [-20.14, 6.46, -14, 0.98, 0xff284f, 0xffefa9],
+    [10.55, 7.72, -13, 1.09, 0x7143ee, 0x45f4dc],
     [22, 3.9, -42, 0.86, 0xff7d1b, 0xffeb78],
     [27, 11.6, -59, 1.13, 0xfc2960, 0xffeda4],
     [-20, 13.6, -85, 1.27, 0x287eff, 0xfff7cb],

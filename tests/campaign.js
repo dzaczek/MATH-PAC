@@ -1,4 +1,5 @@
 import { t } from '../i18n.js';
+import { islands, routes, butterflies, flat } from '../sky-route.js';
 import * as T from 'three';
 import { stagePlan, stageCount, modes, defaultMode } from '../stages.js';
 import { buildStage } from '../modes.js';
@@ -108,6 +109,7 @@ export function verifyNewCourses(scene) {
   for (const [factory, level, play] of [
     [firstStage, 0, collect],
     [firstStage, 0, assistedSky],
+    [firstStage, 0, exploreSky],
     [createRiver, 2, paddle],
     [createMonsters, 0, hunt],
     [createMonsters, 3, hunt],
@@ -258,6 +260,47 @@ function hunt(c, p, tick, level) {
   check(!meet(1) && c.catches === 1 && c.protected && c.steps === 3, 'Spawn protection');
   for (let n = 3; n < 10; n++) eat();
   p.copy(c.exitPoint);
+}
+
+function exploreSky(c, p, tick, level) {
+  const seen = new Set();
+  function walk(id) {
+    const target = islands[id];
+    for (let i = 0; i < 520; i++) {
+      const delta = new T.Vector3().subVectors(target, p).setY(0).clampLength(0, stride);
+      if (tick(delta.x, delta.z) && flat(target, p) < 0.15 && Math.abs(p.y - target.y - 0.6) < 0.08) return;
+    }
+    throw Error('Cannot reach sky island ' + id + ' from ' + p.toArray());
+  }
+  // Take every path out and back, including upstream on both garden slides.
+  function visit(id) {
+    for (const { to } of islands[id].paths) {
+      const edge = [id, to].sort().join('-');
+      if (seen.has(edge)) continue;
+      seen.add(edge);
+      walk(to);
+      visit(to);
+      walk(id);
+    }
+  }
+  check(!c.actionLabel, 'Flight unlocked early');
+  visit(0);
+  check(seen.size === routes.length && c.butterflyCount === butterflies.length, 'Garden coverage');
+  walk(10);
+  walk(11);
+  for (let i = 0; i < 50; i++) tick(0, stride);
+  for (let i = 0; i < 80; i++) tick();
+  check(flat(p, islands[11]) < 0.1 && c.butterflyCount === 4, 'Garden fall');
+  c.interact(p, false);
+  for (let i = 0; i < 90; i++) tick();
+  check(c.flying && p.y > 20 && c.actionLabel, 'Wings');
+  for (let i = 0; i < 177; i++) tick(stride);
+  c.interact(p, false);
+  for (let i = 0; i < 120; i++) tick();
+  check(!c.flying && flat(p, islands[17]) < 0.1 && c.switchLabel, 'Flight landing ' + p.toArray());
+  c.interact(p, true);
+  check(p.equals(c.spawn) && !c.steps && c.butterflyCount === 4, 'Return to numbers');
+  collect(c, p, tick, level, true);
 }
 
 function assistedSky(c, p, tick, level) {

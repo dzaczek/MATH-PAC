@@ -98,7 +98,7 @@ export function stagePlan(index, mode = defaultMode(index)) {
     markers: ridge
       ? '🛷  🚡  🪐'
       : kind === 'sky'
-        ? '🍄  🎈  🌈'
+        ? '🦋  🎈  🌈'
         : kind === 'land'
           ? ['🌉', '🚡', '🍭'][land] + '  🚂  🚀'
           : kind === 'platform'

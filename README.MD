@@ -8,6 +8,8 @@ A browser platformer for practising counting, addition and subtraction in Polish
 
 ![Sky Gardens and the winged medals](docs/podniebne-ogrody.jpg)
 
+![Butterfly hunt on the sunflower terrace](docs/ogrod-slonecznikow.jpg)
+
 ![Ice Ridge village and the sled launch](docs/lodowy-grzbiet.jpg)
 
 ## Run locally
@@ -39,7 +41,8 @@ Choose an island or enter a stage number. The map selects a different adventure 
 
 The default mode allows retries. On collection routes, the optional challenge starts with five hearts and costs a heart for a wrong pickup. Monsters on a manually selected stage 1 start at size 1 so that 0 is edible. The ten growth steps end at 11.
 
-* [Sky Gardens](http://127.0.0.1:8765/?stage=1) introduces the controls. Hold Up or W to follow the path. Left and right allow free movement. Walk onto the mushroom, balloon and slide to use them. A fall returns you to the last medal. The opening adventure always allows unlimited attempts.
+* [Sky Gardens](http://127.0.0.1:8765/?stage=1) introduces the controls. Hold Up or W to follow the ten medals to the portal. Turn left for the sunflower terraces or right for the crystal gardens. The map shows 22 islands and 30 two-way paths. Walk onto the flowers to bounce between terraces. A fall returns you to the last island with your finds intact.
+* Find four butterflies in any order to unlock free flight for this visit. Press F or tap Fly, steer with the arrows and press F again to land inside the yellow ring. Press G or tap To numbers to return to the last medal. The butterfly hunt is optional.
 * [Treasure River](http://127.0.0.1:8765/?stage=3) has three locks. The narrator pauses between sentences and repeats the whole story after a mistake. Tap the objective to listen again. On the seven open stretches, steer left and right for stars. The boat jumps over waves automatically.
 * [Ice Ridge](http://127.0.0.1:8765/?stage=5) starts in a snowy village under the aurora. Follow the turquoise trail to 41 and keep moving forward for a sled ride over the train. Walk into the valley, take the four-stop gondola, or use the spring to reach the ice castle. Free the penguin at 45, reach the observatory and ride the spiral to 47. Look for 48 at Crystal Lake and 49 on the way back to the rink. Jump over rolling snowballs for three optional snowflakes before collecting 50. The portal opens opposite the rink.
 * Press F at a platform to board. At the village rocket, F starts a local flight and G enters orbit. Use left and right to orbit and up and down to line up with eight crystals. Press F to return to the island and F again to land. You can also finish the entire route on foot.
@@ -67,7 +70,7 @@ The default mode allows retries. On collection routes, the optional challenge st
 | --- | --- |
 | Stage selection, number ranges and previews | `stages.js`, `land-layout.js`, `atlas.js` |
 | Session, character, controls and navigation | `game.js`, `hero.js`, `controls.js`, `navigation.js`, `camera.js` |
-| Sky Gardens | `sky-course.js`, `sky-route.js`, `sky-art.js`, `sky-horizon.js`, `sky-landmarks.js`, `sky-crossings.js`, `sky-pilot.js`, `sky-ui.css` |
+| Sky Gardens | `sky-course.js`, `sky-route.js`, `sky-art.js`, `sky-gardens.js`, `sky-horizon.js`, `sky-landmarks.js`, `sky-crossings.js`, `sky-pilot.js`, `sky-ui.css` |
 | Platform worlds and crossings | `worlds.js`, `course.js`, `landscape.js`, `expeditions.js`, `airways.js`, `journeys.js`, `speedways.js` |
 | Ice Ridge | `ridge-course.js`, `ridge-valley.js`, `ridge-view.js`, `ridge-gondola.js`, `ridge-park.js`, `ridge-landmarks.js`, `ridge-village.js`, `ridge-crags.js`, `ridge-sky.js`, `ridge-ui.css` |
 | Open worlds and vehicles | `open-land.js`, `glacier.js`, `ridge-orbit.js`, `land-rides.js`, `railway-loop.js` |

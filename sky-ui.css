@@ -305,7 +305,7 @@ body[data-kind='sky'] #lesson button:active:enabled {
 }
 
 /* The middle of the scene stays clear of the HUD. */
-body[data-kind='sky'] :is(#map, #view-buttons, #transport, #lives-disp) {
+body[data-kind='sky'] :is(#view-buttons, #lives-disp) {
   display: none;
 }
 body[data-kind='sky'] #hud {
@@ -520,5 +520,35 @@ body[data-kind='sky'] #mobile-controls .control-btn.active {
     bottom: 10px;
     max-width: calc(100vw - 295px);
     left: calc(50% - 44px);
+  }
+}
+
+body.game-running[data-kind='sky'] #map {
+  display: block;
+  width: clamp(98px, 17vh, 156px);
+  aspect-ratio: 140 / 220;
+  height: auto;
+  right: clamp(8px, 2vmin, 20px);
+  top: clamp(84px, 12vh, 115px);
+  background: #123861d9;
+  border: 3px solid white;
+  border-radius: 21px;
+  box-shadow: var(--lift);
+}
+@media (max-width: 700px) {
+  body.game-running[data-kind='sky'] #map {
+    width: 82px;
+    top: 125px;
+  }
+}
+@media (max-height: 500px) {
+  body.game-running[data-kind='sky'] #map {
+    width: 76px;
+    top: 65px;
+  }
+  body[data-kind='sky'] #transport {
+    left: 10px;
+    width: 125px;
+    transform: none;
   }
 }

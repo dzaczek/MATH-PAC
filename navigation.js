@@ -109,7 +109,7 @@ export function updateNavigation(camera, course, p, target, hints) {
     if (course.waiting) updateSigns(camera, course, hints);
     return guide;
   }
-  if (!hints || !target || course.finished || course.orbitView) return guide;
+  if (course.exploring || !hints || !target || course.finished || course.orbitView) return guide;
   screen.copy(target).project(camera);
   const visible =
     screen.z < 1 && screen.z > -1 && Math.abs(screen.x) < 0.85 && screen.y < 0.71 && screen.y > -0.74;

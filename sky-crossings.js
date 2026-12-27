@@ -335,16 +335,18 @@ function slide(root, { add, rod, tube, ball }, point) {
 }
 
 export function crossings(root, islands, routes) {
-  const kit = workshop(root),
-    animations = [];
-  for (const [i, { type, point }] of routes.entries()) {
+  const animations = [];
+  for (const { type, point, from, to } of routes) {
+    if (type === 'spring' || type === 'lift') continue;
+    // Keep spans independently cullable when looking across the side gardens.
+    const kit = workshop(root);
     const dir = point(1).sub(point(0)).setY(0);
     const length = dir.length();
-    if (type === 'bridge') bridge(kit, point, length, [islands[i], islands[i + 1]]);
+    if (type === 'bridge') bridge(kit, point, length, [islands[from], islands[to]]);
     if (type === 'steps') steps(kit, point, length, dir.normalize());
     if (type === 'slide') animations.push(slide(root, kit, point));
+    kit.finish();
   }
-  kit.finish();
   return (dt) => {
     for (const tick of animations) tick(dt);
   };

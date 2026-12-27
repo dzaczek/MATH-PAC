@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { medalCount } from './sky-route.js';
 
 const { cos, sin, PI } = Math;
 const tau = PI * 2;
@@ -70,9 +71,13 @@ function meadow(root, { x, y, z, r }, exits, random) {
   ctx.translate(256, 256);
   ctx.scale(256 / r, 256 / r);
   const grass = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-  grass.addColorStop(0, '#c6ec60');
-  grass.addColorStop(0.72, '#90dc43');
-  grass.addColorStop(1, '#88d847');
+  const palette =
+    x < -11
+      ? ['#fff199', '#e2cb51', '#b7c641']
+      : x > 11
+        ? ['#a0ffd7', '#4bd9a7', '#34bf92']
+        : ['#c6ec60', '#90dc43', '#88d847'];
+  palette.forEach((color, i) => grass.addColorStop([0, 0.72, 1][i], color));
   ctx.fillStyle = grass;
   ctx.fillRect(-r, -r, 2 * r, 2 * r);
   function spot(x, z, w, h, color, angle = 0) {
@@ -253,8 +258,10 @@ export function skyIslands(root, islands) {
   islands.forEach((island, index) => {
     const { x, y, z, r } = island;
     const bearing = (other) => Math.atan2(other.z - z, other.x - x);
-    const out = islands[index + 1] ? bearing(islands[index + 1]) : -PI / 2;
-    const exits = [out, index ? bearing(islands[index - 1]) : PI / 2];
+    const exits = island.paths.map(({ to }) => bearing(islands[to]));
+    if (!index) exits.push(PI / 2);
+    if (index === medalCount - 1) exits.push(-PI / 2);
+    const out = index < medalCount - 1 ? bearing(islands[index + 1]) : 0;
     const phase = random() * tau;
     const rim = (a) => 1 + 0.012 * cos(4 * a + phase) + 0.014 * sin(7 * a - phase) + 0.007 * cos(11 * a);
     crag(root, island, rim, phase, stone);
@@ -337,8 +344,8 @@ export function skyIslands(root, islands) {
         ),
       );
     for (const side of [-1, 1]) {
-      if (index === 1) break; // Windmill terrace
-      if (index && index !== islands.length - 1 && side === (index % 2 ? 1 : -1)) continue;
+      if (index === 1 || index >= medalCount) break; // Windmill terrace
+      if (index && index !== medalCount - 1 && side === (index % 2 ? 1 : -1)) continue;
       for (const angle of [index ? 0.18 : 0.34, 0, 0.49, -0.23, -0.44]) {
         const u = side * r * 0.856 * cos(angle),
           v = -r * 0.856 * sin(angle);
@@ -347,7 +354,7 @@ export function skyIslands(root, islands) {
         break;
       }
     }
-    if (index % 2 === 0 && index < islands.length - 1) {
+    if (index % 2 === 0 && index < medalCount - 1) {
       const u = cos(out) * (r - 1.42) - sin(out) * 1.78,
         v = sin(out) * (r - 1.42) + cos(out) * 1.78;
       shade(u, v, 0.42);

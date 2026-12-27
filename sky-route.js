@@ -15,7 +15,24 @@ export const islands = [
   [6, 13, -55, 4.4],
   [3, 1, -77, 4.2],
   [-5, 1, -83, 5],
-].map(([x, y, z, r]) => ({ x, y, z, r }));
+  // Western terraces, high orchard and waterfall.
+  [-13, 1, 6, 4.7],
+  [-26, 3, 6, 5],
+  [-26, 11, -8, 5.3],
+  [-13, 10, -10, 4.6],
+  [-26, 4, -30, 5.2],
+  [-14, 5, -25, 4.5],
+  // Eastern lagoon, apiary and the upper gardens.
+  [13, -1, 6, 4.7],
+  [26, -2, 6, 5.2],
+  [26, 0, -8, 4.8],
+  [15, 2, -7, 4.8],
+  [26, 12, -30, 5.3],
+  [16, 11, -29, 4.6],
+].map(([x, y, z, r], id) => ({ x, y, z, r, id, paths: [] }));
+
+export const medalCount = 10;
+export const butterflies = [11, 14, 17, 20];
 
 export const routes = [
   'bridge',
@@ -27,9 +44,38 @@ export const routes = [
   'bridge',
   'slide',
   'bridge',
-].map((type, i) => {
-  const a = islands[i],
-    b = islands[i + 1];
+].map((type, i) => connect(i, i + 1, type));
+
+// Each branch loops back to the trail. The same paths drive the scenery,
+// the ground checks, the map and boarding at either end.
+for (const [a, b, type] of [
+  [0, 10, 'bridge'],
+  [10, 11, 'steps'],
+  [11, 12, 'spring'],
+  [12, 13, 'bridge'],
+  [13, 10, 'spring'],
+  [12, 14, 'slide'],
+  [14, 15, 'bridge'],
+  [13, 15, 'spring'],
+  [15, 4, 'steps'],
+  [15, 5, 'spring'],
+  [0, 16, 'bridge'],
+  [16, 17, 'bridge'],
+  [17, 18, 'steps'],
+  [18, 19, 'steps'],
+  [19, 16, 'steps'],
+  [19, 2, 'bridge'],
+  [20, 18, 'slide'],
+  [19, 21, 'spring'],
+  [20, 21, 'bridge'],
+  [21, 3, 'spring'],
+  [21, 7, 'spring'],
+])
+  routes.push(connect(a, b, type));
+
+function connect(from, to, type) {
+  const a = islands[from],
+    b = islands[to];
   const dir = new V(b.x - a.x, 0, b.z - a.z).normalize();
   const start = new V(a.x, a.y, a.z).addScaledVector(dir, a.r - 0.6);
   const end = new V(b.x, b.y, b.z).addScaledVector(dir, 0.6 - b.r);
@@ -46,8 +92,21 @@ export const routes = [
     }
     return p;
   }
-  return { type, start, end, dir, length, point };
-});
+  const path = { type, start, end, dir, length, point, from, to };
+  a.paths.push(path);
+  b.paths.push({
+    type,
+    start: end,
+    end: start,
+    dir: dir.clone().negate(),
+    length,
+    point: (t) => point(1 - t),
+    from: to,
+    to: from,
+    reverse: true,
+  });
+  return path;
+}
 
 export const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function ground(p) {

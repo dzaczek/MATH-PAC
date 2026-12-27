@@ -732,7 +732,12 @@ function animate() {
     course.effects(dt);
     const catches = course.catches;
     const stars = course.starCount;
+    const butterflies = course.butterflyCount;
     if (!course.finished) collecting = pacman.update(dt, course, controls, rig.heading, activeTarget());
+    if (course.sky && butterflies !== course.butterflyCount) {
+      playCue(audioContext, profile.mute, 'flag');
+      showFeedback('🦋  ' + course.butterflyCount + ' / 4', '#ffec9d');
+    }
     if (course.river && stars !== course.starCount) playCue(audioContext, profile.mute, 'bubble');
     if (course.monsters) {
       // Encounters are resolved by the arena before further pickups or camera motion.
