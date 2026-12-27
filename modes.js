@@ -1,3 +1,4 @@
+import { createRidge } from './ridge-course.js';
 import { createSkyCourse } from './sky-course.js';
 import { createCourse } from './course.js';
 import { createLandCourse } from './open-land.js';
@@ -24,7 +25,8 @@ const builders = {
 };
 
 export function buildStage(plan, scene, team, rescue) {
-  const course = builders[plan.kind](scene, plan.index, team, rescue);
+  const build = plan.kind === 'land' && plan.index === 4 ? createRidge : builders[plan.kind];
+  const course = build(scene, plan.index, team, rescue);
   if (!course.choose && !course.monsters && course.slots?.length !== plan.objectives.length) {
     course.dispose();
     throw new Error('Invalid number of pickups for ' + plan.kind);

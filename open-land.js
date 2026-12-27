@@ -1,3 +1,5 @@
+import { iceRidge } from './glacier.js';
+import { ridgeOrbit } from './ridge-orbit.js';
 import { blocks } from './blocks.js';
 import * as T from 'three';
 import { t } from './i18n.js';
@@ -45,13 +47,16 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
     parent.add(obj);
     return obj;
   }
-  part(0, -3.3, 0, 70, 6, 52, rock);
-  part(0, -0.3, 0, 70, 0.6, 52, grass);
+  const winter = variant === 1;
+  const halfWidth = winter ? 66 : 35,
+    halfDepth = winter ? 52 : 26;
+  part(0, -3.3, 0, 2 * halfWidth, 6, 2 * halfDepth, rock);
+  part(0, -0.3, 0, 2 * halfWidth, 0.6, 2 * halfDepth, grass);
   for (let i = 0; i < 36; i++) {
     const a = (2 * PI * i) / 36,
       h = 4 + 3 * sin(i * 31 + level);
-    const x = 47 * cos(a),
-      z = 39 * sin(a);
+    const x = (winter ? 100 : 47) * cos(a),
+      z = (winter ? 80 : 39) * sin(a);
     part(x, h / 2 - 5, z, 8, 10 + h, 7, rock);
     part(x, h + 0.1, z, 8.2, 0.7, 7.2, top);
   }
@@ -197,8 +202,8 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
   }
   if (variant === 0) points[3] = yards[0];
   if (variant === 1) {
-    points[2] = yards[2];
-    points[8] = yards[1];
+    points[2] = [-46, -10];
+    points[8] = [46, -7];
   }
   if (variant === 2) points[8] = yards[1];
   if (cycle % 3 === 1) points[1] = yards[3];
@@ -285,6 +290,7 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
     part(x, 0.1, z, 0.08, 0.2, 0.08, leaf);
     part(x, 0.24, z, 0.22, 0.16, 0.22, [cream, gold, 0xff5983][j % 3]);
   }
+  const ridge = winter ? iceRidge({ group, part, mesh, terrace, tree, pad, flip }) : null;
   const slots = points.map(([x, z]) => new V(x * flip, floor(x * flip, z), z));
   const pet = variant === 0 ? new V(-5 * flip, 0.92, -12) : new V(-2 * flip, 0.92, -11);
   const icon = rescueIcon(level);
@@ -305,6 +311,7 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
   part(launch.x, 0.035, launch.z, 5.1, 0.07, 3.7, 0x394765);
   for (const s of [-1, 1]) part(launch.x, 0.08, launch.z + 1.7 * s, 5, 0.04, 0.16, gold);
   const rocket = rocketModel(craft);
+  const orbit = winter ? ridgeOrbit(group, mesh, craft, scene) : null;
   craft.position.copy(launch);
   craft.position.y = 0.79;
   craft.rotation.y = flip === 1 ? 0 : PI;
@@ -337,6 +344,8 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
     age += dt;
     boostCooldown = Math.max(0, boostCooldown - dt);
     ocean(clock);
+    ridge?.tick(clock);
+    orbit?.effects(clock);
     for (const rotor of vanes) rotor.rotation.z = clock * 0.74;
     ring.rotation.y = clock * 1.6;
     portal.rotation.z = clock * 0.6;
@@ -390,12 +399,24 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
       vy = 0;
       return false;
     }
+    if (ridge?.active) {
+      ridge.ride(p, dt);
+      grounded = extraJump = true;
+      vy = 0;
+      return false;
+    }
+    if (orbit?.active) {
+      if (orbit.move(p, delta, dt, glide)) burst(p);
+      return false;
+    }
     const ford = variant === 0 && Math.abs(p.z + 4) < 2 && Math.abs(p.x) < 15 && floor(p.x, p.z) === 0;
     const speed = flying ? (glide ? 3 : 1.9) : ford && grounded ? 0.54 : 1;
-    const nx = clamp(p.x + delta.x * speed, -34.2, 34.2),
-      nz = clamp(p.z + delta.z * speed, -25.2, 25.2);
+    const nx = clamp(p.x + delta.x * speed, -halfWidth + 0.8, halfWidth - 0.8),
+      nz = clamp(p.z + delta.z * speed, -halfDepth + 0.8, halfDepth - 0.8);
+    if (ridge?.visit(p)) burst(p);
     if (flying) {
-      p.set(nx, damp(p.y, 9.5, 5, dt), nz);
+      const cruise = winter && (Math.abs(nx) > 30 || Math.abs(nz) > 22) ? 15 : 9.5;
+      p.set(nx, damp(p.y, cruise, 5, dt), nz);
       if (delta.x || delta.z) craft.rotation.y = -Math.atan2(delta.z, delta.x);
       craft.position.copy(p);
       craft.position.y -= 1;
@@ -439,7 +460,13 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
   }
   function use(p) {
     player = p;
-    if (puzzle || finished || shortcut.active) return;
+    if (puzzle || finished || shortcut.active || ridge?.active) return;
+    if (orbit?.active) {
+      orbit.leave(p);
+      shadow.visible = true;
+      friends.reset(p);
+      return;
+    }
     if (flying) {
       flying = false;
       shadow.visible = false;
@@ -447,7 +474,7 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
       craft.position.y = 0.79;
       vy = 0;
       grounded = false;
-    } else if (!train.aboard && shortcut.start(p)) {
+    } else if (!train.aboard && (ridge?.start(p) || shortcut.start(p))) {
       vy = 0;
     } else if (!train.aboard && atRocket()) {
       flying = true;
@@ -460,12 +487,25 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
       if (train.aboard && !ticket) puzzle = 'train';
     }
   }
+  function canOrbit() {
+    return (
+      orbit &&
+      !orbit.active &&
+      !train.aboard &&
+      !ridge.active &&
+      !shortcut.active &&
+      !puzzle &&
+      (atRocket() || flying)
+    );
+  }
   function action() {
+    if (orbit?.active) return '🌍 ' + t('orbitBack');
+    if (ridge?.active) return '';
     if (flying) return '🪂 ' + t('landHere');
     if (train.aboard)
       return train.waiting ? t('getOff') : train.leaving ? t('stayOn') : t('nextStop', train.destination);
     if (atRocket()) return '🚀 ' + t('takeOff');
-    const label = shortcut.label(player);
+    const label = ridge?.label(player) || shortcut.label(player);
     if (label) return label;
     const i = train.near(player);
     if (i < 0) return '';
@@ -480,15 +520,37 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
     const { width: w, height: h } = ctx.canvas;
     const cosA = Math.round(cos(heading)),
       sinA = Math.round(sin(heading));
-    const x = (q) => w * (0.5 + (q.x * cosA - q.z * sinA) / 76),
-      y = (q) => h * (0.5 + (q.z * cosA + q.x * sinA) / (sinA ? 76 : 56));
+    const mapWidth = 2 * halfWidth + 6,
+      mapHeight = 2 * halfDepth + 4;
+    const x = (q) => w * (0.5 + (q.x * cosA - q.z * sinA) / (sinA ? mapHeight : mapWidth)),
+      y = (q) => h * (0.5 + (q.z * cosA + q.x * sinA) / (sinA ? mapWidth : mapHeight));
     ctx.clearRect(0, 0, w, h);
+    if (orbit?.active) {
+      ctx.font = '25px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🪐', w / 2, h / 2 + 8);
+      ctx.fillText('🚀', w / 2 + p.x * 2, h / 2 + p.z * 2 + 8);
+      return orbit.guide();
+    }
     const dot = (q, c, r) => {
       ctx.fillStyle = c;
       ctx.beginPath();
       ctx.arc(x(q), y(q), r, 0, PI * 2);
       ctx.fill();
     };
+    if (ridge) {
+      ctx.strokeStyle = '#ff84c1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (const { point } of ridge.stops) ctx.lineTo(x(point), y(point));
+      ctx.closePath();
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.font = '16px sans-serif';
+      for (const q of ridge.places) ctx.fillText(q.seen ? '⭐' : q.icon, x(q.point), y(q.point) + 5);
+      const base = ridge.stops[0].point;
+      ctx.fillText('🚡', x(base) - 6, y(base) + 12);
+    }
     for (const pair of train.routes)
       pair.forEach(({ points }, i) => {
         ctx.strokeStyle = i ? '#ffcd53' : '#47cfff';
@@ -504,13 +566,19 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
       ctx.fillStyle = '#fff';
       ctx.fillText(stationLetters[i], x(q), y(q) + 6);
     });
-    for (const q of slots.slice(count)) dot(q, '#ffffff', 3.6);
+    for (const q of slots.slice(count)) dot(q, '#ffffff', winter ? 2.45 : 3.6);
     if (hints && count < 10) dot(slots[count], '#62ff86', 8);
     if (portal.visible) dot(exitPoint, '#ffd53d', 10);
     if (!rescued) dot(pet, '#ffe87e', 5);
     ctx.fillText('🚀', x(launch), y(launch) + 5);
     ctx.fillText('🚂', x(train.engine.position), y(train.engine.position) + 5);
     dot(p, '#ff542b', 7);
+    if (ridge) {
+      const location = ridge.guide(p);
+      if (location) return location;
+      if (flying || atRocket()) return t('ridgeFly');
+      if (!count && flat(p, spawn) < 4) return t('ridgeStart');
+    }
     if (flying) return t('landControls');
     if (shortcut.active) return '';
     if (train.aboard) return (train.gold ? '🟡 ' : '🔵 ') + t('towards', train.destination);
@@ -528,6 +596,8 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
     recover(p) {
       train.cancel();
       shortcut.cancel();
+      ridge?.cancel();
+      if (orbit?.active) orbit.leave(p);
       if (flying) use(p);
       vy = 0;
       grounded = extraJump = true;
@@ -538,6 +608,9 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
       } else p.copy(spawn);
       friends.reset(p);
     },
+    get orbitView() {
+      return orbit?.active ? orbit : null;
+    },
     get localFlight() {
       return flying;
     },
@@ -546,7 +619,7 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
     exitPoint,
     overview: new V(0, 1, 1),
     name: '🏝️ ' + t('world' + (level % 11)),
-    instructions: t('landGuide'),
+    instructions: t(winter ? 'mountainWalk' : 'landGuide'),
     describe: (text) => text,
     view(p, angle) {
       heading = angle;
@@ -562,12 +635,13 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
       return !grounded && !train.aboard;
     },
     get riding() {
-      return flying || train.aboard || shortcut.active;
+      return flying || train.aboard || shortcut.active || !!ridge?.active;
     },
     get actionLabel() {
       return action();
     },
     get switchLabel() {
+      if (canOrbit()) return '🪐 ' + t('orbitTrip');
       return train.aboard && train.waiting
         ? train.gold
           ? '🔵 ' + t('blueRail')
@@ -576,6 +650,15 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
     },
     interact(p, switchTrack) {
       if (switchTrack) {
+        player = p;
+        if (canOrbit()) {
+          flying = true;
+          grounded = false;
+          shadow.visible = false;
+          orbit.start(p);
+          friends.reset(p);
+          return;
+        }
         if (train.aboard && train.waiting && !puzzle) train.setTrack(train.gold ? -1 : 1);
       } else use(p);
     },
@@ -611,6 +694,7 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
         flying ||
         train.aboard ||
         shortcut.active ||
+        ridge?.active ||
         p.distanceTo(exitPoint) > 1.65
       )
         return false;

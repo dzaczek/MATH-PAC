@@ -5,121 +5,25 @@ import { t } from './i18n.js';
 import { makeSwitches } from './rail-logic.js';
 import { animalTrain, rescueIcon } from './animals.js';
 
+import { buildRailway, forward, right } from './express-route.js';
+import { stationScene, lineScene } from './express-land.js';
+
 const V = T.Vector3;
-const { sin, cos, PI } = Math;
-const length = 34,
-  gold = 0xffbd30,
+const { sin, cos } = Math;
+const { smoothstep, lerp } = T.MathUtils;
+const gold = 0xffbd30,
   dark = 0x20395b,
   red = 0xe64542,
   cream = 0xfff0cc;
-const hues = [0x239be1, 0xfd8c3d, 0x11ac7b, 0xb278eb];
+const sky = new T.Color(0x9de2ff),
+  haze = new T.Color(0xc8eeff),
+  ocean = new T.Color(0x077999);
 
-// Sample both the sleepers and the rolling stock from the same centre line.
-// The straight section on either side keeps the points clear of the waiting engine.
-function lane(index, offset) {
-  const points = [];
-  for (let i = 0; i <= 68; i++) {
-    const u = i / 68;
-    const bend = sin(PI * T.MathUtils.clamp((u - 0.08) / 0.84, 0, 1)) ** 2;
-    const hill = index % 3 === 1 ? 2.45 : index % 3 === 2 ? 1.12 : 0;
-    points.push(new V(offset * bend, hill * bend, -length * (index + u)));
-  }
-  const curve = new T.CatmullRomCurve3(points);
-  return { curve, size: curve.getLength(), mid: curve.getPointAt(0.5) };
-}
-
-function district(root, index, lanes, theme) {
-  const section = new T.Group();
-  root.add(section);
-  const { part, finish } = blocks(section);
-  const extra = Math.abs(lanes[0].mid.x) - 5.25,
-    z = -index * length,
-    bridge = index % 3 === 1;
-  const [ground, stone, leaf, tips] = [
-    [0x8ed158, 0xb87743, 0x269866, 0x63c460],
-    [0x8ec977, 0x766477, 0x237961, 0x4ab988],
-    [0xffc767, 0xaf6241, 0xe55734, 0xff9834],
-    [0xdaf6ff, 0x8899cf, 0x398094, 0xffffff],
-  ][theme];
-  function terrain(cx, cz, w, d) {
-    part(cx, -3.3, cz, w, 5.5, d, stone);
-    part(cx, -0.49, cz, w, 0.58, d, ground);
-  }
-  if (bridge) {
-    terrain(0, z - 4, 70, 8);
-    terrain(0, z - 30, 70, 8);
-    part(0, -2.9, z - 17, 80, 0.5, 20, 0x28bada);
-    for (let i = 0; i < 60; i++)
-      part(30 * sin(i * 1.72), -2.63, z - 17 + 8.8 * cos(7.5 * i), 1.6, 0.04, 0.16, 0x83eaff);
-  } else terrain(0, z - 17, 70, 34);
-  function tree(x, h, z) {
-    part(x, h * 0.38, z, 0.48, h, 0.48, 0x894327);
-    for (let i = 0; i < 3; i++) {
-      const w = h * (0.92 - 0.18 * i);
-      part(x, h * (0.78 + i * 0.23), z, w, h * 0.41, w, i === 2 ? tips : leaf).rotation.y = i * 0.4;
-    }
-  }
-  for (const s of [-1, 1]) {
-    for (let j = 0; j < 7; j++) {
-      const x = s * (25 + 3 * sin(j * 9 + index)),
-        h = 4 + 3 * cos(j * 2.7 + index);
-      part(x, h / 2 - 2, z - 5 * j, 9, h + 4, 7, stone);
-      part(x, h, z - 5 * j, 9, 0.55, 7, tips);
-      if (!bridge || j < 2 || j > 5)
-        tree(s * (11 + extra + 4 * sin(j + index)), 2.5 + 0.96 * sin(j * 7 + s), z - j * 5);
-    }
-    if (!bridge) {
-      const x = s * (13 + extra),
-        cz = z - 19;
-      part(x, 1.35, cz, 4.7, 3.2, 4.1, cream);
-      for (let j = 0; j < 4; j++) part(x, 3 + j * 0.45, cz, 5.65 - j * 1.25, 0.5, 4.7, s > 0 ? red : dark);
-      for (const k of [-1, 1]) part(x + k * 1.32, 1.7, cz + 2.06, 1, 0.97, 0.12, 0x4488b0);
-      part(x, 1, cz + 2.08, 0.87, 2.38, 0.14, 0x99512e);
-      part(x - 1.6, 4, cz, 0.68, 1.84, 0.63, stone);
-      for (let j = 0; j < 55; j++) {
-        const x = s * (10 + extra + 6 * cos(14 * j)),
-          cz = z - 16 + 15 * sin(23 * j);
-        if (Math.abs(x) < 7 + extra && Math.abs(z - 17 - cz) < 8) continue;
-        part(x, -0.04, cz, 0.26, 0.38, 0.26, [cream, gold, red][j % 3]);
-      }
-    }
-  }
-  for (const [k, line] of lanes.entries()) {
-    const points = line.curve.getSpacedPoints(52);
-    for (let i = 1; i < points.length; i++) {
-      const a = points[i - 1],
-        b = points[i],
-        v = b.clone().sub(a).normalize(),
-        m = a.clone().lerp(b, 0.5);
-      if (k > 0 && (i <= 4 || i > 48)) continue;
-      const yaw = -Math.atan2(v.z, v.x),
-        pitch = Math.asin(v.y);
-      function plank(offset, height, w, h, d, color) {
-        part(
-          m.x + sin(yaw) * offset,
-          m.y + height - 0.004 * k,
-          m.z + cos(yaw) * offset,
-          w,
-          h,
-          d,
-          color,
-        ).rotation.set(0, yaw, pitch, 'YXZ');
-      }
-      plank(0, -0.27, 0.99, 0.46, 2.3, dark);
-      plank(0, 0.01, 0.32, 0.11, 2.14, 0xad6d43);
-      for (const s of [-1, 1]) {
-        plank(s * 0.69, 0.128, 0.94, 0.13, 0.125, 0xd1e8ed);
-        if (i > 10 && i < 43) plank(s * 1.1, 0.035, 1, 0.12, 0.17, hues[k]);
-        if (bridge && i > 12 && i < 41) {
-          if (i % 2 === 0) plank(s * 1.13, 0.37, 0.11, 0.84, 0.12, dark);
-          plank(s * 1.13, 0.8, 0.99, 0.12, 0.12, cream);
-        }
-      }
-      if (i % 5 === 0 && m.y > 0.2) part(m.x, (m.y - 3.8) / 2, m.z, 1.16, m.y + 3.1, 1.16, stone);
-    }
-  }
-  finish();
-  return section;
+// Short acceleration and braking ramps leave a steady cruise through the tunnel.
+function progress(u) {
+  if (u < 0.15) return (u * u) / 0.255;
+  if (u > 0.85) return 1 - (1 - u) ** 2 / 0.255;
+  return (u - 0.075) / 0.85;
 }
 
 function numberBadge(root) {
@@ -164,20 +68,27 @@ export function createExpress(scene, level, team = [], rescue = () => {}) {
   const { part, finish } = blocks(group);
   const { cars, animate } = trainModel(group, engine, part, true);
   const questions = makeSwitches(level);
-  const lines = questions.map(({ choices }, i) => {
-    const spacing = choices.length === 2 ? 10.5 : choices.length === 3 ? 7.2 : 5.6;
-    return choices.map((_, k) => lane(i, (k - (choices.length - 1) / 2) * spacing));
+  const { stops, forks } = buildRailway(questions, level);
+  const routes = forks.map((tracks, i) => tracks.find((line) => line.end === stops[i + 1]));
+  const scenery = stops.map((station, i) => {
+    const island = new T.Group();
+    group.add(island);
+    stationScene(island, station, routes[i - 1]?.name ?? 'meadow', i);
+    const paths = forks[i]?.map((line, k) => lineScene(group, line, k)) ?? [];
+    return { island, paths };
   });
-  const scenery = lines.map((tracks, i) => district(group, i, tracks, (Math.floor(i / 3) + level) % 4));
-  const spawn = new V(0, 3, 0),
-    exitPoint = new V(0, 3, -length * 10);
-  for (const z of [11, exitPoint.z - 11]) {
-    part(0, -0.52, z, 64, 0.6, 22, 0x8cc95a);
-    for (let i = -11; i < 11; i++) part(0, -0.05, z + i, 2.25, 0.21, 0.33, 0xb37845);
-    for (const s of [-1, 1]) part(s * 0.69, 0.12, z, 0.13, 0.16, 22, 0xe3eef5);
-  }
+  const sea = new T.Mesh(new T.PlaneGeometry(260, 260), new T.MeshBasicMaterial({ color: 0x55cddc }));
+  sea.rotation.x = -Math.PI / 2;
+  group.add(sea);
+  const spawn = stops[0].position.clone(),
+    final = stops.at(-1),
+    exitPoint = final.position.clone();
+  exitPoint.y += 3;
+  const junction = new T.Group();
+  group.add(junction);
   const lever = new T.Group();
-  group.add(lever);
+  junction.add(lever);
+  lever.position.set(-1.85, 0, -4.8);
   part(0, 0.29, 0, 0.75, 0.58, 0.75, dark, lever);
   const arm = new T.Group();
   lever.add(arm);
@@ -185,7 +96,9 @@ export function createExpress(scene, level, team = [], rescue = () => {}) {
   const lamp = part(0, 1.8, 0, 0.63, 0.64, 0.65, red, arm);
   const portal = new T.Group();
   group.add(portal);
-  portal.position.set(0, 2.1, exitPoint.z);
+  portal.position.copy(final.position);
+  portal.position.y += 2.1;
+  portal.rotation.y = -final.yaw;
   for (const r of [2.65, 2.95])
     portal.add(
       new T.Mesh(
@@ -200,11 +113,13 @@ export function createExpress(scene, level, team = [], rescue = () => {}) {
   portal.add(glow);
   // The movable points show which set of rails the engine is about to take.
   const blades = new T.Group();
-  group.add(blades);
+  junction.add(blades);
+  blades.position.z = -3;
   for (const s of [-1, 1]) part(s * 0.59, 0.23, -1.72, 0.14, 0.08, 3.55, gold, blades);
   const badge = numberBadge(group);
   const icon = rescueIcon(level);
-  const friends = animalTrain(group, spawn, team, { x: -2, y: 2, z: -4.5 * length + 1.9 }, icon);
+  const pet = routes[4].at(routes[4].size / 2);
+  const friends = animalTrain(group, spawn, team, { x: pet.x - 2, y: pet.y + 2, z: pet.z + 1.9 }, icon);
   const sparks = Array.from(
     { length: 16 },
     () => new T.Mesh(new T.OctahedronGeometry(0.15), new T.MeshBasicMaterial({ color: gold })),
@@ -226,7 +141,8 @@ export function createExpress(scene, level, team = [], rescue = () => {}) {
     mistakes = 0;
   const origin = new V(),
     history = [];
-  const signs = lines.map((tracks) => tracks.map((l) => l.mid));
+  const signs = forks.map((tracks) => tracks.map((l) => l.sign));
+  let heading = 0;
   badge.set(level * 10);
 
   function pose(p) {
@@ -239,32 +155,38 @@ export function createExpress(scene, level, team = [], rescue = () => {}) {
         offset += history[j].size;
       }
       const path = history[j];
-      if (offset < 0 || !path) {
-        car.position.set(0, 0.19, -j * length - offset);
-        car.rotation.set(0, PI / 2, 0);
-      } else {
-        const u = T.MathUtils.clamp(offset / path.size, 0, 1),
-          v = path.curve.getTangentAt(u);
-        car.position.copy(path.curve.getPointAt(u));
-        car.position.y += 0.19;
-        car.rotation.set(0, -Math.atan2(v.z, v.x), Math.asin(v.y), 'YXZ');
-      }
+      const straight = offset < 0 || !path;
+      const v = straight ? forward(stops[j].yaw) : path.tangent(offset);
+      if (straight) car.position.copy(stops[j].position).addScaledVector(v, offset);
+      else car.position.copy(path.at(offset));
+      car.position.y += 0.19;
+      car.rotation.set(0, -Math.atan2(v.z, v.x), Math.asin(v.y), 'YXZ');
+      if (i === 0) heading = Math.atan2(v.x, -v.z);
     }
     p.copy(engine.position);
     p.y += 2.81;
-    badge.sprite.position.copy(p);
-    badge.sprite.position.y += 0.36;
-    badge.sprite.position.x += 2.9;
+    if (!saved) friends.guest.visible = rolling && stop === 4;
     animate(travel + distance, clock * 1.45);
-    lever.position.set(-1.85, 0, -stop * length - 4.8);
-    lever.visible = stop < 10;
-    blades.visible = stop < 10;
-    blades.position.set(0, 0, -stop * length - 3);
+    sea.position.copy(p);
+    sea.position.y -= 18;
+    junction.position.copy(stops[stop].position);
+    junction.rotation.y = -stops[stop].yaw;
+    junction.visible = stop < questions.length;
     blades.rotation.y = -selected * 0.16;
     arm.rotation.z = -selected * 0.57;
     lamp.material.color.setHex(rolling ? 0x5bff8b : red);
     portal.visible = stop >= 9;
-    scenery.forEach((g, i) => (g.visible = i >= stop - 1 && i <= stop + 2));
+    // Keep the approach under the last carriage and reveal the new junction ahead.
+    scenery.forEach(({ island, paths }, i) => {
+      const leaving = i === stop && distance < 40;
+      const arriving = i === stop + 1 && distance > 20;
+      const behind = i === stop - 1 && distance < 24;
+      island.visible = leaving || arriving;
+      paths.forEach((path, k) => {
+        const chosen = history[i] === forks[i][k];
+        path.visible = arriving || leaving || ((i === stop || behind) && chosen);
+      });
+    });
   }
   pose(spawn);
   function choose(track) {
@@ -280,7 +202,7 @@ export function createExpress(scene, level, team = [], rescue = () => {}) {
           : t(value === q.value ? 'railEqual' : 'railLess', value, q.value);
     } else {
       mistakes = 0;
-      history[stop] = lines[stop][track];
+      history[stop] = forks[stop][track];
       rolling = true;
       selected = (2 * track) / (q.choices.length - 1) - 1;
       feedback = t('railGood', value, q.value);
@@ -291,8 +213,9 @@ export function createExpress(scene, level, team = [], rescue = () => {}) {
     if (rolling) {
       elapsed += dt;
       const path = history[stop];
-      distance = path.size * T.MathUtils.smoothstep(elapsed, 0.28, 4.65);
-      if (elapsed >= 4.65) {
+      const u = Math.max(0, elapsed - 0.22) / (path.size / 12);
+      distance = path.size * progress(Math.min(1, u));
+      if (u >= 1) {
         travel += path.size;
         stop++;
         distance = elapsed = selected = 0;
@@ -315,11 +238,14 @@ export function createExpress(scene, level, team = [], rescue = () => {}) {
     get question() {
       return questions[stop];
     },
-    // Ease the framing into the next fork while the train is still moving.
-    get trackCount() {
-      const current = lines[stop]?.length ?? 2;
-      const next = lines[stop + 1]?.length ?? 2;
-      return T.MathUtils.lerp(current, next, T.MathUtils.smoothstep(elapsed, 2.5, 4.5));
+    get station() {
+      return stops[stop];
+    },
+    get branches() {
+      return forks[stop];
+    },
+    get heading() {
+      return heading;
     },
     get signs() {
       return signs[stop];
@@ -350,6 +276,8 @@ export function createExpress(scene, level, team = [], rescue = () => {}) {
     },
     guide() {
       const q = questions[stop];
+      if (rolling && distance > 22 && distance < history[stop].size - 12)
+        return t('rail_' + history[stop].name);
       return !q || steps === 10 ? t('railFinish') : feedback || t('railPrompt', q.value);
     },
     describe(text) {
@@ -386,16 +314,40 @@ export function createExpress(scene, level, team = [], rescue = () => {}) {
     follow(pivot, dt) {
       friends.follow(pivot.position, dt);
     },
-    frameView(zoomOut, aspect) {
-      // Moving the camera back on narrow screens must not hide the tracks in fog.
-      const offset = (zoomOut - 1) * 16;
-      scene.fog.near = 28 + offset;
-      scene.fog.far = 66 + offset;
-      const scale = Math.max(1, zoomOut * 0.77);
-      const size = scale * (level >= 10 ? 0.83 : 1);
-      const fit = aspect < 0.65 ? Math.max(0.7, aspect * 1.52) : 1;
-      badge.sprite.scale.set(4.4 * size * fit, 1.77 * size * fit, 1);
-      badge.sprite.position.x = engine.position.x + 2.78 * scale * fit;
+    frameCamera(camera, p) {
+      const path = history[stop];
+      const narrow = Math.min(1.8, Math.max(0, 1 / camera.aspect - 1));
+      const count = forks[stop + (distance > 35 ? 1 : 0)]?.length ?? 2;
+      const zoom = 1 + narrow * (0.86 + (count - 2) * 0.16);
+      const ride = path ? smoothstep(distance, 0, 24) * (1 - smoothstep(distance, 73, path.size)) : 0;
+      const direction = forward(heading);
+      const aim = p.clone().addScaledVector(direction, 8.5);
+      aim.y -= 1.7;
+      camera.position.copy(p).addScaledVector(direction, -13 * zoom);
+      camera.position.y += 14 * zoom - 3;
+      if (ride > 0) {
+        const follow = path.at(distance - 7.5 - narrow * 1.6);
+        follow.y += 5.45;
+        const ahead = path.at(distance + 7);
+        ahead.y += 1.6;
+        camera.position.lerp(follow, ride);
+        aim.lerp(ahead, ride);
+      }
+      camera.lookAt(aim);
+      camera.updateMatrixWorld();
+      const depth =
+        path?.name === 'reef' ? smoothstep(distance, 24, 39) * (1 - smoothstep(distance, 57, 75)) : 0;
+      scene.background.copy(sky).lerp(ocean, depth);
+      scene.fog.color.copy(haze).lerp(ocean, depth);
+      const offset = (zoom - 1) * 18 * (1 - ride);
+      scene.fog.near = lerp(34, 14, depth) + offset;
+      scene.fog.far = lerp(79, 39, depth) + offset;
+      const scale = lerp(Math.max(1, zoom * 0.77), 0.54, ride);
+      const fit = camera.aspect < 0.65 ? Math.max(0.7, camera.aspect * 1.52) : 1;
+      const size = scale * (level >= 10 ? 0.83 : 1) * fit;
+      badge.sprite.scale.set(4.4 * size, 1.77 * size, 1);
+      badge.sprite.position.copy(p).addScaledVector(right(heading), 2.78 * scale * fit);
+      badge.sprite.position.y += 0.36;
     },
     recover(p) {
       stop = steps;

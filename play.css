@@ -435,6 +435,19 @@ body.game-running:not(.in-lesson) > #tools {
   width: 12px;
   background: #102746;
 }
+.express-running #rail-options button:before {
+  content: attr(data-icon);
+  position: absolute;
+  top: calc(100% + 15px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #102746;
+  border-radius: 50%;
+  font-size: clamp(15px, 2.8vh, 24px);
+  line-height: 1.4;
+  width: 1.5em;
+  z-index: 1;
+}
 #rail-options button:hover {
   filter: brightness(1.12);
 }

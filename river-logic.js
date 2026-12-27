@@ -94,7 +94,9 @@ const stories = [
 ];
 export function riverQuestions(level, language, random = Math.random) {
   const column = { pl: 3, en: 4, de: 5, fr: 6 }[language];
-  return [2, 2, 3, 2, 3, 4, 3, 4, 3, 4].map((n, i) => {
+  // Three locks separated by long stretches of open water.
+  return [0, 5, 2].map((i, lock) => {
+    const n = 2 + lock;
     const story = stories[(i + 2 * ((level + 3) % 5)) % stories.length];
     const [base, op, other] = story;
     // Keep Polish plurals correct. The second operand is always 2–4.
@@ -111,6 +113,14 @@ export function riverQuestions(level, language, random = Math.random) {
       const j = Math.floor(random() * (k + 1));
       [choices[j], choices[k]] = [choices[k], choices[j]];
     }
-    return { a, op, b, answer, choices, story: story[column].replace('{a}', a).replace('{b}', b) };
+    return {
+      stop: lock * 4,
+      a,
+      op,
+      b,
+      answer,
+      choices,
+      story: story[column].replace('{a}', a).replace('{b}', b),
+    };
   });
 }

@@ -30,10 +30,13 @@ export function save() {
 if (!profile.animals) profile.animals = profile.gems.length ? ['🐥'] : [];
 export { profile };
 let narration = '',
+  slowNarration = false,
+  pauseTimer,
   spoken,
   clip,
   queuedNumber;
 export function quiet() {
+  clearTimeout(pauseTimer);
   queuedNumber = null;
   if (clip) {
     clip.onended = null;
@@ -42,30 +45,41 @@ export function quiet() {
   if (spoken) spoken.onend = null;
   window.speechSynthesis?.cancel();
 }
-export function read(text, lang = locales[language]) {
+export function read(text, lang = locales[language], slow = false) {
   quiet();
   if (profile.mute) return;
   if (!window.speechSynthesis) {
     $('voice-note').hidden = false;
     return;
   }
-  spoken = new SpeechSynthesisUtterance(text);
-  spoken.lang = lang;
-  spoken.rate = 0.92;
+  const sentences = slow ? text.split(/(?<=[.!?])\s+/) : [text];
   const local = speechSynthesis
     .getVoices()
     .find((v) => v.lang.replace('_', '-') === lang && v.localService);
-  if (local) spoken.voice = local;
-  spoken.onerror = (e) => {
-    if (!['interrupted', 'canceled'].includes(e.error)) $('voice-note').hidden = false;
-  };
-  spoken.onend = (event) => {
-    if (event.target !== spoken || !queuedNumber || profile.mute) return;
-    const [value, lang] = queuedNumber;
-    queuedNumber = null;
-    playNumber(value, lang);
-  };
-  speechSynthesis.speak(spoken);
+  function speakPart(index) {
+    if (profile.mute) return;
+    const part = new SpeechSynthesisUtterance(sentences[index]);
+    spoken = part;
+    part.lang = lang;
+    part.rate = slow ? 0.78 : 0.92;
+    if (local) part.voice = local;
+    part.onerror = (e) => {
+      if (!['interrupted', 'canceled'].includes(e.error)) $('voice-note').hidden = false;
+    };
+    part.onend = () => {
+      if (part !== spoken || profile.mute) return;
+      if (index + 1 < sentences.length) {
+        pauseTimer = setTimeout(() => speakPart(index + 1), 850);
+        return;
+      }
+      if (!queuedNumber) return;
+      const [value, code] = queuedNumber;
+      queuedNumber = null;
+      playNumber(value, code);
+    };
+    speechSynthesis.speak(part);
+  }
+  speakPart(0);
 }
 export function pronounce(value, lang) {
   if (profile.mute) return;
@@ -90,12 +104,14 @@ function playNumber(value, lang, after) {
   });
 }
 export function announceExit(value, lang, text) {
+  slowNarration = false;
   narration = text;
   if (!profile.mute) playNumber(value, lang, () => read(text));
 }
-export function explain(text) {
+export function explain(text, slow = false) {
   narration = text;
-  read(text);
+  slowNarration = slow;
+  read(text, locales[language], slow);
 }
 export function voiceLabel() {
   $('voice').textContent = profile.mute ? t('unmute') : t('mute');
@@ -107,14 +123,14 @@ export function setupVoice() {
     profile.mute = false;
     save();
     voiceLabel();
-    read(narration);
+    read(narration, locales[language], slowNarration);
   };
   $('voice').onclick = () => {
     profile.mute = !profile.mute;
     save();
     voiceLabel();
     if (profile.mute) quiet();
-    else read(narration);
+    else read(narration, locales[language], slowNarration);
   };
 }
 function story(art, key, a, b, plus, clue) {
@@ -221,7 +237,11 @@ function illustration(q) {
 export function lesson(index, done, checkpoint = null, plan = stagePlan(index)) {
   const theme =
     { dive: 3, ice: 4, orbit: 5, climb: 2, castle: 9, race: 1 }[plan.mode] ?? index % names.length;
-  const q = checkpoint ? journeyTask(index, checkpoint) : task(index, profile.mistakes >= 2, theme);
+  const rescuePenguin = index === 4 && plan.kind === 'land' && checkpoint === 'frost';
+  const q =
+    checkpoint && !rescuePenguin
+      ? journeyTask(index, checkpoint)
+      : task(index, profile.mistakes >= 2, theme);
   const action = t(checkpoint ? 'onward' : 'enter');
   $('enter').querySelector('span').textContent = action;
   const panel = $('lesson'),
@@ -384,9 +404,12 @@ export function adventureMap(stage) {
     const monsters = plan.kind === 'monsters';
     const size = Math.max(1, chosen * 10);
     $('range-label').textContent = t(monsters ? 'sizeLabel' : plan.kind === 'river' ? 'lockLabel' : 'nums');
-    $('range').textContent = monsters
-      ? size + ' → ' + (size + plan.objectives.length)
-      : plan.objectives[0] + ' – ' + plan.objectives.at(-1);
+    $('range').textContent =
+      plan.kind === 'river'
+        ? '1 – 3'
+        : monsters
+          ? size + ' → ' + (size + plan.objectives.length)
+          : plan.objectives[0] + ' – ' + plan.objectives.at(-1);
     const start = chosen - (chosen % names.length);
     $('page-name').textContent =
       t('pages') + ' ' + (start + 1) + ' – ' + Math.min(start + names.length, stageCount);

@@ -36,8 +36,9 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
   scene.fog = new T.Fog(0xc5efff, 31, 72);
   const root = new T.Group();
   scene.add(root);
-  const questions = riverQuestions(level, language);
-  const river = questions.map((q, i) => reach(root, i, level, q.choices.length));
+  const locks = riverQuestions(level, language);
+  const questions = Array.from({ length: 10 }, (_, i) => locks.find((q) => q.stop === i));
+  const river = questions.map((q, i) => reach(root, i, level, q?.choices.length ?? 1));
   const boat = riverBoat(root);
   const spawn = new V(0, 1.08, 0),
     exitPoint = new V(0, height(10) + 1.08, -length * 10);
@@ -67,7 +68,8 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
       new T.MeshBasicMaterial({ color: 0x8c4edd, transparent: true, opacity: 0.8 }),
     ),
   );
-  const star = starToken();
+  const tokens = Array.from({ length: 3 }, starToken);
+  const totalStars = river.length * 3 - locks.length * 2;
   const wake = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial({ color: 0xc2ffff }), 54);
   const glints = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial({ color: 0xffec6c }), 22);
   const ripples = new T.InstancedMesh(
@@ -76,7 +78,7 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
     108,
   );
   ripples.frustumCulled = wake.frustumCulled = glints.frustumCulled = false;
-  root.add(star, portal, wake, glints, ripples);
+  root.add(...tokens, portal, wake, glints, ripples);
   const particle = new T.Object3D(),
     burstOrigin = new V(),
     focus = spawn.clone();
@@ -104,27 +106,41 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
     finished = false,
     feedback = '';
   const riding = () => chosen >= 0;
-  const waiting = () => !riding() && stop < 10;
-  const progress = () => smoothstep(rideTime, 0.28, 5.2);
-  function equation(q) {
-    return q.a + ' ' + q.op + ' ' + q.b;
+  const waiting = () => !riding() && !!questions[stop];
+  const duration = () => (questions[stop] ? 5.2 : 4.7);
+  const progress = () =>
+    questions[stop] ? smoothstep(rideTime, 0.28, duration()) : Math.min(1, rideTime / duration());
+  function lift(u) {
+    if (questions[stop] || u <= 0.52 || u >= 0.81) return 0;
+    const t = (u - 0.52) / 0.29;
+    return 7 * t * (1 - t);
+  }
+  // A solved lock opens onto a continuous slalom. Missing a star never blocks the boat.
+  function depart(index) {
+    chosen = index;
+    const x = river[stop].channels[index];
+    const slots = questions[stop] ? [0.63] : [0.22, 0.44, 0.69];
+    const side = stop % 2 ? 1 : -1;
+    slots.forEach((u, k) => {
+      const offset = questions[stop] ? side * 1.28 : side * (k === 1 ? -2 : 2);
+      tokens[k].position.set(
+        path(stop, u, x) + offset,
+        height(stop, u) + 1.12 + lift(u),
+        -(stop + u) * length,
+      );
+    });
+    feedback = steering[stop % 2];
   }
   function choose(index) {
     const q = questions[stop];
     if (!waiting() || !Number.isInteger(index) || index < 0 || index >= q.choices.length) return;
     if (q.choices[index] !== q.answer) {
       mistakes++;
-      feedback = mistakes === 1 ? retry + ' ' + q.story : equation(q) + ' = ?';
+      feedback = retry + ' ' + q.story;
     } else {
-      chosen = index;
+      depart(index);
       mistakes = 0;
-      feedback = equation(q) + ' = ' + q.answer + '! ' + steering[stop % 2];
-      const x = river[stop].channels[chosen];
-      star.position.set(
-        path(stop, 0.63, x) + (stop % 2 ? 1.28 : -1.28),
-        height(stop, 0.63) + 1,
-        -(stop + 0.63) * length,
-      );
+      feedback = t('bravo') + ' ' + feedback;
     }
     return feedback;
   }
@@ -135,12 +151,16 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
   function pose(p) {
     const u = progress();
     const x = riding() ? river[stop].channels[chosen] : 0;
-    const drift = steerX * smoothstep(u, 0, 0.38) * (1 - smoothstep(u, 0.63, 0.85));
+    const drift =
+      steerX *
+      (questions[stop]
+        ? smoothstep(u, 0, 0.38) * (1 - smoothstep(u, 0.63, 0.85))
+        : smoothstep(u, 0, 0.16) * (1 - smoothstep(u, 0.76, 1)));
     const wave = 0.065 * sin(3.3 * time);
-    p.set(path(stop, u, x) + drift, height(stop, u) + 1.08 + wave, -length * (stop + u));
+    p.set(path(stop, u, x) + drift, height(stop, u) + 1.08 + wave + lift(u), -length * (stop + u));
     boat.position.copy(p);
     boat.position.y -= 1.08;
-    const slope = height(stop, u + 0.01) - height(stop, u - 0.01);
+    const slope = height(stop, u + 0.01) - height(stop, u - 0.01) + lift(u + 0.01) - lift(u - 0.01);
     const dx = path(stop, u + 0.01, x) - path(stop, u - 0.01, x);
     boat.rotation.set(
       Math.atan2(slope, 0.02 * length) + 0.029 * cos(3 * time),
@@ -148,7 +168,11 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
       0.045 * sin(3.2 * time) - drift * 0.066,
       'YXZ',
     );
-    star.visible = riding() && !stars.has(stop) && u < 0.74;
+    if (!saved) friends.guest.visible = stop === 4 && riding();
+    tokens.forEach((token, k) => {
+      token.visible =
+        riding() && (!questions[stop] || k === 0) && !stars.has(stop * 3 + k) && token.position.z < p.z + 2;
+    });
     portal.visible = stop >= 9;
     river.forEach(({ group }, i) => (group.visible = i >= stop - 1 && i <= stop + 2));
   }
@@ -156,22 +180,31 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
   function move(p, delta, jump, dt) {
     if (riding()) {
       rideTime += dt * clamp(1 - ((delta.z || 0) * 0.05) / Math.max(dt, 0.0001), 0.65, 1.45);
-      steerX = clamp(steerX + (delta.x || 0), -1.04, 1.04);
-      river[stop].gates[chosen].position.y = height(stop) + 0.52 - 1.4 * smoothstep(rideTime, 0, 0.85);
-      if (rideTime >= 5.2 && steps > stop) {
+      const limit = questions[stop] ? 1.04 : 2.68;
+      steerX = clamp(steerX + (delta.x || 0), -limit, limit);
+      if (questions[stop])
+        river[stop].gates[chosen].position.y = height(stop) + 0.52 - 1.4 * smoothstep(rideTime, 0, 0.85);
+      if (rideTime >= duration() && steps > stop) {
         stop++;
         chosen = -1;
         rideTime = steerX = 0;
         feedback = '';
+        if (stop < river.length && !questions[stop]) depart(0);
       }
     }
     pose(p);
-    if (star.visible && Math.abs(p.z - star.position.z) < 1.6 && Math.abs(p.x - star.position.x) < 1.02) {
-      stars.add(stop);
-      star.visible = false;
+    tokens.forEach((token, k) => {
+      if (
+        !token.visible ||
+        Math.abs(p.z - token.position.z) >= 1.6 ||
+        Math.abs(p.x - token.position.x) >= 1.12
+      )
+        return;
+      stars.add(stop * 3 + k);
+      token.visible = false;
       burst(p);
-      feedback = '⭐ ' + stars.size + ' / 10';
-    }
+      feedback = '⭐ ' + stars.size + ' / ' + totalStars;
+    });
     return riding() && steps === stop && progress() >= 0.5;
   }
   return {
@@ -184,6 +217,15 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
     name: '🛶 ' + t('riverTitle'),
     instructions: t('riverIntro'),
     exitHint: finish,
+    get section() {
+      return stop;
+    },
+    get starCount() {
+      return stars.size;
+    },
+    get lockNumber() {
+      return locks.filter((q) => q.stop <= stop).length;
+    },
     get steps() {
       return steps;
     },
@@ -215,15 +257,19 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
       return steps === 10;
     },
     guide() {
+      if (riding() && !questions[stop]) {
+        const k = tokens.findIndex((token) => token.visible && token.position.z < boat.position.z);
+        if (k !== -1) {
+          const right = (stop % 2 === 1) !== (k === 1);
+          return (right ? '→ ' : '← ') + steering[Number(right)];
+        }
+        return '⭐ ' + stars.size + ' / ' + totalStars;
+      }
       return feedback || questions[stop]?.story || finish;
     },
     describe(text) {
-      const q = questions[stop];
-      if (!q) return text;
-      const sign = t(q.op === '+' ? 'plus' : 'minus');
-      if (riding()) return text.replace(q.op, sign).replace('=', t('equals'));
-      const prompt = mistakes >= 2 ? q.a + ' ' + sign + ' ' + q.b + '?' : text;
-      return t('railRead', prompt, q.choices.join(', '));
+      // Read the story itself on every attempt. The choices stay on the signs.
+      return text;
     },
     advance() {
       if (!riding() || progress() < 0.5 || steps !== stop) return;
@@ -235,12 +281,14 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
       }
     },
     recover(p) {
-      if (riding() && steps === stop) river[stop].gates[chosen].position.y = height(stop) + 0.52;
+      if (questions[stop] && riding() && steps === stop)
+        river[stop].gates[chosen].position.y = height(stop) + 0.52;
       stop = steps;
       chosen = -1;
       rideTime = steerX = mistakes = 0;
       feedback = '';
       sparkAge = 1;
+      if (stop < river.length && !questions[stop]) depart(0);
       pose(p);
       friends.reset(p);
     },
@@ -250,8 +298,10 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
     effects(dt) {
       time += dt;
       sparkAge += dt;
-      star.rotation.y = 0.72 * sin(time * 4);
-      star.rotation.z = 0.14 * sin(time * 2.7);
+      for (const token of tokens) {
+        token.rotation.y = 0.72 * sin(time * 4);
+        token.rotation.z = 0.14 * sin(time * 2.7);
+      }
       glints.visible = sparkAge < 0.8;
       if (glints.visible) {
         for (let i = 0; i < glints.count; i++) {
@@ -299,7 +349,7 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
       ripples.instanceMatrix.needsUpdate = true;
     },
     frameCamera(camera, p, dt) {
-      const size = (n) => river[n]?.channels.at(-1) ?? 5.5;
+      const size = (n) => river[n]?.channels.at(-1) || 4;
       const span = T.MathUtils.lerp(size(stop), size(stop + 1), smoothstep(progress(), 0.36, 0.96));
       const zoom = Math.max(
         1,

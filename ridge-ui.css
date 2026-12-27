@@ -1,0 +1,668 @@
+/* Ice Ridge • twilight glass and the golden number compass. */
+body.ridge-running {
+  --ridge-glass: linear-gradient(160deg, #193e68f7, #171e49f7 85%);
+  --ridge-aqua: #84ffec;
+  --ridge-gold: linear-gradient(#fff0a0, #ffc952 66%, #ffb739);
+  --ridge-rim: 2px solid #aff6ff;
+  --ridge-shadow: inset 0 2px #ffffff18, 0 3px #16254c, 0 6px 12px #070d362e;
+  --ridge-gap: clamp(8px, 1.3vw, 18px);
+}
+.ridge-running :is(#ui-layer, #mobile-controls, #lesson, #tools, #pause-menu) {
+  font-family: ui-rounded, 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
+}
+.ridge-running #hud {
+  padding: var(--ridge-gap);
+  align-items: center;
+}
+.ridge-running #hud .hud-item,
+.ridge-running :is(#map, #hint, #message-area, #pause-menu, #tools button, #view-buttons button) {
+  color: #fff;
+  background: var(--ridge-glass);
+  border: var(--ridge-rim);
+  box-shadow: var(--ridge-shadow);
+  box-sizing: border-box;
+}
+.ridge-running #hud #status {
+  position: relative;
+  padding: 6px 17px 6px 62px;
+  border-radius: 30px 19px 19px 30px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.ridge-running #status::before {
+  content: '';
+  position: absolute;
+  height: 100%;
+  aspect-ratio: 1;
+  top: 0;
+  left: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='28' cy='28' r='25' fill='%231f637f' stroke='%2370f7e5' stroke-width='2'/%3E%3Ccircle cx='34' cy='19' r='9' fill='%23ffcf56'/%3E%3Cpath fill='%2372dcf6' d='M6 38 22 13l9 15 6-7 12 17z'/%3E%3Cpath fill='%23fff' d='m14 26 8-13 9 15-6-4-3 5-3-6zm17 2 6-7 6 9-6-3-4 4z'/%3E%3Cpath fill='%233d90c8' d='m22 29 3-5 10 14H23zm15-2 6 3 6 8H38z'/%3E%3Cpath fill='%23f8feff' d='M8 38q9-4 22-1t18 1q-6 10-19 10T8 38'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+.ridge-running #hud #world {
+  font-size: 16px;
+  color: white;
+}
+.ridge-running #hud #status :is([data-text], #level-disp),
+.ridge-running #hud #number-count {
+  color: var(--ridge-aqua);
+}
+.ridge-running #hud #objective {
+  padding: 6px 17px 6px 5px;
+  grid-template-columns: auto 1fr auto;
+  gap: 0 12px;
+  min-width: 192px;
+  border-radius: 38px 23px 23px 38px;
+}
+.ridge-running #hud #target-disp {
+  grid-area: 1 / 1 / 3 / 2;
+  min-width: 48px;
+  line-height: 42px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  background: var(--ridge-gold);
+  color: #22264d;
+  border: 2px solid #fffbd9;
+  box-shadow:
+    0 3px #c4742d,
+    0 4px 8px #08143b66;
+  border-radius: 50%;
+  font-size: 26px;
+  font-weight: 900;
+}
+.ridge-running #hud .exit-ready #target-disp {
+  border-radius: 24px;
+  padding: 0 10px;
+  font-size: 18px;
+}
+.ridge-running #hud #target-label {
+  font-size: 16px;
+  color: white;
+  text-align: left;
+}
+.ridge-running #progress-track {
+  grid-column: 2 / -1;
+  margin: 0 1px 5px;
+}
+.ridge-running #progress {
+  appearance: none;
+  border: 0;
+  border-radius: 5px;
+  background: #425882;
+  height: 7px;
+  overflow: hidden;
+  box-shadow: inset 0 1px #11244685;
+}
+.ridge-running #progress::-webkit-progress-bar {
+  background: transparent;
+}
+.ridge-running #progress::-webkit-progress-value {
+  background: linear-gradient(to right, #25dac4, #a3ffdb);
+}
+.ridge-running #progress::-moz-progress-bar {
+  background: var(--ridge-aqua);
+}
+.ridge-running #progress-track i {
+  background: #f0ffff;
+}
+.ridge-running #progress-track .reached {
+  background: #ffce4d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ridge-running #progress-track .reached {
+    animation: ridge-marker 420ms ease-out;
+  }
+  .ridge-running #answers button.chosen {
+    animation: ridge-chosen 360ms ease-out;
+  }
+  .ridge-running #lesson:not([hidden]) .quest {
+    animation: ridge-arrival 220ms ease-out;
+  }
+  .ridge-running #progress::-webkit-progress-value {
+    transition: width 230ms ease-out;
+  }
+}
+@keyframes ridge-marker {
+  0% {
+    transform: translate(-50%, -50%) rotate(-135deg) scale(1.7);
+  }
+}
+@keyframes ridge-chosen {
+  45% {
+    transform: translateY(-4px) scale(1.08);
+  }
+}
+@keyframes ridge-arrival {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+.ridge-running #hud #pause {
+  position: relative;
+  border-radius: 50%;
+  background: var(--ridge-glass);
+  font-size: 0;
+}
+.ridge-running #hud #pause::before {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 19px;
+  top: calc(50% - 9.5px);
+  left: calc(50% - 8px);
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 10px 0 #fff;
+}
+.ridge-running #map {
+  top: 80px;
+  right: var(--ridge-gap);
+  width: 156px;
+  border-radius: 19px;
+}
+.ridge-running #view-buttons {
+  right: var(--ridge-gap);
+  top: 190px;
+  gap: 6px;
+}
+.ridge-running #view-buttons button {
+  width: 48px;
+  height: 42px;
+  line-height: 1;
+  border-radius: 14px;
+}
+.ridge-running #hint {
+  max-width: min(60vw, 610px);
+  border-color: #bdefffaf;
+  border-radius: 21px;
+  text-wrap: balance;
+  font-weight: bold;
+}
+.ridge-running #message-area {
+  text-align: center;
+  font-size: clamp(15px, 2vw, 22px);
+  border-color: #fff6bf;
+}
+.ridge-running #transport button,
+.ridge-running #lesson :is(#enter, #switch-track button:last-child),
+.ridge-running #pause-menu #resume {
+  background: var(--ridge-gold);
+  border: 2px solid #fff9d8;
+  color: #262651;
+  box-shadow:
+    0 4px #b66429,
+    0 7px 10px #0f173a48;
+}
+.ridge-running #transport #change-rail,
+.ridge-running #lesson #switch-track button:first-child {
+  background: linear-gradient(#c0ffff, #62dde9);
+  color: #132d51;
+  border-color: #efffff;
+  box-shadow:
+    0 4px #227fb1,
+    0 7px 10px #0f173a48;
+}
+.ridge-running #mobile-controls .control-btn {
+  background: linear-gradient(155deg, #1a597ccb, #191e55e0);
+  border-color: #d3fbffef;
+  box-shadow: var(--ridge-shadow);
+  font-size: 21px;
+}
+.ridge-running #mobile-controls #btn-jump {
+  background: linear-gradient(#44e8e4, #1689b9);
+  text-shadow: 0 2px #195177;
+  font-size: 29px;
+}
+.ridge-running #mobile-controls .control-btn.active {
+  color: #192955;
+  background: var(--ridge-gold);
+  border-color: #fff;
+}
+.ridge-running #pause-menu {
+  border-radius: 25px;
+  padding: 20px;
+}
+.ridge-running #pause-menu::backdrop,
+.ridge-running #lesson {
+  background: #0c174e9c;
+  backdrop-filter: blur(6px);
+}
+.ridge-running #pause-menu #tools button,
+.ridge-running #pause-menu #recover {
+  background: #204874;
+  border: 1px solid #8ccfdf;
+  color: #fff;
+}
+.ridge-running #pause-menu #resume {
+  border-radius: 24px;
+  min-width: 60%;
+  margin-top: 12px;
+}
+.ridge-running.in-lesson > #tools {
+  inset: 9px 0 auto;
+  max-width: none;
+  justify-content: center;
+  gap: 7px;
+}
+.ridge-running.in-lesson > #tools button {
+  min-height: 38px;
+  border-radius: 19px;
+  padding: 5px 10px;
+}
+.ridge-running #voice-note {
+  position: absolute;
+  top: 100%;
+  font-size: 11px;
+  border-radius: 11px;
+}
+
+/* The illustrated header leaves a wide snow shelf for the counters. */
+.ridge-running .quest {
+  --peak-height: clamp(102px, 18vh, 154px);
+  position: relative;
+  isolation: isolate;
+  width: min(94vw, 590px);
+  margin: 76px auto 28px;
+  padding: 0 min(4vw, 28px) clamp(18px, 3.4vh, 32px);
+  background: linear-gradient(#f8ffff, #e1f3ff);
+  color: #18365b;
+  border: 4px solid #efffff;
+  border-radius: 34px;
+  box-shadow:
+    0 6px #98dcf0,
+    0 11px #36769f,
+    0 24px 60px #06183d70;
+}
+.ridge-running .quest::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--peak-height);
+  border-radius: 29px 29px 0 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 580 145' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cg id='pine'%3E%3Cpath fill='%23194a79' d='M0 0l-9 24h4l-10 16h6l-12 17h42L9 40h6L5 24h4Z'/%3E%3Cpath fill='%23d1f6ff' d='m0 0-7 18 7-5 7 5zm-6 24-7 12 13-6 13 6-7-12-6-3zm-4 17-8 12 18-7 18 7-8-12-10-4Z'/%3E%3C/g%3E%3C/defs%3E%3Ccircle cx='488' cy='48' r='23' fill='%23ffde8a'/%3E%3Cpath fill='%235b8ccc' d='M0 42l39 26 70-35 45 42 39-12 65 34 61-19 47 8 68-48 61 39 85-41v94H0Z'/%3E%3Cpath fill='%23c9f8ff' d='m74 50 35-17 26 24-22-9-6 6-11-8zm326 12 34-24 36 23-25-8-7 9-11-11Z'/%3E%3Cpath fill='%2382d6ec' d='M0 53q58 15 124 55l149-14 145 14Q528 64 580 52v85H0Z'/%3E%3Cuse href='%23pine' x='21' y='42'/%3E%3Cuse href='%23pine' x='59' y='52'/%3E%3Cuse href='%23pine' x='545' y='51'/%3E%3Cuse href='%23pine' x='570' y='31'/%3E%3Cpath fill='%23f8ffff' d='M0 85Q50 102 101 94T245 98T425 96T580 85V145H0Z'/%3E%3C/svg%3E")
+      center/100% 100% no-repeat,
+    radial-gradient(#fff 1px, transparent 2px) 7px 3px / 47px 41px,
+    radial-gradient(#fff 1px, transparent 2px) 20px 14px / 63px 51px,
+    linear-gradient(160deg, #20295b, #176b9a 38%, #58efe2 52%, #4862b1 74%);
+}
+.ridge-running #quest-name {
+  display: inline-block;
+  max-width: 92%;
+  color: white;
+  background: var(--ridge-glass);
+  padding: 9px 19px;
+  margin-top: -18px;
+  border: var(--ridge-rim);
+  border-radius: 24px;
+  font-size: clamp(14px, 3.5vw, 18px);
+  box-shadow: var(--ridge-shadow);
+}
+.ridge-running #illustration.counters {
+  float: none;
+  margin: calc(var(--peak-height) * 0.59 - 22px) auto 0;
+  gap: 5px;
+  font-size: clamp(23px, 5.2vw, 39px);
+  line-height: 1.16;
+}
+.ridge-running #illustration .taken {
+  opacity: 0.63;
+}
+.ridge-running #illustration .taken::after {
+  background: #da295a;
+  height: 3px;
+}
+.ridge-running #prompt {
+  margin: 12px auto 9px;
+  font-size: clamp(17px, 3.1vh, 25px);
+}
+.ridge-running #clue-text {
+  color: #20577d;
+  font-size: clamp(15px, 2.5vh, 19px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.ridge-running #equation {
+  color: #12285d;
+  text-shadow: 0 2px white;
+  margin: 13px auto 10px;
+  font-size: clamp(26px, 4.3vh, 34px);
+}
+.ridge-running #answers {
+  gap: clamp(12px, 3vw, 20px);
+  margin: 14px auto 4px;
+}
+.ridge-running #answers button {
+  flex: 0 1 92px;
+  min-width: 24%;
+  max-width: 27%;
+  min-height: 52px;
+  font-size: clamp(24px, 3.8vh, 33px);
+  padding: 7px;
+  border: 2px solid #86e9fc;
+  border-radius: 18px;
+  background: linear-gradient(#207ca5, #174577);
+  color: #fff;
+  box-shadow:
+    0 4px #10305b,
+    inset 0 2px #ffffff25;
+}
+.ridge-running #answers button.chosen {
+  background: linear-gradient(#91ffdc, #38e1bf);
+  border-color: white;
+  color: #11385a;
+  box-shadow: 0 4px #198a9f;
+}
+.ridge-running #answers button.clue {
+  outline-color: #ffaf25;
+}
+.ridge-running #lesson :is(#enter, #switch-track) {
+  margin-top: 16px;
+}
+.ridge-running #lesson #enter {
+  font-size: clamp(17px, 4vw, 20px);
+  padding: 11px 22px;
+  border-radius: 24px;
+}
+.ridge-running #lesson #switch-track button {
+  margin: 4px;
+  font-size: clamp(15px, 3.7vw, 18px);
+}
+.ridge-running #lesson button:focus-visible {
+  outline-color: #264484;
+}
+@media (hover: hover) {
+  .ridge-running :is(#hud, #view-buttons, #transport, #tools, #lesson, #pause-menu) button:enabled:hover {
+    filter: brightness(1.13);
+  }
+}
+.ridge-running :is(#hud, #view-buttons, #transport, #tools, #lesson, #pause-menu) button:enabled:active {
+  transform: translateY(2px);
+}
+@media (max-width: 1024px), (pointer: coarse), (max-height: 500px) {
+  body.ridge-running {
+    --ridge-gap: 8px;
+  }
+  .ridge-running #map {
+    width: 120px;
+    top: 67px;
+  }
+  .ridge-running #view-buttons {
+    top: 153px;
+    gap: 3px;
+  }
+  .ridge-running #view-buttons button {
+    width: 38px;
+    height: 38px;
+  }
+  .ridge-running #hud #status {
+    font-size: 12px;
+    padding: 5px 12px 5px 48px;
+  }
+  .ridge-running #hud #world {
+    font-size: 14px;
+  }
+  .ridge-running #hud #objective {
+    padding: 3px 11px 4px 3px;
+    min-width: 154px;
+    gap: 0 8px;
+  }
+  .ridge-running #hud #target-disp {
+    font-size: 22px;
+    line-height: 36px;
+    min-width: 40px;
+  }
+  .ridge-running #hud #target-label {
+    font-size: 14px;
+  }
+  .ridge-running #hud #number-count {
+    font-size: 12px;
+  }
+  .ridge-running #hud #progress {
+    height: 5px;
+  }
+  .ridge-running #hint {
+    max-width: min(calc(100vw - 150px), 418px);
+    top: 67px;
+    bottom: auto;
+    left: var(--ridge-gap);
+    padding: 7px 10px;
+    font-size: 13px;
+    border-radius: 15px;
+  }
+  .ridge-running #transport {
+    left: 12px;
+    bottom: 106px;
+    transform: none;
+    width: clamp(112px, 100vw - 224px, 206px);
+    flex-direction: column;
+  }
+  .ridge-running #transport button {
+    min-height: 44px;
+    padding: 8px 6px;
+    font-size: 14px;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 620px) {
+  .ridge-running #hud #status {
+    font-size: 11px;
+    padding-right: 9px;
+    padding-left: 43px;
+  }
+  .ridge-running #status::before {
+    max-width: 41px;
+  }
+  .ridge-running #hud #lives-disp {
+    font-size: 10px;
+    letter-spacing: -0.75px;
+  }
+  .ridge-running #hud #world {
+    font-size: 12px;
+  }
+  .ridge-running #hud #objective {
+    min-width: 121px;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    padding-right: 12px;
+  }
+  .ridge-running #hud #number-count {
+    display: none;
+  }
+  .ridge-running #hud #target-label {
+    text-align: center;
+  }
+  .ridge-running #hud .exit-ready #target-disp {
+    padding: 0 5px;
+    font-size: 15px;
+  }
+  .ridge-running #progress-track i {
+    width: 5px;
+    height: 5px;
+  }
+  .ridge-running #tools button {
+    font-size: 12px;
+  }
+  .ridge-running #prompt {
+    font-size: clamp(17px, 5.2vw, 22px);
+  }
+  .ridge-running #mobile-controls {
+    --pad: clamp(48px, 14.5vw, 58px);
+    grid-template-columns: repeat(3, var(--pad));
+    grid-template-rows: repeat(2, var(--pad));
+    gap: 7px;
+    bottom: 20px;
+    right: 12px;
+  }
+  .ridge-running #mobile-controls :not(#btn-jump) {
+    width: var(--pad);
+    height: var(--pad);
+  }
+  .ridge-running #btn-jump {
+    left: 12px;
+    bottom: 20px;
+  }
+  .ridge-running #hint {
+    max-width: 59vw;
+    font-size: 12px;
+  }
+  .ridge-running #map {
+    width: 111px;
+  }
+  .ridge-running #view-buttons {
+    top: 148px;
+  }
+  .ridge-running #view-buttons button {
+    width: 35px;
+    height: 36px;
+  }
+  .ridge-running #pause-menu {
+    width: calc(100vw - 24px);
+    max-width: 410px;
+    padding: 15px;
+  }
+  .ridge-running #pause-menu #tools {
+    gap: 4px;
+  }
+  .ridge-running #tools button {
+    margin: 0;
+    padding: 5px 7px;
+  }
+  .ridge-running #illustration.counters {
+    gap: 2px;
+    font-size: clamp(19px, 6.35vw, 35px);
+  }
+}
+@media (max-width: 355px) {
+  .ridge-running #hud #status {
+    padding-inline: 5px;
+    border-radius: 14px;
+  }
+  .ridge-running #status::before {
+    display: none;
+  }
+  .ridge-running #hud #objective {
+    min-width: 110px;
+  }
+  .ridge-running #tools button {
+    font-size: 11px;
+  }
+  .ridge-running.in-lesson > #tools {
+    gap: 4px;
+  }
+  .ridge-running #hint {
+    max-width: calc(100vw - 135px);
+  }
+}
+@media (max-height: 500px) and (min-width: 480px) {
+  .ridge-running #map {
+    top: 66px;
+    width: 100px;
+  }
+  .ridge-running #view-buttons {
+    top: 66px;
+    right: 114px;
+  }
+  .ridge-running #hint {
+    max-width: 40vw;
+    font-size: 12px;
+  }
+  .ridge-running #message-area {
+    top: 46%;
+    max-width: 58vw;
+  }
+  .ridge-running #mobile-controls {
+    grid-template-columns: repeat(3, 48px);
+    grid-template-rows: repeat(2, 48px);
+    gap: 5px;
+    right: 12px;
+    bottom: 12px;
+  }
+  .ridge-running #mobile-controls .control-btn:not(#btn-jump) {
+    width: 48px;
+    height: 48px;
+  }
+  .ridge-running #btn-jump {
+    bottom: 14px;
+    left: 12px;
+  }
+  .ridge-running #transport {
+    bottom: 14px;
+    left: 84px;
+    width: min(165px, 29vw);
+  }
+  .ridge-running .quest {
+    --peak-height: 68px;
+    width: min(95vw, 720px);
+    padding: 0 12px 10px;
+    margin: 58px auto 15px;
+    border-radius: 22px;
+  }
+  .ridge-running .quest::before {
+    border-radius: 18px 18px 0 0;
+  }
+  .ridge-running.in-lesson > #tools {
+    top: 4px;
+  }
+  .ridge-running.in-lesson > #tools button {
+    min-height: 32px;
+    font-size: 12px;
+  }
+  .ridge-running #quest-name {
+    font-size: 14px;
+    padding: 4px 12px;
+    margin-top: -12px;
+  }
+  .ridge-running #illustration.counters {
+    font-size: 21px;
+    margin: 12px auto 0;
+  }
+  .ridge-running #prompt {
+    font-size: 16px;
+    margin: 3px 0;
+  }
+  .ridge-running #clue-text {
+    font-size: 14px;
+    margin: 3px 0;
+  }
+  .ridge-running #equation {
+    margin: 2px 0;
+    font-size: 22px;
+  }
+  .ridge-running #answers {
+    margin: 6px 0;
+  }
+  .ridge-running #answers button {
+    min-height: 42px;
+    min-width: 0;
+    padding: 4px;
+    font-size: 22px;
+  }
+  .ridge-running #lesson :is(#enter, #switch-track) {
+    margin-top: 5px;
+  }
+  .ridge-running #lesson :is(#enter, #switch-track button) {
+    padding: 6px 13px;
+    font-size: 15px;
+  }
+}
+
+/* The orbit has its own crystal count and a camera locked to the rocket. */
+.ridge-running.ridge-orbit #view-buttons,
+.ridge-running.ridge-orbit #hud #objective {
+  display: none;
+}
+.ridge-running.ridge-orbit #hud #pause {
+  grid-column: 3;
+}
+@media (min-width: 700px) {
+  .ridge-running.ridge-orbit #hint {
+    top: var(--ridge-gap);
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(calc(100vw - 400px), 540px);
+    bottom: auto;
+  }
+}

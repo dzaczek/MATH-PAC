@@ -2,6 +2,33 @@ import { pilot } from './sky-pilot.js';
 import * as THREE from 'three';
 const PACMAN_SPEED = 7.5;
 // --- PACMAN ---
+function winterClothes(parent, hat) {
+  const outfit = new THREE.Group();
+  parent.add(outfit);
+  const yarn = new THREE.MeshStandardMaterial({ color: 0xe52447, roughness: 0.88 });
+  const wool = new THREE.MeshStandardMaterial({ color: 0xfff6d8, roughness: 1 });
+  function oval(x, y, z, w, h, d, material) {
+    const piece = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), material);
+    piece.position.set(x, y, z);
+    piece.scale.set(w, h, d);
+    outfit.add(piece);
+    return piece;
+  }
+  if (!hat) {
+    oval(0, 0.52, -0.082, 0.48, 0.32, 0.475, yarn);
+    oval(0, 0.475, -0.05, 0.519, 0.102, 0.492, wool);
+    oval(-0.07, 0.841, -0.16, 0.144, 0.146, 0.14, wool);
+  }
+  oval(0, -0.339, 0, 0.554, 0.136, 0.541, yarn);
+  const tail = oval(-0.26, -0.357, -0.69, 0.13, 0.069, 0.45, yarn);
+  tail.rotation.y = 0.27;
+  outfit.visible = false;
+  return (visible, t) => {
+    outfit.visible = visible;
+    if (visible) tail.rotation.x = 0.22 * Math.sin(6 * t);
+  };
+}
+
 export class Hero {
   constructor(scene, hat) {
     this.radius = 0.6;
@@ -70,12 +97,14 @@ export class Hero {
       this.body.add(brim);
     }
     this.pilot = pilot(this, hat);
+    this.winter = winterClothes(this.body, hat);
     this.body.traverse((m) => {
       if (m.isMesh) m.castShadow = true;
     });
   }
 
   update(dt, course, controls, heading, target) {
+    this.winter(!!course.ridge, performance.now() * 0.001);
     this.pilot(!!course.sky, performance.now() * 0.001, course.airborne || course.riding);
     const keys = course.express ? { a: false, d: false, w: false, s: false } : controls.keys;
 
@@ -90,7 +119,7 @@ export class Hero {
       this.velocity.z *= Math.SQRT1_2;
     }
     const { x, z } = this.velocity;
-    const yaw = course.rocket || course.frameCamera || course.monsters ? 0 : heading;
+    const yaw = course.rocket || course.frameCamera || course.monsters || course.orbitView ? 0 : heading;
     const c = Math.round(Math.cos(yaw)),
       s = Math.round(Math.sin(yaw));
     this.velocity.x = c * x + s * z;
@@ -142,7 +171,7 @@ export class Hero {
       this.body.rotation.y = Math.sign(x) * 1.18;
       this.body.rotation.x = Math.sign(z) * 0.41;
     } else this.body.rotation.x = 0;
-    if (course.choose) this.body.rotation.y = course.waiting ? 0.33 : Math.PI;
+    if (course.choose) this.body.rotation.y = (course.waiting ? 0.33 : Math.PI) - (course.heading ?? 0);
     if (course.race || course.ice) this.body.rotation.y = Math.PI - Math.sign(x) * 0.24;
     return collecting;
   }

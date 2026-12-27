@@ -8,6 +8,8 @@ A browser platformer for practising counting, addition and subtraction in Polish
 
 ![Sky Gardens and the winged medals](docs/podniebne-ogrody.jpg)
 
+![Ice Ridge village and the sled launch](docs/lodowy-grzbiet.jpg)
+
 ## Run locally
 
 From the repository root, start a static server.
@@ -26,7 +28,7 @@ Choose an island or enter a stage number. The map selects a different adventure 
 | --- | --- | --- |
 | 1 | Adventure | Follow the winged medals across the Sky Gardens. Later stages include open islands and platform courses. |
 | 2 | Train | Pick the only sign greater than the engine. |
-| 3 | River | Solve short addition and subtraction stories within ten, pick a channel and steer towards optional stars. |
+| 3 | River | Solve three stories within ten, pick channels and steer through the rapids for up to 24 stars. |
 | 4 | Monsters | Eat smaller creatures to grow. Equal numbers bounce. A larger creature sends you to the last flag with three seconds of protection. Blue pads are safe. |
 | 6 | Rocket | Fly between numbered targets and boost through space. |
 | 7 | Dive | Swim across the reef using the arrow keys or touch controls. |
@@ -38,10 +40,13 @@ Choose an island or enter a stage number. The map selects a different adventure 
 The default mode allows retries. On collection routes, the optional challenge starts with five hearts and costs a heart for a wrong pickup. Monsters on a manually selected stage 1 start at size 1 so that 0 is edible. The ten growth steps end at 11.
 
 * [Sky Gardens](http://127.0.0.1:8765/?stage=1) introduces the controls. Hold Up or W to follow the path. Left and right allow free movement. Walk onto the mushroom, balloon and slide to use them. A fall returns you to the last medal. The opening adventure always allows unlimited attempts.
-* The first open world in the campaign is stage **5**. To revisit the original waterside railway, select Adventure on stage 12. Try the ferry by the windmill, the summit lift and the rainbow slide. You can finish each route on foot.
+* [Treasure River](http://127.0.0.1:8765/?stage=3) has three locks. The narrator pauses between sentences and repeats the whole story after a mistake. Tap the objective to listen again. On the seven open stretches, steer left and right for stars. The boat jumps over waves automatically.
+* [Ice Ridge](http://127.0.0.1:8765/?stage=5) starts in a snowy village under the aurora. Follow the turquoise trail to 41 and keep moving forward for a sled ride over the train. Walk into the valley, take the four-stop gondola, or use the spring to reach the ice castle. Free the penguin at 45, reach the observatory and ride the spiral to 47. Look for 48 at Crystal Lake and 49 on the way back to the rink. Jump over rolling snowballs for three optional snowflakes before collecting 50. The portal opens opposite the rink.
+* Press F at a platform to board. At the village rocket, F starts a local flight and G enters orbit. Use left and right to orbit and up and down to line up with eight crystals. Press F to return to the island and F again to land. You can also finish the entire route on foot.
+* To revisit the original waterside railway, select Adventure on stage 12. Try the ferry by the windmill, the summit lift and the rainbow slide.
 * The railway stops at four stations. The first boarding opens a counting puzzle. Choose the short blue track or the elevated gold track. Request a stop during the ride or step off at a station.
 * A rocket on an open island can land anywhere on that island. Select Rocket on the map to fly for one stage.
-* **Number Express** is the default route for stages 2 and 11. Select Train on any island for a single train stage. Stage 1 starts at 0. Each fork splits into two, three or four tracks. Choose the only number greater than the engine’s by tapping a sign or pressing 1–4 from left to right. Left and right arrows pick directly on two tracks. On wider forks use the arrows to focus a sign and Enter to confirm. Mistakes cost no hearts. The train stops at each fork until you choose correctly.
+* **Number Express** is the default route for stages 2 and 11. Select Train on any island for a single train stage. Stage 1 starts at 0. Each fork splits into two, three or four tracks. The chosen track runs 90–102 metres to the next junction through a mountain tunnel, under the sea or across a canyon or jungle bridge. Choose the only number greater than the engine’s by tapping a sign or pressing 1–4 from left to right. Left and right arrows pick directly on two tracks. On wider forks use the arrows to focus a sign and Enter to confirm. Mistakes cost no hearts. The train stops at each fork until you choose correctly.
 * The map remembers the current stage. The house stores unlocked companions, rescued animals and decorations. Progress is stored locally in the browser.
 
 | Control | Action |
@@ -50,7 +55,7 @@ The default mode allows retries. On collection routes, the optional challenge st
 | 1–4 | Choose a track or river channel from left to right |
 | Space or ⤒ | Jump, hold to glide or swim, boost during flight |
 | F or the action button | Use the nearby vehicle, disembark or land |
-| G | Switch tracks while stopped on the train |
+| G | Switch tracks while stopped on the train or enter orbit at the Ice Ridge rocket |
 | Q and E, drag | Rotate the view in platform and open worlds |
 | Wheel or pinch | Zoom |
 | H | Toggle guidance |
@@ -64,8 +69,9 @@ The default mode allows retries. On collection routes, the optional challenge st
 | Session, character, controls and navigation | `game.js`, `hero.js`, `controls.js`, `navigation.js`, `camera.js` |
 | Sky Gardens | `sky-course.js`, `sky-route.js`, `sky-art.js`, `sky-horizon.js`, `sky-landmarks.js`, `sky-crossings.js`, `sky-pilot.js`, `sky-ui.css` |
 | Platform worlds and crossings | `worlds.js`, `course.js`, `landscape.js`, `expeditions.js`, `airways.js`, `journeys.js`, `speedways.js` |
-| Open worlds and vehicles | `open-land.js`, `land-rides.js`, `railway-loop.js` |
-| Number Express and comparison rules | `express.js`, `rail-logic.js` |
+| Ice Ridge | `ridge-course.js`, `ridge-valley.js`, `ridge-view.js`, `ridge-gondola.js`, `ridge-park.js`, `ridge-landmarks.js`, `ridge-village.js`, `ridge-crags.js`, `ridge-sky.js`, `ridge-ui.css` |
+| Open worlds and vehicles | `open-land.js`, `glacier.js`, `ridge-orbit.js`, `land-rides.js`, `railway-loop.js` |
+| Number Express and comparison rules | `express.js`, `express-route.js`, `express-land.js`, `rail-logic.js` |
 | Course registry and progress flags | `modes.js`, `checkpoints.js` |
 | River and boat | `river.js`, `river-logic.js`, `river-land.js` |
 | Monster arena | `monsters.js`, `monster-art.js` |

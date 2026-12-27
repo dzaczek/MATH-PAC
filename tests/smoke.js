@@ -1,3 +1,4 @@
+import { verifyRidge } from './ridge.js';
 import { makeSwitches } from '../rail-logic.js';
 import { createExpress } from '../express.js';
 import { stagePlan } from '../stages.js';
@@ -34,6 +35,7 @@ try {
     localize(code, false);
     verifyCampaign(code);
     verifyNewCourses(scene);
+    verifyRidge(scene);
     for (let i = 0; i < 500; i++) {
       for (const gate of ['lock', 'treasure', 'torch']) verifyStory(journeyTask(i, gate));
       const q = task(i);
@@ -313,8 +315,28 @@ try {
       const track = choices.indexOf(n + 1);
       const wrong = (track + 1) % choices.length;
       const sign = c.signs[track];
-      if (c.signs.length !== choices.length || c.signs.some((s, k) => k && s.x - c.signs[k - 1].x < 5))
+      const start = c.station;
+      const axis = new T.Vector3(Math.cos(start.yaw), 0, Math.sin(start.yaw));
+      const arrival = c.branches[track].end;
+      if (
+        c.signs.length !== choices.length ||
+        c.signs.some(
+          (s, k) =>
+            k &&
+            s
+              .clone()
+              .sub(c.signs[k - 1])
+              .dot(axis) < 5,
+        )
+      )
         throw Error('Track spacing');
+      if (new Set(c.branches.map((b) => b.name)).size !== choices.length) throw Error('Duplicate scenery');
+      for (const [k, line] of c.branches.entries()) {
+        if (!line.at(0).equals(start.position) || line.size < 90) throw Error('Disconnected line');
+        for (const other of c.branches.slice(k + 1)) {
+          if (line.end.position.distanceTo(other.end.position) < 40) throw Error('Shared destination');
+        }
+      }
       if (!c.describe(c.guide()).includes(choices.join(', '))) throw Error('Missing spoken sign');
       if (c.choose(-1) || c.choose(choices.length) || c.choose(0.5) || c.mistakes)
         throw Error('Invalid track');
@@ -333,11 +355,17 @@ try {
         c.choose(track);
       }
       let missedBy = Infinity;
-      for (let j = 0; j < 160 && c.riding; j++) {
+      for (let j = 0; j < 260 && c.riding; j++) {
         step();
         missedBy = Math.min(missedBy, Math.hypot(p.x - sign.x, p.z - sign.z));
-        if (p.x * sign.x < -0.01 || c.engineValue > n + 1) throw Error('Incorrect rail');
+        if (i === 5 && c.engineValue === n + 1) c.recover(p);
+        if (c.engineValue > n + 1) throw Error('Incorrect rail');
       }
+      if (
+        c.station !== arrival ||
+        p.distanceTo(arrival.position.clone().add(new T.Vector3(0, 3, 0))) > 0.001
+      )
+        throw Error('Incorrect destination');
       if (c.riding || missedBy > 0.4 || c.engineValue !== n + 1) throw Error('Rail arrival');
     }
     if (!c.exitOpen || !c.enterExit(p) || c.enterExit(p) || rescued !== 1) throw Error('Rail finish');
@@ -347,7 +375,20 @@ try {
   // Play the three landscapes on foot, including the mirrored versions. Only steer and jump.
   const detours = {
     0: { 3: [[-18.4, 1, -14.6]], 4: [[-5, 0, -12]] },
-    4: { 3: [[-18, 0, 0]], 4: [[-11, 3, -5]], 5: [[-3, 6, -5]], 6: [[3, 6, -5]], 7: [[11, 3, -5]] },
+    4: {
+      2: [
+        [-46, 0, 8],
+        [-46, 1.35, 4],
+        [-46, 2.7, 1],
+        [-46, 4.05, -2],
+        [-46, 5.4, -5],
+      ],
+      3: [[-18, 0, 0]],
+      4: [[-11, 3, -5]],
+      5: [[-3, 6, -5]],
+      6: [[3, 6, -5]],
+      7: [[11, 3, -5]],
+    },
     8: {
       3: [[-13, 2.38, -3]],
       4: [[-4, 3.76, -8]],
@@ -425,6 +466,61 @@ try {
       }
       if (c.riding || pos.distanceTo(new T.Vector3(...to)) > 0.01) throw Error('Shortcut exit ' + level);
     }
+    c.dispose();
+  }
+
+  // Travel the whole cable circuit. The space trip is optional and reversible,
+  // even when launched while the rocket is already over a distant landmark.
+  for (const level of [4, 15]) {
+    const c = createLandCourse(scene, level),
+      sign = level === 4 ? 1 : -1;
+    const pos = new T.Vector3(-10 * sign, 0.6, 12);
+    const step = (x = 0, z = 0) => {
+      c.effects(1 / 60);
+      return c.move(pos, { x, z }, false, 1 / 60);
+    };
+    for (const [x, z] of [
+      [-46, 8],
+      [0, -35],
+      [46, 8],
+      [-10, 12],
+    ]) {
+      c.interact(pos);
+      if (!c.riding) throw Error('Missing gondola');
+      for (let f = 0; f < 425 && c.riding; f++) if (step()) throw Error('Gondola pickup');
+      if (c.riding || Math.hypot(pos.x - sign * x, pos.z - z) > 2) throw Error('Gondola stop');
+    }
+    pos.set(6 * sign, 0.6, 10);
+    c.interact(pos);
+    for (let i = 0; i < 195; i++) step(0.125 * sign, 0);
+    const above = pos.clone();
+    if (Math.abs(above.x) < 49) throw Error('Ridge limits');
+    c.interact(pos, true);
+    if (!c.orbitView || !c.localFlight || pos.y < 100) throw Error('Orbit start');
+    const camera = new T.PerspectiveCamera(45, 0.48, 0.1, 100);
+    const start = pos.clone();
+    for (let j = 0; j < 600; j++) {
+      const target = [0, 3, -2, 2, -3, 1, 3, 0][Math.floor(j / 75)];
+      step((2 * Math.PI) / (600 * 0.087), T.MathUtils.clamp(pos.y - start.y - target, -0.125, 0.125));
+      if (j % 25 === 0) {
+        c.orbitView.frame(camera, pos);
+        if (
+          !pos
+            .clone()
+            .project(camera)
+            .toArray()
+            .every((n) => Math.abs(n) < 1)
+        )
+          throw Error('Orbit camera');
+      }
+    }
+    if (pos.distanceTo(start) > 0.01 || !c.orbitView.guide().includes('8 / 8'))
+      throw Error('Orbit crystals');
+    c.interact(pos);
+    if (c.orbitView || !c.localFlight || pos.distanceTo(above) > 0.01) throw Error('Orbit return');
+    c.interact(pos, true);
+    c.recover(pos);
+    if (!pos.equals(c.spawn) || c.riding || c.orbitView) throw Error('Orbit recovery');
     c.dispose();
   }
 
@@ -562,7 +658,7 @@ try {
   c.dispose();
 
   result.textContent =
-    'OK · 500 etapów, 10 trybów, 4 języki, wyspy ze sterowaniem i z samą strzałką ↑, powroty do flag, 500 tras platformowych, 6 pieszych przejść i 10 prób kolei, 3 przejazdy ekspresu, 4 loty, 1000 zadań, ' +
+    'OK · 500 etapów, 10 trybów, 4 języki, wyspy ze sterowaniem i z samą strzałką ↑, powroty do flag, 500 tras platformowych, 6 pieszych przejść i 10 prób kolei, 3 przejazdy ekspresu, 3 śluzy, 2 przejazdy kolejką linową, 2 okrążenia planety, Lodowy Grzbiet pieszo i pojazdami, 4 loty, 1000 zadań, ' +
     totalStops +
     ' zagadek na trasie, powroty, upadki i ratowanie zwierząt';
 } catch (error) {

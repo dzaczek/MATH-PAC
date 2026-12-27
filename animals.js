@@ -117,5 +117,5 @@ export function animalTrain(group, spawn, team, island, icon, clearance = 0) {
       m.scale.setScalar(i === 0 ? 1.06 : 0.98);
     });
   }
-  return { follow, release, reset, members };
+  return { follow, release, reset, members, guest };
 }

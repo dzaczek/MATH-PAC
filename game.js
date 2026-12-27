@@ -244,7 +244,7 @@ function init() {
       if (feedback) {
         document.activeElement?.blur();
         lastGuide = feedback;
-        explain(course.describe(feedback));
+        explain(course.describe(feedback), course.river && course.waiting);
         if (!course.waiting) playCue(audioContext, profile.mute, course.river ? 'bubble' : 'switch');
         pacman.reaction = course.waiting ? -0.4 : 0.45;
       }
@@ -272,7 +272,7 @@ function init() {
           : course.exitOpen
             ? course.exitHint
             : t('nextNum', getCurrentTarget());
-      explain(advice);
+      explain(advice, course.river && course.waiting);
       guideTime = performance.now() + 3500;
     },
     help: () => ({
@@ -363,6 +363,7 @@ function startLevel(idx, mode) {
     guideTime = performance.now() + 6200;
     updateHud();
   });
+  body.classList.toggle('ridge-running', !!course.ridge);
   body.classList.toggle('fixed-view', !!course.frameCamera || !!course.monsters);
   inLesson = true;
   body.classList.add('in-lesson');
@@ -386,7 +387,7 @@ function startLevel(idx, mode) {
     updateHud();
     updateCamera(1);
     lastGuide = course.guide(pacman.pivot.position, true);
-    explain(course.instructions + ' ' + course.describe(lastGuide));
+    explain(course.instructions + ' ' + course.describe(lastGuide), course.river);
     return;
   }
   const Collectible = course.sky ? SkyMedal : Jewel;
@@ -397,6 +398,14 @@ function startLevel(idx, mode) {
   highlightTarget();
   updateHud();
   updateCamera(1);
+  if (course.ridge) {
+    inLesson = false;
+    body.classList.remove('in-lesson');
+    document.activeElement?.blur();
+    lastGuide = course.guide(pacman.pivot.position, true);
+    explain(course.instructions);
+    return;
+  }
   lesson(
     idx,
     () => {
@@ -519,6 +528,10 @@ function handleCollision(numObj, index) {
     numObj.life = 0.31;
     pickups.push(numObj);
     numbersOnBoard.splice(index, 1);
+    if (course.ridge && course.steps === 1 && !profile.stars.includes(gameState.levelIndex)) {
+      profile.stars.push(gameState.levelIndex);
+      save();
+    }
     recordProgress(gameState.currentObjIndex + 1);
 
     if (gameState.currentObjIndex >= gameState.objectives.length) {
@@ -566,7 +579,7 @@ function updateCamera(dt) {
   if (course.choose) {
     if (course.waiting && guide !== lastGuide) {
       lastGuide = guide;
-      explain(course.describe(guide));
+      explain(course.describe(guide), course.river);
     }
     return;
   }
@@ -718,7 +731,9 @@ function animate() {
   if (gameState.active && !gameState.bonusActive && !inLesson) {
     course.effects(dt);
     const catches = course.catches;
+    const stars = course.starCount;
     if (!course.finished) collecting = pacman.update(dt, course, controls, rig.heading, activeTarget());
+    if (course.river && stars !== course.starCount) playCue(audioContext, profile.mute, 'bubble');
     if (course.monsters) {
       // Encounters are resolved by the arena before further pickups or camera motion.
       if (course.catches !== catches) {

@@ -23,6 +23,7 @@ const markers = flags.map((step) => {
   return marker;
 });
 const options = $('rail-options');
+const landmarks = { peaks: '🏔️', reef: '🐠', gorge: '🌉', jungle: '🌴' };
 function updateSigns(camera, course, hints) {
   const { choices } = course.question;
   if (options.childElementCount !== choices.length) {
@@ -47,17 +48,25 @@ function updateSigns(camera, course, hints) {
   for (const [i, number] of choices.entries()) {
     const button = options.children[i];
     const value = String(number);
+    const place = course.branches?.[i].name ?? '';
     if (
       button.firstElementChild.textContent !== value ||
-      button.dataset.kind !== document.body.dataset.kind
+      button.dataset.kind !== document.body.dataset.kind ||
+      button.dataset.place !== place
     ) {
       button.dataset.kind = document.body.dataset.kind;
+      button.dataset.place = place;
+      button.dataset.icon = landmarks[place] ?? '';
       button.firstElementChild.textContent = value;
-      button.setAttribute('aria-label', t(course.river ? 'channelOption' : 'railOption', i + 1, value));
+      button.setAttribute(
+        'aria-label',
+        t(course.river ? 'channelOption' : 'railOption', i + 1, value) +
+          (place ? ' · ' + t('rail_' + place) : ''),
+      );
     }
     const counters = button.lastElementChild;
     const dots =
-      hints && course.mistakes && (course.river || course.engineValue < 10)
+      hints && course.mistakes && course.express && course.engineValue < 10
         ? '●'.repeat(Math.min(number, 5)) + (number > 5 ? '\n' + '●'.repeat(number - 5) : '')
         : '';
     if (counters.textContent !== dots) counters.textContent = dots;
@@ -76,14 +85,21 @@ function updateSigns(camera, course, hints) {
 
 export function updateNavigation(camera, course, p, target, hints) {
   const guide = course.guide(p, hints);
+  document.body.classList.toggle('ridge-orbit', !!course.ridge && !!course.orbitView);
   action(ride, 'F', course.actionLabel);
   action(rail, 'G', course.switchLabel);
   if (hint.textContent !== guide) hint.textContent = guide;
-  hint.hidden = !hints || !guide;
+  hint.hidden = (!hints && !course.orbitView) || !guide;
   pointer.hidden = true;
   $('switchboard').hidden = !course.choose;
   if (course.choose) {
-    if (course.river) document.body.classList.toggle('choosing-channel', course.waiting);
+    if (course.river) {
+      document.body.classList.toggle('choosing-channel', course.waiting);
+      const label = course.waiting ? t('lockLabel') : '⭐';
+      const target = String(course.waiting ? course.lockNumber + ' / 3' : course.starCount);
+      if ($('target-label').textContent !== label) $('target-label').textContent = label;
+      if ($('target-disp').textContent !== target) $('target-disp').textContent = target;
+    }
     hint.hidden = true;
     const label = $('rail-question');
     if (label.textContent !== guide) label.textContent = guide;
@@ -93,7 +109,7 @@ export function updateNavigation(camera, course, p, target, hints) {
     if (course.waiting) updateSigns(camera, course, hints);
     return guide;
   }
-  if (!hints || !target || course.finished) return guide;
+  if (!hints || !target || course.finished || course.orbitView) return guide;
   screen.copy(target).project(camera);
   const visible =
     screen.z < 1 && screen.z > -1 && Math.abs(screen.x) < 0.85 && screen.y < 0.71 && screen.y > -0.74;

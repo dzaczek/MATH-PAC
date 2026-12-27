@@ -83,7 +83,8 @@ export function stagePlan(index, mode = defaultMode(index)) {
         : kind === 'orbit'
           ? 'rocketControls'
           : kind + 'Intro';
-  const icon = kind === 'sky' ? '🎈' : modeIcons[mode];
+  const ridge = kind === 'land' && index === 4;
+  const icon = ridge ? '🏔️' : kind === 'sky' ? '🎈' : modeIcons[mode];
   const type = t(mode === 'adventure' || mode === 'rail' || mode === 'orbit' ? kind : kind + 'Choice');
   return {
     kind,
@@ -92,10 +93,11 @@ export function stagePlan(index, mode = defaultMode(index)) {
     icon,
     type,
     name: t(kind === 'sky' ? 'skyTitle' : mode === 'adventure' ? names[theme] : mode + 'Title'),
-    description: t(tip),
+    description: t(ridge ? 'iceIntro5' : tip),
     animal: rescueIcon(index),
-    markers:
-      kind === 'sky'
+    markers: ridge
+      ? '🛷  🚡  🪐'
+      : kind === 'sky'
         ? '🍄  🎈  🌈'
         : kind === 'land'
           ? ['🌉', '🚡', '🍭'][land] + '  🚂  🚀'

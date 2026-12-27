@@ -89,7 +89,7 @@ export function reach(root, i, level, count) {
   }
   const spacing = count === 2 ? 11 : count === 3 ? 7.4 : 6.25;
   const channels = Array.from({ length: count }, (_, k) => (k - (count - 1) / 2) * spacing);
-  const radius = channels.at(-1);
+  const radius = count === 1 ? 3.8 : channels.at(-1);
   // Sloped, contiguous water strips and stepped river walls.
   const start = i === 0 ? -20 : 0,
     end = i === 9 ? length + 42 : length;
@@ -133,22 +133,38 @@ export function reach(root, i, level, count) {
         part(x, y + 0.07, z, 0.55, 0.045, 0.36, k % 3 ? 0x64e2f5 : foam).rotation.x = -Math.atan(delta);
       }
   }
-  // Buoy gates rise from the water and sink only along the chosen canal.
-  const gates = channels.map((x, k) => {
-    const y = height(i);
+  if (count === 1) {
+    // Foamy crest and paired pennants mark the jump into the rapids.
     for (const s of [-1, 1]) {
-      const px = x + s * 2.35;
-      part(px, y + 0.54, base - 16, 0.34, 1.22, 0.36, wood);
-      part(px, y + 1.26, base - 16, 0.47, 0.3, 0.49, flags[k]);
-      part(px, y + 0.71, base - 16, 0.36, 0.19, 0.38, cream);
+      const x = s * 4.4;
+      part(x, height(i) + 1.55, base - 23, 0.18, 3.2, 0.18, cream);
+      for (let j = 0; j < 4; j++)
+        part(x + s * (0.24 + 0.32 * j), height(i) + 2.6, base - 23, 0.33, 1 - 0.21 * j, 0.14, flags[i % 4]);
     }
-    const gate = new T.Group();
-    group.add(gate);
-    gate.position.set(x, y + 0.52, base - 16);
-    part(0, 0, 0, 4.55, 0.62, 0.22, flags[k], gate);
-    for (let n = -1; n <= 1; n++) part(n * 1.22, 0, 0, 0.27, 0.54, 0.24, cream, gate).rotation.z = 0.34;
-    return gate;
-  });
+    for (let j = -10; j <= 10; j++) {
+      part(0.41 * j, height(i) + 0.08, base - 23, 0.44, 0.28 + 0.16 * cos(j), 0.7, foam);
+    }
+  }
+  // Buoy gates rise from the water and sink only along the chosen canal.
+  const gates =
+    count === 1
+      ? []
+      : channels.map((x, k) => {
+          const y = height(i);
+          for (const s of [-1, 1]) {
+            const px = x + s * 2.35;
+            part(px, y + 0.54, base - 16, 0.34, 1.22, 0.36, wood);
+            part(px, y + 1.26, base - 16, 0.47, 0.3, 0.49, flags[k]);
+            part(px, y + 0.71, base - 16, 0.36, 0.19, 0.38, cream);
+          }
+          const gate = new T.Group();
+          group.add(gate);
+          gate.position.set(x, y + 0.52, base - 16);
+          part(0, 0, 0, 4.55, 0.62, 0.22, flags[k], gate);
+          for (let n = -1; n <= 1; n++)
+            part(n * 1.22, 0, 0, 0.27, 0.54, 0.24, cream, gate).rotation.z = 0.34;
+          return gate;
+        });
   finish();
   return {
     group,

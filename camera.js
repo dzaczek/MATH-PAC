@@ -12,6 +12,7 @@ export function createRig(renderer, camera, sun, zoom) {
     pitch = 0.79,
     drag,
     preview = 0,
+    returning = false,
     distance = 17;
   const focus = new T.Vector3();
   const back = new T.Vector3();
@@ -113,6 +114,16 @@ export function createRig(renderer, camera, sun, zoom) {
       sun.position.copy(p).add(back.set(-8, 17, 7));
       sun.target.position.copy(p);
       sun.target.updateMatrixWorld();
+      if (course.orbitView) {
+        course.orbitView.frame(camera, p);
+        returning = true;
+        preview = 0;
+        return;
+      }
+      if (returning) {
+        dt = 1;
+        returning = false;
+      }
       if (course.frameCamera) {
         course.frameCamera(camera, p, dt);
         return;
@@ -123,18 +134,6 @@ export function createRig(renderer, camera, sun, zoom) {
         camera.position.copy(focus).addScaledVector(back.set(0, 17, 12), zoom);
         camera.lookAt(focus);
         camera.updateMatrixWorld();
-        return;
-      }
-      if (course.express) {
-        const narrow = Math.max(0, 1 / camera.aspect - 1);
-        const wider = (course.trackCount - 2) / 2;
-        const zoomOut = 1 + Math.min(1.8, narrow) * (0.58 + wider * 0.54);
-        focus.lerp(p, dt >= 1 ? 1 : 1 - Math.exp(-dt * 8));
-        const side = camera.aspect < 0.93 ? 1.1 : 5.85 - wider * 3.5;
-        camera.position.set(focus.x + side, focus.y + 9.7 * zoomOut, focus.z + 13 * zoomOut);
-        camera.lookAt(focus.x * 0.85, focus.y - 1.6, focus.z - 6.1);
-        camera.updateMatrixWorld();
-        course.frameView(zoomOut, camera.aspect);
         return;
       }
       if (course.rocket) {
@@ -152,6 +151,10 @@ export function createRig(renderer, camera, sun, zoom) {
       preview = Math.max(0, preview - dt);
       const fly = T.MathUtils.smoothstep(preview, 0, 1.75);
       yaw = T.MathUtils.damp(yaw, angle, reduced ? 90 : 13, dt);
+      if (course.ridgeView) {
+        course.ridgeView(camera, p, dt, yaw, pitch, scale, this.heading);
+        return;
+      }
       // Show both loops in profile and restore the chosen camera before disembarking.
       const loop = course.loopView;
       const weight = loop

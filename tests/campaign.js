@@ -66,7 +66,9 @@ export function verifyCampaign(code) {
     }
     const forks = riverQuestions(i, code, () => (i % 2 ? 0 : 0.999));
     check(
-      forks.length === 10 && [2, 3, 4].every((n) => forks.some((q) => q.choices.length === n)),
+      forks.length === 3 &&
+        forks.every((q, k) => q.stop === k * 4) &&
+        [2, 3, 4].every((n) => forks.some((q) => q.choices.length === n)),
       'Channel count ' + context,
     );
     for (const { a, b, op, answer, choices, story } of forks) {
@@ -161,44 +163,61 @@ export function verifyNewCourses(scene) {
 }
 
 function paddle(c, p, tick, level) {
+  let locks = 0;
   for (let i = 0; i < 10; i++) {
-    const { choices, answer } = c.question;
-    const correct = choices.indexOf(answer);
     const before = p.clone();
-    const sign = c.signs[correct];
-    // The moored boat bobs in place without leaving its bank.
     const moored = () => c.waiting && p.x === before.x && p.z === before.z;
-    check(c.describe(c.guide()).includes(choices.join(', ')), 'Canal voice ' + i);
-    check(
-      c.signs.length === choices.length && c.signs.every((s, k) => !k || s.x > c.signs[k - 1].x),
-      'Canal signs ' + i,
-    );
-    check(c.waiting && c.steps === i && !c.choose(-1) && !c.choose(choices.length), 'Invalid canal ' + i);
-    check(c.choose((correct + 1) % choices.length) && !tick() && moored(), 'River retry ' + i);
-    check(c.choose(correct) && !c.choose(correct) && !c.waiting, 'Double paddle ' + i);
-    check(c.describe(c.guide()).includes(t('equals')), 'Spoken result ' + i);
-    if (i === 3) {
-      for (let k = 0; k < 30; k++) tick(stride);
-      c.recover(p);
-      check(moored() && c.steps === i, 'River recovery');
-      c.choose(correct);
+    let sign;
+    if (c.question) {
+      locks++;
+      const { choices, answer, story } = c.question;
+      const correct = choices.indexOf(answer);
+      sign = c.signs[correct];
+      check(c.describe(c.guide()) === story && c.lockNumber === locks, 'Canal voice ' + i);
+      check(
+        c.signs.length === choices.length && c.signs.every((s, k) => !k || s.x > c.signs[k - 1].x),
+        'Canal signs ' + i,
+      );
+      check(c.waiting && c.steps === i && !c.choose(-1) && !c.choose(choices.length), 'Invalid canal ' + i);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const retry = c.choose((correct + 1) % choices.length);
+        check(
+          retry.endsWith(story) && c.describe(retry) === retry && !tick() && moored(),
+          'River retry ' + i,
+        );
+      }
+      check(c.choose(correct) && !c.choose(correct) && !c.waiting, 'Double paddle ' + i);
+      if (i === 4) {
+        for (let k = 0; k < 30; k++) tick(stride);
+        c.recover(p);
+        check(moored() && c.steps === i, 'River recovery');
+        c.choose(correct);
+      }
+    } else {
+      check(c.riding && !c.waiting && !c.choose(0), 'Open water ' + i);
+      if (i === 3) {
+        for (let k = 0; k < 30; k++) tick(stride);
+        c.recover(p);
+        check(c.riding && c.steps === i && p.z === before.z, 'Open water recovery');
+      }
     }
     let pickups = 0,
       nearest = Infinity;
-    for (let k = 0; k < 480 && c.riding; k++) {
-      if (tick()) {
+    for (let k = 0; k < 480 && c.riding && c.steps === i; k++) {
+      if (tick(i % 2 ? stride : -stride)) {
         pickups++;
         c.advance();
         c.advance();
       }
-      nearest = Math.min(nearest, Math.hypot(p.x - sign.x, p.z - sign.z));
+      if (sign) nearest = Math.min(nearest, Math.hypot(p.x - sign.x, p.z - sign.z));
     }
-    check(nearest < 0.35, 'Wrong canal ' + i);
-    check(
-      !c.riding && pickups === 1 && c.steps === i + 1 && c.engineValue === level * 10 + i + 1,
-      'River bank ' + i,
-    );
+    if (sign) check(nearest < 1.1, 'Wrong canal ' + i);
+    for (let k = 0; k < 480 && c.riding && c.steps === i + 1 && c.section === i; k++) {
+      check(!tick(i % 2 ? stride : -stride), 'Duplicate river step');
+    }
+    check(pickups === 1 && c.steps === i + 1 && c.engineValue === level * 10 + i + 1, 'River bank ' + i);
   }
+  check(locks === 3 && c.starCount >= 10, 'Three locks with star pickups');
 }
 
 // Place the player at the contact point to isolate comparison rules from the
