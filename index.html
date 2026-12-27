@@ -137,9 +137,9 @@
 <body>
 
     <nav id="tools">
-        <button id="repeat">▶ Powtórz</button><button id="voice"></button>
-        <button id="home">🗺 Mapa</button>
-        <small hidden id="voice-note">Brak głosu. Sprawdź ustawienia mowy urządzenia.</small>
+        <button id="repeat">▶ <span data-text="again">Powtórz</span></button><button id="voice"></button>
+        <button id="home">🗺 <span data-text="map">Mapa</span></button>
+        <small hidden id="voice-note"><span data-text="voiceError">Brak głosu. Sprawdź ustawienia mowy urządzenia.</span></small>
     </nav>
     <section id="lesson" hidden aria-labelledby="quest-name">
         <div class="quest">
@@ -148,21 +148,21 @@
             <div id="illustration"></div>
             <h2 id="prompt" aria-live="polite"></h2>
             <div id="equation"></div><div id="answers"></div>
-            <button id="undo" hidden>↶ Wybierz od nowa</button>
-            <button id="enter" hidden>Ruszaj na planszę →</button>
+            <button id="undo" hidden>↶ <span data-text="undo">Wybierz od nowa</span></button>
+            <button id="enter" hidden><span data-text="enter">Ruszaj na planszę</span> →</button>
         </div>
     </section>
     <dialog id="room">
-        <h2>Mój domek</h2><div id="cottage"></div>
-        <p>Ukończ etap, żeby poznać przyjaciela. Uratuj pisklaka na złotej wyspie, aby dołączył do drużyny.</p>
-        <div id="friend"></div><p>Za gwiazdki dostajesz czapki i dekoracje.</p>
+        <h2><span data-text="room">Mój domek</span></h2><div id="cottage"></div>
+        <p><span data-text="friendHelp">Ukończ etap, żeby poznać przyjaciela. Uratuj pisklaka na złotej wyspie, aby dołączył do drużyny.</span></p>
+        <div id="friend"></div><p><span data-text="starsHelp">Za gwiazdki dostajesz czapki i dekoracje.</span></p>
         <div id="hat"></div><div id="home-style"></div>
-        <button id="close-room">Wróć na mapę</button>
+        <button id="close-room"><span data-text="back">Wróć na mapę</span></button>
     </dialog>
     <div id="ui-layer">
         <div id="hud" style="display: none;">
-            <div class="hud-item"><strong id="world"></strong>Etap <span id="level-disp">1</span></div>
-            <div class="hud-item">Szukaj: <span id="target-disp" style="color: #0f0; font-size: 2rem;">1</span><progress id="progress" max="10"></progress></div>
+            <div class="hud-item"><strong id="world"></strong><span data-text="stage">Etap</span> <span id="level-disp">1</span></div>
+            <div class="hud-item"><span data-text="find">Szukaj</span> <span id="target-disp" style="color: #0f0; font-size: 2rem;">1</span><progress id="progress" max="10"></progress></div>
             <div class="hud-item"> <span id="lives-disp">❤❤❤❤❤</span></div>
         </div>
         <canvas id="map" width="280" height="180"></canvas><div id="hint" hidden></div><div id="direction" hidden>➤</div><div id="message-area" aria-live="polite"></div>
@@ -189,31 +189,31 @@
         <h1>MATH PACMAN</h1>
         
         <div id="loading-msg" style="font-size: 2rem; color: #ffcc00; animation: pulse 1s infinite alternate;">
-            ⏳ Ładowanie... / Loading...
+            ⏳ <span data-text="loading">Ładowanie…</span>
         </div>
 
         <div id="lang-menu" style="display: none;">
+            <div id="languages" class="menu-line">
+                <button lang="pl" data-lang="pl">🇵🇱 Polski</button>
+                <button lang="en" data-lang="en">🇺🇸 English</button>
+                <button lang="de" data-lang="de">🇩🇪 Deutsch</button>
+                <button lang="fr" data-lang="fr">🇫🇷 Français</button>
+            </div>
             <div class="menu-line"><span id="score"></span>
-                <button id="collection">🏡 Mój domek</button>
-                <label><input id="mode" type="checkbox"> Wyzwanie · 5 żyć</label>
+                <button id="collection">🏡 <span data-text="room">Mój domek</span></button>
+                <label><input id="mode" type="checkbox"> <span data-text="mode">Wyzwanie · 5 żyć</span></label>
             </div>
-            <div class="menu-line"><button id="prev" aria-label="Poprzednie etapy">◀</button>
-                <b id="page-name"></b><button id="next" aria-label="Następne etapy">▶</button></div>
+            <div class="menu-line"><button id="prev" data-label="prev">◀</button>
+                <b id="page-name"></b><button id="next" data-label="next">▶</button></div>
             <div id="islands"></div>
-            <label>Etap <input id="stage" type="number" min="1" max="500" value="1"> / 500 · Liczby <output id="range"></output></label>
-            <p>WASD / ← ↑ ↓ → · Spacja / ⤒ skok · Trzymaj kierunek na drabinie</p>
-            <p><span style="color:#46faff">Winda</span> · <span style="color:#ffb32c">Katapulta</span> · <span style="color:#ff68ba">Zjeżdżalnia ↓</span></p>
-            <p>Wybierz język liczb, żeby zacząć. Polecenia usłyszysz po polsku.</p>
-            <div>
-                <button class="btn" onclick="startGame('pl')">🇵🇱 Polski</button>
-                <button class="btn" onclick="startGame('en')">🇺🇸 English</button>
-                <button class="btn" onclick="startGame('de')">🇩🇪 Deutsch</button>
-                <button class="btn" onclick="startGame('fr')">🇫🇷 Français</button>
-            </div>
+            <label><span data-text="stage">Etap</span> <input id="stage" type="number" min="1" max="500" value="1"> / 500 · <span data-text="nums">Liczby</span> <output id="range"></output></label>
+            <p>WASD / ← ↑ ↓ → · <span data-text="controls">Spacja / ⤒ skok · Trzymaj kierunek na drabinie</span></p>
+            <p><span style="color:#46faff"><span data-text="lift">Winda</span></span> · <span style="color:#ffb32c"><span data-text="launch">Katapulta</span></span> · <span style="color:#ff68ba"><span data-text="slide">Zjazd</span> ↓</span></p>
+            <div><button id="play" class="btn" data-text="play">Graj</button></div>
         </div>
     </div>
 
-    <script type="module" src="./game.js?v=6"></script>
+    <script type="module" src="./game.js?v=8"></script>
     <script>
         window.startGame = (lang) => {
             window.dispatchEvent(new CustomEvent('init-game', { detail: { lang } }));

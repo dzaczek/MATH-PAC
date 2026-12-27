@@ -466,3 +466,23 @@ dialog button {
     min-width: 37%;
   }
 }
+#lang-menu #languages button[aria-pressed='true'] {
+  background: #ffdf62;
+  color: #112947;
+  border-color: #ffed9d;
+}
+#languages {
+  gap: 6px;
+}
+#lang-menu #play {
+  min-width: 180px;
+}
+@media (max-width: 620px) {
+  #languages {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #languages button {
+    padding: 7px;
+  }
+}

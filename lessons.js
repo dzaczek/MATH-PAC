@@ -1,3 +1,4 @@
+import { t, language, locales } from './i18n.js';
 import { names } from './worlds.js';
 
 const $ = (id) => document.getElementById(id);
@@ -29,11 +30,14 @@ let narration = '',
   queuedNumber;
 export function quiet() {
   queuedNumber = null;
-  if (clip) { clip.onended=null; clip.pause(); }
-  if (spoken) spoken.onend=null;
+  if (clip) {
+    clip.onended = null;
+    clip.pause();
+  }
+  if (spoken) spoken.onend = null;
   window.speechSynthesis?.cancel();
 }
-export function read(text, lang = 'pl-PL') {
+export function read(text, lang = locales[language]) {
   quiet();
   if (profile.mute) return;
   if (!window.speechSynthesis) {
@@ -69,27 +73,27 @@ export function pronounce(value, lang) {
 function playNumber(value, lang, after) {
   quiet();
   const fallback = () => {
-    read(String(value), { pl: 'pl-PL', en: 'en-US', fr: 'fr-FR', de: 'de-DE' }[lang]);
-    if (after && spoken) spoken.onend=after;
+    read(String(value), locales[lang]);
+    if (after && spoken) spoken.onend = after;
   };
   if (value > 500) return fallback();
   clip = new Audio('assets/sounds/' + lang + '/' + value + '.mp3');
   clip.volume = 0.8;
-  if(after) clip.onended=after;
+  if (after) clip.onended = after;
   clip.play().catch((e) => {
     if (e.name !== 'AbortError' && value !== 'wrong') fallback();
   });
 }
-export function announceExit(value,lang,text){
-  narration=text;
-  if(!profile.mute) playNumber(value,lang,()=>read(text));
+export function announceExit(value, lang, text) {
+  narration = text;
+  if (!profile.mute) playNumber(value, lang, () => read(text));
 }
 export function explain(text) {
   narration = text;
   read(text);
 }
-function voiceLabel() {
-  $('voice').textContent = profile.mute ? '🔇 Włącz głos' : '🔊 Wycisz';
+export function voiceLabel() {
+  $('voice').textContent = profile.mute ? t('unmute') : t('mute');
 }
 export function setupVoice() {
   window.speechSynthesis?.getVoices();
@@ -128,7 +132,7 @@ export function task(index, assist = false) {
       c = 3 * step;
     return {
       art,
-      question: verb + ' Znajdź dwie liczby, które po dodaniu dają ' + goal + '.',
+      question: verb + ' ' + t('sum', goal),
       visual: String(goal),
       goal,
       choices: [c, goal - b, a, goal - c, b, goal - a],
@@ -136,39 +140,23 @@ export function task(index, assist = false) {
   };
   switch (theme) {
     case 0:
-      return sum('🚪', 'Otwórz drzwi do ogrodu.', (8 + (round % 3)) * step);
+      return sum('🚪', t('garden'), (8 + (round % 3)) * step);
     case 1:
       return answer(
         '🌉',
-        'Napraw most. Jakiej liczby brakuje? Licz co ' + step + '.',
+        t('bridge', step),
         [n, n + step, '?', n + 3 * step].join(' · '),
         n + 2 * step,
-        'Dodaj ' + step + ' do ' + (n + step) + '.',
+        t('add', step, n + step),
       );
     case 2:
-      return answer(
-        '🛗',
-        'Uruchom windę. Jesteś na piętrze ' +
-          n +
-          '. Jedź w górę. Dodaj ' +
-          m +
-          '. Który przycisk wybierzesz?',
-        n + ' + ' + m + ' = ?',
-        n + m,
-        'Zacznij od ' + n + ' i dodaj ' + m + '.',
-      );
+      return answer('🛗', t('floor', n, m), n + ' + ' + m + ' = ?', n + m, t('add', m, n));
     case 3:
-      return answer(
-        '🐬',
-        'Pomóż delfinowi. Na początku było ' + (n + m) + ' rybek. Odpłynęło ' + m + '. Ile zostało?',
-        n + m + ' − ' + m + ' = ?',
-        n,
-        'Odejmij ' + m + ' od ' + (n + m) + '.',
-      );
+      return answer('🐬', t('fish', n + m, m), n + m + ' − ' + m + ' = ?', n, t('subtract', m, n + m));
     case 4:
       return {
         art: '🧊',
-        question: 'Przejdź po lodzie. Wybierz dwie liczby parzyste.',
+        question: t('even'),
         visual: '2 · 4 · 6 · …',
         even: true,
         choices: [n * 2 + 1, n * 2, n * 2 + 2, n * 2 + 3],
@@ -176,39 +164,21 @@ export function task(index, assist = false) {
     case 5:
       return answer(
         '🚀',
-        'Odpal rakietę. Dokończ odliczanie. Odejmuj po ' + step + '.',
+        t('rocket', step),
         [n + 2 * step, n + step, '?', n - step].join(' · '),
         n,
-        'Odejmij ' + step + ' od ' + (n + step) + '.',
+        t('subtract', step, n + step),
       );
     case 6:
-      return sum('🪙', 'Zapłać dwiema monetami za rejs.', (9 + (round % 3)) * step);
+      return sum('🪙', t('pay'), (9 + (round % 3)) * step);
     case 7:
-      return answer(
-        '🐲',
-        'Nakarm smoka. Potrzebuje ' + (n + m) + ' jabłek. Ma już ' + n + '. Ilu jeszcze brakuje?',
-        n + ' + ? = ' + (n + m),
-        m,
-        'Od ' + (n + m) + ' odejmij ' + n + '.',
-      );
+      return answer('🐲', t('dragon', n + m, n), n + ' + ? = ' + (n + m), m, t('subtract', n, n + m));
     case 8:
-      return answer(
-        '🍬',
-        'Podziel ' + 2 * n + ' cukierków po równo na dwie osoby. Ile dostanie każda?',
-        2 * n + ' ÷ 2 = ?',
-        n,
-        'Znajdź liczbę, która dodana do siebie daje ' + 2 * n + '.',
-      );
+      return answer('🍬', t('candy', 2 * n), 2 * n + ' ÷ 2 = ?', n, t('half', 2 * n));
     case 9:
-      return sum('🔑', 'Otwórz bramę zamku.', (10 + (round % 3)) * step);
+      return sum('🔑', t('castle'), (10 + (round % 3)) * step);
     case 10:
-      return answer(
-        '🦕',
-        'Znajdź stado. Są dwie grupy po ' + n + ' dinozaurów. Ile jest razem?',
-        n + ' + ' + n + ' = ?',
-        2 * n,
-        'Dodaj ' + n + ' do ' + n + '.',
-      );
+      return answer('🦕', t('dino', n), n + ' + ' + n + ' = ?', 2 * n, t('add', n, n));
   }
 }
 
@@ -226,7 +196,8 @@ export function lesson(index, done) {
   panel.classList.remove('solved');
   $('enter').hidden = true;
   $('undo').hidden = true;
-  $('quest-name').textContent = icons[theme] + '  ' + names[theme] + '  ·  Etap ' + (index + 1);
+  $('quest-name').textContent =
+    icons[theme] + '  ' + t(names[theme]) + '  ·  ' + t('stage') + ' ' + (index + 1);
   $('door').hidden = !q.goal || theme === 6;
   $('door-number').textContent = q.goal || '';
   $('illustration').hidden = !!q.goal && theme !== 6;
@@ -243,7 +214,7 @@ export function lesson(index, done) {
     explain(
       q.question +
         (q.visual.includes(' · ') && !q.even
-          ? ' ' + q.visual.replaceAll(' · ', ', ').replace('?', 'brakująca liczba')
+          ? ' ' + q.visual.replaceAll(' · ', ', ').replace('?', t('missing'))
           : ''),
     );
   }
@@ -255,10 +226,8 @@ export function lesson(index, done) {
       button.disabled = true;
       button.classList.add('chosen');
       $('undo').hidden = false;
-      result.textContent = q.even ? value + ' i ?' : value + ' + ? = ' + q.goal;
-      message.textContent = q.even
-        ? 'Znajdź jeszcze jedną liczbę parzystą.'
-        : 'Ile trzeba dodać do ' + value + ', żeby otrzymać ' + q.goal + '?';
+      result.textContent = q.even ? value + ' ' + t('and') + ' ?' : value + ' + ? = ' + q.goal;
+      message.textContent = q.even ? t('oneMore') : t('howMuch', value, q.goal);
       explain(message.textContent);
       return;
     }
@@ -266,16 +235,9 @@ export function lesson(index, done) {
     if (!ok) {
       errors++;
       const hint = q.even
-        ? 'Liczby parzyste kończą się na 0, 2, 4, 6 lub 8.'
+        ? t('evenHint')
         : q.goal
-          ? first +
-            ' plus ' +
-            value +
-            ' daje ' +
-            (first + value) +
-            '. Potrzebujesz ' +
-            q.goal +
-            '. Zmień drugą liczbę.'
+          ? t('wrongSum', first, value, first + value, q.goal)
           : q.clue;
       message.textContent = hint;
       if (errors >= 2)
@@ -294,7 +256,7 @@ export function lesson(index, done) {
     for (const b of choices.children) b.disabled = true;
     $('undo').hidden = true;
     const equation = q.even
-      ? first + ' i ' + value
+      ? first + ' ' + t('and') + ' ' + value
       : q.goal
         ? first + ' + ' + value + ' = ' + q.goal
         : q.visual.replace('?', value);
@@ -303,27 +265,15 @@ export function lesson(index, done) {
     if (!profile.stars.includes(index)) profile.stars.push(index);
     save();
     panel.classList.add('solved');
-    const praise = [
-      'Drzwi otwarte!',
-      'Most naprawiony!',
-      'Winda rusza!',
-      'Delfin dziękuje!',
-      'Lód wytrzymał!',
-      'Rakieta startuje!',
-      'Rejs opłacony!',
-      'Smok najedzony!',
-      'Każdy dostał tyle samo!',
-      'Brama otwarta!',
-      'Stado odnalezione!',
-    ][theme];
-    message.textContent = 'Brawo! ' + praise + ' Masz gwiazdkę za ten etap.';
+    const praise = t('success' + theme);
+    message.textContent = [t('bravo'), praise, t('wonStar')].join(' ');
     const spokenMath = equation
-      .replace('+', 'plus')
-      .replace('−', 'minus')
-      .replace('÷', 'podzielone przez')
-      .replace('=', 'to')
+      .replace('+', t('plus'))
+      .replace('−', t('minus'))
+      .replace('÷', t('divide'))
+      .replace('=', t('equals'))
       .replaceAll(' · ', ', ');
-    explain('Brawo! ' + spokenMath + '. ' + praise + ' Ruszaj na planszę!');
+    explain([t('bravo'), spokenMath + '.', praise, t('enter') + '!'].join(' '));
     $('enter').hidden = false;
     $('enter').focus({ preventScroll: true });
   }
@@ -351,7 +301,8 @@ export function adventureMap(stage, preview) {
   const paint = () => {
     const chosen = Math.min(500, Math.max(1, Math.trunc(+stage.value) || 1)) - 1;
     const start = chosen - (chosen % names.length);
-    $('page-name').textContent = 'Etapy ' + (start + 1) + ' – ' + Math.min(start + names.length, 500);
+    $('page-name').textContent =
+      t('pages') + ' ' + (start + 1) + ' – ' + Math.min(start + names.length, 500);
     $('prev').disabled = start === 0;
     $('next').disabled = start + names.length >= 500;
     map.replaceChildren();
@@ -362,7 +313,7 @@ export function adventureMap(stage, preview) {
       button.setAttribute('aria-pressed', String(index === chosen));
       const badge = profile.won.includes(index) ? '🏆' : profile.stars.includes(index) ? '⭐' : '';
       button.innerHTML =
-        '<b>' + icons[i] + '</b><span>' + (index + 1) + '. ' + name + ' ' + badge + '</span>';
+        '<b>' + icons[i] + '</b><span>' + (index + 1) + '. ' + t(name) + ' ' + badge + '</span>';
       button.style.setProperty('--pos', i >= 4 && i < 8 ? 7 - i : i % 4);
       button.style.setProperty('--row', Math.floor(i / 4));
       button.onclick = () => select(index + 1);
@@ -390,7 +341,7 @@ export function adventureMap(stage, preview) {
       ['🏡 🌱', '🌷 🏡 🌳', '🌈 🏰 🌻', '🌴 🏖️ 🐚'][profile.home] + '  ' + friends[profile.friend];
     for (const [key, items] of [
       ['friend', friends],
-      ['hat', ['Bez czapki', '🎩', '👑', '🧢']],
+      ['hat', [t('noHat'), '🎩', '👑', '🧢']],
       ['home', ['🌱', '🌷', '🏰', '🌴']],
     ]) {
       const row = $(key === 'home' ? 'home-style' : key);
@@ -402,11 +353,7 @@ export function adventureMap(stage, preview) {
         else b.disabled = i === names.length ? !profile.gems.length : !unlockedFriend;
         b.textContent = b.disabled ? '🔒 ' + item : item;
         b.title =
-          key === 'friend'
-            ? i === names.length
-              ? 'Uratuj pisklaka'
-              : 'Ukończ świat ' + names[i]
-            : 'Zdobądź ' + i + ' gwiazdek';
+          key === 'friend' ? (i === names.length ? t('chick') : t('unlock', t(names[i]))) : t('stars', i);
         b.setAttribute('aria-pressed', String(i === profile[key]));
         b.onclick = () => {
           profile[key] = i;
@@ -423,14 +370,15 @@ export function adventureMap(stage, preview) {
   };
   $('close-room').onclick = () => room.close();
   paint();
+  return paint;
 }
 
 export function win(index) {
   if (!profile.won.includes(index)) profile.won.push(index);
   save();
   const friend = friends[index % names.length];
-  explain('Świetnie! Wszystkie liczby zebrane. Zdobywasz puchar!');
-  return '🏆 Brawo! ' + friend;
+  explain(t('win'));
+  return '🏆 ' + t('bravo') + ' ' + friend;
 }
 export function friendIcon() {
   return friends[profile.friend];

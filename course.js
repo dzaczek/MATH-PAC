@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import * as THREE from 'three';
 import { layout, scenery } from './worlds.js';
 
@@ -445,10 +446,7 @@ export function createCourse(scene, level, friend, rescue) {
   // Keep the exit out of the collectible and obstacle lists.
   const mapNodes = [...nodes, exit];
   const exitPoint = point(exit).addScaledVector(up, 0.6);
-  const exitHint =
-    'Przejdź po kładce ' +
-    (dx ? (dx > 0 ? 'w prawo' : 'w lewo') : dz > 0 ? 'w dół' : 'w górę') +
-    ' do złotego portalu.';
+  const exitHint = t('exitHint', t(dx ? (dx > 0 ? 'right' : 'left') : dz > 0 ? 'down' : 'up'));
   let exitOpen = false,
     finished = false;
   let halo, core;
@@ -922,11 +920,8 @@ export function createCourse(scene, level, friend, rescue) {
     ctx.fill();
     ctx.stroke();
     if (exitOpen && (standing === last || standing === exit))
-      return standing === exit ? 'Wejdź do złotego portalu.' : exitHint;
-    if (island && standing === island)
-      return freed
-        ? 'Pisklak uratowany! Wróć po kładce.'
-        : 'Stań poniżej skrzyni. Popchnij ją w górę na błękitne pole.';
+      return standing === exit ? t('enterExit') : exitHint;
+    if (island && standing === island) return freed ? t('rescued') : t('crate');
     if (
       island &&
       standing === base &&
@@ -934,72 +929,35 @@ export function createCourse(scene, level, friend, rescue) {
       !freed &&
       Math.hypot(p.x - base.x, p.z - base.z) < 1.4
     )
-      return 'Na złotej wyspie czeka pisklak. Możesz go uratować!';
+      return t('rescue');
     const pad =
       ride?.pad ||
       pads.find((a) => a.from === standing && Math.hypot(p.x - a.start.x, p.z - a.start.z) < 2.1);
     if (pad) {
       const dir = pad.dir;
       const key = Math.abs(dir.x) > Math.abs(dir.z) ? (dir.x > 0 ? '→' : '←') : dir.z > 0 ? '↓' : '↑';
-      if (theme === 6 && pad.kind === 'launch') return 'Armata ' + key;
-      if (theme === 7 && pad.kind === 'launch') return 'Gejzer ' + key;
-      if (theme === 8 && pad.kind === 'launch') return 'Trampolina ' + key;
-      if (theme === 1 && pad.kind === 'launch') return 'Odbij się od grzyba ' + key;
-      return (
-        {
-          wall: 'Bieg po ścianie ',
-          spiral: 'Kręta zjeżdżalnia ',
-          zip: 'Tyrolka ',
-          cart: 'Wagonik ',
-          vine: 'Liana ',
-          portal: 'Teleport ',
-          climb: 'Drabina · trzymaj ',
-          slide: 'Zjazd ',
-          lift: 'Winda ',
-          launch: 'Katapulta ',
-        }[pad.kind] + key
-      );
+      const label =
+        pad.kind === 'launch'
+          ? { 1: 'mushroom', 6: 'cannon', 7: 'geyser', 8: 'jumpPad' }[theme] || 'launch'
+          : pad.kind;
+      return t(label) + ' ' + key;
     }
     if (theme === 6 && (standing === ferry || standing === ferry.a || standing === ferry.b))
-      return 'Wejdź na tratwę';
+      return t('raft');
     if (theme === 5 && (standing === ferry || standing === ferry.a || standing === ferry.b))
-      return 'Wsiądź na ruchomy pomost';
-    return [
-      'Skok · spacja / ⤒',
-      'Przejdź po kładkach',
-      'Wspinaczka po dachach',
-      'Przytrzymaj skok, żeby płynąć w górę',
-      'Uwaga na poślizg',
-      'Niska grawitacja · długi skok',
-      'Wypatruj tratwy i armaty',
-      'Gejzery wyrzucą cię w górę',
-      'Podskocz na trampolinie',
-      'Przejdź przez teleport',
-      'Wsiądź do wagonika',
-    ][theme];
+      return t('ferry');
+    return t('hint' + theme);
   }
   return {
     follow,
-    instructions: [
-      'Skacz spacją lub przyciskiem skoku. Naciśnij dwa razy, aby zrobić salto. Przytrzymaj, żeby szybować.',
-      'Przejdź po kładkach. Czerwone grzyby odbiją cię w górę.',
-      'Na drabinie trzymaj strzałkę w stronę kolejnego dachu. Zjedź różową zjeżdżalnią.',
-      'Przytrzymaj skok, aby płynąć w górę. Puść, aby zanurkować i zebrać liczbę.',
-      'Na lodzie łatwo się ślizgać. Puść strzałkę nieco wcześniej.',
-      'Gdy ruchomy pomost podpłynie do krawędzi, wejdź na niego i poczekaj na drugi brzeg.',
-      'Przepłyń na tratwie. Wejdź na złote strzałki, aby wystrzelić się z armaty.',
-      'Wejdź na złote strzałki. Gejzer przeniesie cię nad lawą.',
-      'Żelkowe trampoliny zabiorą cię na wyższe wyspy.',
-      'Wejdź w fioletowy krąg, żeby przenieść się do następnej wieży.',
-      'Zobacz, gdzie prowadzą tory. Wsiądź do wagonika.',
-    ][theme],
+    instructions: t('intro' + theme),
     describe(text) {
       return text
-        .replace('→', 'w prawo')
-        .replace('←', 'w lewo')
-        .replace('↑', 'w górę')
-        .replace('↓', 'w dół')
-        .replace('⤒', 'przycisk skoku');
+        .replace('→', t('right'))
+        .replace('←', t('left'))
+        .replace('↑', t('up'))
+        .replace('↓', t('down'))
+        .replace('⤒', t('jumpKey'));
     },
     slots,
     name,

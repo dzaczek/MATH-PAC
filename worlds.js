@@ -1,10 +1,11 @@
+import { t } from './i18n.js';
 import * as THREE from 'three';
 
 // Digits are the collection order. Letters are optional stepping stones.
 // Each entry describes its own footprint, elevation profile and materials.
 const designs = [
   [
-    'Ogrody nad wodą',
+    'world0',
     ['.345.', '.2a67', '01b98'],
     [0, 1.3, 1.3, 5, 6.3, 5, 2, 2, 0, 1, 1.3, 1.3],
     0x87d9f6,
@@ -12,7 +13,7 @@ const designs = [
     0xa55b39,
   ],
   [
-    'Korony drzew',
+    'world1',
     ['..45..', '12367.', '0ba.89'],
     [1, 2, 2, 6, 7, 7, 6, 2, 2, 4, 2, 2],
     0xffda96,
@@ -20,23 +21,16 @@ const designs = [
     0x774231,
   ],
   [
-    'Dachy portu',
+    'world2',
     ['678.', '5..9', '432.', '.01.'],
     [0, 1, 5, 6, 7, 11, 12, 16, 17, 0],
     0xffa77e,
     0x577da5,
     0x254368,
   ],
+  ['world3', ['.54..', '7632.', '89a10'], [0, 2, 4, 2, 6, 3, 1, 4, 2, 0, 0], 0x32b5cf, 0xffd079, 0x207c92],
   [
-    'Błękitna laguna',
-    ['.54..', '7632.', '89a10'],
-    [0, 2, 4, 2, 6, 3, 1, 4, 2, 0, 0],
-    0x32b5cf,
-    0xffd079,
-    0x207c92,
-  ],
-  [
-    'Lodowy grzbiet',
+    'world4',
     ['...56..', '.23478.', '01...9.'],
     [0, 2, 6, 8, 7, 12, 10, 6, 2, 0],
     0xb0cbff,
@@ -44,59 +38,38 @@ const designs = [
     0x4777ac,
   ],
   [
-    'Orbita gwiazd',
+    'world5',
     ['01..56', 'a23.4b', '...987'],
     [0, 1, 4, 4, 4, 8, 8, 4, 1, 0, 0, 6],
     0x302863,
     0x67529e,
     0x27244c,
   ],
+  ['world6', ['..45..', '..3678', '012..9'], [0, 0, 1, 1, 4, 4, 1, 1, 0, 0], 0x8be4f3, 0xffcb70, 0xb96c39],
   [
-    'Zatoka piratów',
-    ['..45..', '..3678', '012..9'],
-    [0, 0, 1, 1, 4, 4, 1, 1, 0, 0],
-    0x8be4f3,
-    0xffcb70,
-    0xb96c39,
-  ],
-  [
-    'Wulkan iskier',
+    'world7',
     ['...567', '..34.8', '012..9'],
     [0, 1, 3, 5, 8, 11, 12, 8, 4, 1],
     0xff916d,
     0x714759,
     0x411e33,
   ],
+  ['world8', ['..567', '234.8', '10..9'], [1, 1, 4, 1, 5, 2, 6, 2, 3, 0], 0xffd0ed, 0xff90b3, 0xbe578f],
   [
-    'Żelkowa dolina',
-    ['..567', '234.8', '10..9'],
-    [1, 1, 4, 1, 5, 2, 6, 2, 3, 0],
-    0xffd0ed,
-    0xff90b3,
-    0xbe578f,
-  ],
-  [
-    'Zamek zagadek',
+    'world9',
     ['3456', '2..7', '10.8', '...9'],
     [0, 1, 4, 4, 6, 6, 4, 4, 1, 0],
     0xaaa9ec,
     0x8885be,
     0x494171,
   ],
-  [
-    'Dolina dinozaurów',
-    ['..678', '125.9', '034..'],
-    [0, 2, 2, 1, 3, 4, 8, 6, 2, 0],
-    0xffcf83,
-    0x9aca59,
-    0x7d5036,
-  ],
+  ['world10', ['..678', '125.9', '034..'], [0, 2, 2, 1, 3, 4, 8, 6, 2, 0], 0xffcf83, 0x9aca59, 0x7d5036],
 ];
 export const names = designs.map((d) => d[0]);
 
 export function layout(level) {
   const theme = level % designs.length;
-  const [name, plan, heights, sky, top, wall] = designs[theme];
+  const [nameKey, plan, heights, sky, top, wall] = designs[theme];
   const cycle = Math.floor(level / designs.length);
   const nodes = [];
   plan.forEach((line, z) =>
@@ -132,7 +105,7 @@ export function layout(level) {
       }
     if (corners.length) nodes.push(corners[cycle % corners.length]);
   }
-  return { theme, name, nodes, sky, top, wall, cycle };
+  return { theme, name: t(nameKey), nodes, sky, top, wall, cycle };
 }
 
 export function scenery(scene, group, world) {

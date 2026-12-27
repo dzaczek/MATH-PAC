@@ -1,4 +1,5 @@
-import { adventureMap, setupVoice, lesson, announceExit, explain, pronounce, profile, win, quiet, friendIcon, save } from './lessons.js';
+import {language,localize,t} from './i18n.js';
+import { adventureMap, voiceLabel, setupVoice, lesson, announceExit, explain, pronounce, profile, win, quiet, friendIcon, save } from './lessons.js';
 let inLesson=false, lastGuide='', guideTime=0;
 import { createCourse } from './course.js';
 let course, jump=false, collecting=false;
@@ -45,7 +46,16 @@ function previewStage() {
 }
 stageInput.addEventListener('input', previewStage);
 previewStage();
-adventureMap(stageInput,previewStage);
+localize(language,false);
+const paintMap=adventureMap(stageInput,previewStage);
+document.querySelectorAll('[data-lang]').forEach(button=>{
+    button.onclick=()=>{
+        localize(button.dataset.lang);
+        paintMap();
+        voiceLabel();
+    };
+});
+document.getElementById('play').onclick=()=>window.startGame(language);
 setupVoice();
 document.getElementById('home').onclick=()=>{quiet();location.reload();};
 
@@ -220,7 +230,7 @@ function init() {
         if (e.code === 'KeyH') {
             gameState.hintsEnabled = !gameState.hintsEnabled;
             highlightTarget();
-            showFeedback(gameState.hintsEnabled ? "HINTS: ON" : "HINTS: OFF", gameState.hintsEnabled ? '#0f0' : '#aaa');
+            showFeedback(gameState.hintsEnabled ? t('hintsOn') : t('hintsOff'), gameState.hintsEnabled ? '#0f0' : '#aaa');
         }
     });
 
@@ -372,10 +382,10 @@ window.addEventListener('init-game', (e) => {
         const overlay = document.getElementById('overlay');
         if(overlay) {
             overlay.innerHTML = `
-                <h1 style="color: #f00;">⚠️ BŁĄD ŁADOWANIA</h1>
-                <p style="font-size: 1.5rem; color: #fff;">Nie udało się załadować czcionki 3D.</p>
-                <p style="font-size: 1.2rem; color: #aaa;">Sprawdź połączenie internetowe i odśwież stronę.</p>
-                <button class="btn" onclick="location.reload()">🔄 Odśwież / Refresh</button>
+                <h1 style="color: #f00;">⚠️ ${t('error')}</h1>
+                <p style="font-size: 1.5rem; color: #fff;">${t('fontError')}</p>
+                <p style="font-size: 1.2rem; color: #aaa;">${t('retryHelp')}</p>
+                <button class="btn" onclick="location.reload()">🔄 ${t('retry')}</button>
             `;
             overlay.style.display = 'flex';
         }
@@ -428,7 +438,7 @@ function startLevel(idx) {
     clearBonusTimers();
     gameState.levelIndex = idx;
     if (idx >= STAGES) {
-        alert("Brawo! Ostatnia liczba to 5000!");
+        alert(t('finish'));
         location.reload();
         return;
     }
@@ -436,8 +446,8 @@ function startLevel(idx) {
     course = createCourse(scene, idx,friendIcon(),()=>{
         if(!profile.gems.includes(idx))profile.gems.push(idx);
         save();
-        showFeedback('💎 Pisklak uratowany!','#98ffda');
-        explain('Brawo! Pisklak jest wolny. W domku możesz wybrać go jako towarzysza.');
+        showFeedback('💎 '+t('saved'),'#98ffda');
+        explain(t('rescuedVoice'));
         guideTime=performance.now()+6200;
         updateHud();
     });
@@ -469,7 +479,7 @@ function startLevel(idx) {
         document.activeElement?.blur();
         lastGuide=course.guide(pacman.pivot.position,true);
         guideTime=performance.now()+4000;
-        explain('Zbieraj liczby po kolei, od '+gameState.objectives[0]+' do '+gameState.objectives.at(-1)+'. '+course.instructions);
+        explain(t('collect',gameState.objectives[0],gameState.objectives.at(-1))+' '+course.instructions);
     });
 }
 
@@ -516,7 +526,7 @@ function handleCollision(numObj, index) {
         gameState.currentObjIndex++;
 
         if (gameState.currentObjIndex >= gameState.objectives.length) {
-            announceExit(numObj.value, gameState.lang, 'Wszystkie liczby zebrane! '+course.exitHint);
+            announceExit(numObj.value, gameState.lang, t('all')+' '+course.exitHint);
         } else {
             playSound(numObj.value);
             highlightTarget();
@@ -524,7 +534,7 @@ function handleCollision(numObj, index) {
     } else {
         numObj.ignore = true;
         if(!profile.challenge) {
-            const advice='Teraz znajdź liczbę '+targetVal+'.';
+            const advice=t('nextNum',targetVal);
             showFeedback(advice,'#ffe792');
             explain(advice);
             return;
@@ -685,7 +695,7 @@ function updateHud() {
     document.getElementById('level-disp').innerText = (gameState.levelIndex + 1)+'/500';
     document.getElementById('progress').value = gameState.currentObjIndex;
     const currentTarget = getCurrentTarget();
-    document.getElementById('target-disp').innerText = course?.exitOpen ? "Portal" : currentTarget ?? "-";
+    document.getElementById('target-disp').innerText = course?.exitOpen ? t('exit') : currentTarget ?? "-";
     let hearts = "";
     for(let i=0; i<gameState.lives; i++) hearts += "♥";
     document.getElementById('lives-disp').innerText = profile.challenge?hearts:'⭐ '+profile.stars.length+' 💎 '+profile.gems.length;
@@ -694,7 +704,7 @@ function updateHud() {
 function gameOver() {
     gameState.active = false;
     clearBonusTimers();
-    alert("KONIEC GRY!");
+    alert(t('over'));
     location.reload();
 }
 

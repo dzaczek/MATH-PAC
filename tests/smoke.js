@@ -1,10 +1,27 @@
 import * as T from 'three';
 import { layout } from '../worlds.js';
+import { language, locales, localize, t } from '../i18n.js';
 import { task } from '../lessons.js';
 import { createCourse } from '../course.js';
 const result = document.getElementById('result');
 try {
   const scene = new T.Scene();
+  const savedLanguage = language;
+  for (const code of Object.keys(locales)) {
+    localize(code, false);
+    for (let i = 0; i < 500; i++) {
+      const q = task(i);
+      if (!q.question || /undefined|\{\d+\}/.test(q.question + ' ' + (q.clue || '')))
+        throw Error(code + ' ' + i);
+    }
+    for (let i = 0; i < 11; i++) {
+      const course = createCourse(scene, i);
+      if (course.name !== t('world' + i) || !course.instructions || !course.exitHint || !t('success' + i))
+        throw Error(code + ' ' + i);
+      course.dispose();
+    }
+  }
+  localize(savedLanguage, false);
 
   for (let l = 0; l < 500; l++) {
     if (l % 25 === 0) {
