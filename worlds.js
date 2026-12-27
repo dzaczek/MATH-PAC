@@ -1,3 +1,4 @@
+import { ledge, terrainMaterial, sea, wildlife } from './landscape.js';
 import { t } from './i18n.js';
 import * as THREE from 'three';
 
@@ -112,6 +113,8 @@ export function scenery(scene, group, world) {
   const { theme, nodes, sky, top, wall, cycle } = world;
   scene.background = new THREE.Color(sky);
   scene.fog = new THREE.Fog(sky, 31, 66);
+  const hero = (group.userData.hero = new THREE.Vector3(0, -100, 0));
+  const seconds = { value: 0 };
   const batches = new Map(),
     dummy = new THREE.Object3D();
   function part(shape, x, y, z, w, h, d, color, angle = 0) {
@@ -131,7 +134,8 @@ export function scenery(scene, group, world) {
       if (theme === 4)
         part('pine', x, y + s * (1.6 + i * 0.8), z, size, 2 * s, size, i ? 0xf9ffff : 0x29716e);
       else
-        ball(
+        part(
+          'leaf',
           x + (i - 1) * 0.52 * s,
           y + (2.2 + i * 0.45) * s,
           z,
@@ -160,9 +164,9 @@ export function scenery(scene, group, world) {
     const { x, y, z, w, d, i } = n;
     if (theme === 2) building(x, y, z, w - 0.3, d - 0.3, [wall, 0x93534c, 0x385d82][i % 3], true);
     else if (theme === 1) {
-      part('trunk', x, (y - 12) / 2, z, 3, y + 12, 3, wall);
+      part('trunk', x, (y - 12.35) / 2, z, 3, y + 11.65, 3, wall);
       for (let k = -3; k <= 3; k++) box(x, y - 0.22, z + k * 0.93, w, 0.36, 0.88, k % 2 ? top : 0xe8aa62);
-      for (const sign of [-1, 1]) box(x + sign * 1.65, y - 1.6, z, 0.46, 4, 0.46, wall, -sign * 0.75);
+      for (const sign of [-1, 1]) box(x + sign * 1.65, y - 1.94, z, 0.46, 3.85, 0.46, wall, -sign * 0.75);
     } else if (theme === 4) {
       part('trunk', x, (y - 12) / 2, z, w * 0.94, y + 11.5, d * 0.94, wall);
       for (let j = 0; j < 7; j++) {
@@ -182,7 +186,7 @@ export function scenery(scene, group, world) {
       box(x, y - 0.42, z, w, 0.16, d, i % 2 ? 0x36faff : 0xff559e);
       part('trunk', x, y - 1.6, z, 2, 1.3, 2, 0x3bddeb);
     } else {
-      box(x, (y - 12) / 2, z, w - 0.7, y + 11.5, d - 0.7, wall);
+      part('stone', x, (y - 12) / 2, z, w - 0.7, y + 11.5, d - 0.7, wall);
       for (let k = 0; k < 4; k++) {
         const c =
           theme >= 6
@@ -192,11 +196,41 @@ export function scenery(scene, group, world) {
               : theme === 3
                 ? [0x216381, 0x329e9a]
                 : [0x345c95, 0x699ec4];
-        box(x, y - 1.22 - k * 1.7, z, w - 0.28 - k * 0.13, 1.68, d - 0.28 - k * 0.13, c[k % 2]);
+        part('stone', x, y - 1.22 - k * 1.7, z, w - 0.28 - k * 0.19, 1.76, d - 0.28 - k * 0.19, c[k % 2]);
+        for (let j = 0; j < 4; j++)
+          ball(
+            x + Math.sin(j * 1.57) * w * 0.41,
+            y - 1.45 - k * 1.6,
+            z + Math.cos(j * 1.57) * d * 0.41,
+            1.5,
+            2.3,
+            1.5,
+            c[k % 2],
+          );
       }
     }
     if (theme !== 1) {
-      box(x, y - roofThickness / 2, z, w, roofThickness, d, top);
+      part(
+        [2, 5, 9].includes(theme) ? 'box' : 'cap',
+        x,
+        y - roofThickness / 2,
+        z,
+        w,
+        roofThickness,
+        d,
+        top,
+      );
+      if ([0, 6, 10].includes(theme)) {
+        for (let j = 0; j < 14; j++) {
+          const side = j % 2 ? 1 : -1;
+          const px = x + side * (w * 0.5 - 0.4),
+            pz = z + Math.sin(j * 2.7) * d * 0.36;
+          if (Math.abs(pz - z) > 1.3) {
+            part('leaf', px, y + 0.11, pz, 0.47, 0.38, 0.51, j % 3 ? 0x399a59 : 0xa8da44);
+            ball(px, y + 0.32, pz, 0.18, 0.18, 0.18, j % 2 ? 0xff6ba5 : 0xffe978);
+          }
+        }
+      }
       for (let k = -2; k <= 2; k++) {
         const tint = theme === 0 ? 0x92d64d : theme === 4 ? 0xb7eaff : theme === 3 ? 0xffe395 : 0x8c9cd1;
         box(x + k * w * 0.18, y - 0.4, z + d / 2, 0.7, 0.5 + (k % 2) * 0.28, 0.08, tint);
@@ -233,7 +267,7 @@ export function scenery(scene, group, world) {
       part('trunk', a, y + 0.85, b, 1.5, 2, 1.5, 0xb0aade);
       part('pine', a, y + 2.45, b, 1.92, 1.6, 1.92, 0xb83b6c);
       box(a, y + 3.46, b, 0.08, 1.1, 0.08, 0xffce44);
-      box(a + 0.38, y + 3.8, b, 0.8, 0.42, 0.1, 0xffbf22);
+      part('flag', a + 0.38, y + 3.8, b, 0.8, 0.42, 0.1, 0xffbf22);
       box(a, y + 1, b + 0.74, 0.27, 0.54, 0.06, 0x252447);
     } else if (theme === 10) {
       ball(a, y + 0.68, b, 1.4, 1.1, 1.7, 0x279c78);
@@ -290,42 +324,29 @@ export function scenery(scene, group, world) {
     else if (theme === 3) part('pine', x, -6, z, 7, h * 2, 7, wall);
     else ball(x, h, z, 0.48, 0.48, 0.48, 0xb6efff);
   }
-  box(
-    0,
-    -10,
-    0,
-    180,
-    0.2,
-    180,
-    [
-      0x159dc4, 0x286f54, 0x287ba6, 0x167591, 0x589ad9, 0x161345, 0x138ad1, 0xf74312, 0xba63bb, 0x46458d,
-      0x368b5f,
-    ][theme],
-  );
-  for (let i = 0; i < 100; i++)
-    box(
-      42 * Math.sin(i * 37),
-      -9.86,
-      12 + 29 * Math.cos(i * 33),
-      1 + (i % 3),
-      0.04,
-      0.18,
-      theme === 5 ? 0x585098 : 0x7adadf,
-    );
+  if (theme === 2)
+    for (const z of new Set(nodes.map((n) => n.z))) {
+      box((min + max) / 2, -5.69, z + 4.5, max - min + 50, 0.29, 1.8, 0x29354d);
+      for (let i = min - 24; i < max + 24; i += 3) box(i, -5.53, z + 4.5, 1.37, 0.04, 0.063, 0xffcb43);
+    }
+  const surface = sea(group, theme);
+  const actors = wildlife(group, world);
   for (const [shape, items] of batches) {
     const geo =
-      shape === 'box'
-        ? new THREE.BoxGeometry()
-        : shape === 'pine'
-          ? new THREE.ConeGeometry(0.5, 1, 7)
-          : shape === 'trunk'
-            ? new THREE.CylinderGeometry(0.48, 0.5, 1, 9)
-            : new THREE.DodecahedronGeometry(0.5);
-    const mesh = new THREE.InstancedMesh(
-      geo,
-      new THREE.MeshStandardMaterial({ flatShading: true }),
-      items.length,
-    );
+      shape === 'flag'
+        ? new THREE.BoxGeometry(1, 1, 1, 8, 1, 1)
+        : shape === 'cap' || shape === 'stone'
+          ? ledge()
+          : shape === 'box'
+            ? new THREE.BoxGeometry()
+            : shape === 'pine'
+              ? new THREE.ConeGeometry(0.5, 1, 7)
+              : shape === 'trunk'
+                ? new THREE.CylinderGeometry(0.48, 0.5, 1, 9)
+                : new THREE.DodecahedronGeometry(0.5);
+    const mesh = new THREE.InstancedMesh(geo, terrainMaterial(hero, seconds, shape), items.length);
+    mesh.receiveShadow = true;
+    mesh.castShadow = true;
     items.forEach(([matrix, c], i) => {
       mesh.setMatrixAt(i, matrix);
       mesh.setColorAt(i, c);
@@ -434,6 +455,9 @@ export function scenery(scene, group, world) {
   let time = 0;
   return (dt) => {
     time += dt;
+    seconds.value = time;
+    surface(time);
+    actors(time);
     const dusk = (0.74 * (1 - Math.cos(time * 0.077))) / 2;
     if (ambience) ambience.intensity = 0.63 - 0.25 * dusk;
     scene.background.copy(daylight).lerp(night, dusk);

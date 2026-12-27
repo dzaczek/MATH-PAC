@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Math Pacman 3D</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcb35' d='m16 0 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z'/%3E%3C/svg%3E">
     <style>
         body { margin: 0; overflow: hidden; font-family: 'Arial', sans-serif; background: #222; }
         
@@ -136,7 +137,7 @@
 </head>
 <body>
 
-    <nav id="tools">
+    <div id="victory" hidden role="status"></div><nav id="tools">
         <button id="repeat">▶ <span data-text="again">Powtórz</span></button><button id="voice"></button>
         <button id="home">🗺 <span data-text="map">Mapa</span></button>
         <small hidden id="voice-note"><span data-text="voiceError">Brak głosu. Sprawdź ustawienia mowy urządzenia.</span></small>
@@ -165,7 +166,7 @@
             <div class="hud-item"><span data-text="find">Szukaj</span> <span id="target-disp" style="color: #0f0; font-size: 2rem;">1</span><progress id="progress" max="10"></progress></div>
             <div class="hud-item"> <span id="lives-disp">❤❤❤❤❤</span></div>
         </div>
-        <canvas id="map" width="280" height="180"></canvas><div id="hint" hidden></div><div id="direction" hidden>➤</div><div id="message-area" aria-live="polite"></div>
+        <div id="view-buttons"><button id="turn-left" data-label="rotateLeft">↶</button><button id="center-view" data-label="centerView">◎</button><button id="turn-right" data-label="rotateRight">↷</button></div><canvas id="map" width="280" height="180"></canvas><div id="hint" hidden></div><div id="direction" hidden>➤</div><div id="message-area" aria-live="polite"></div>
     </div>
 
     <!-- Sterowanie mobilne -->
@@ -205,7 +206,7 @@
             </div>
             <div class="menu-line"><button id="prev" data-label="prev">◀</button>
                 <b id="page-name"></b><button id="next" data-label="next">▶</button></div>
-            <div id="islands"></div>
+            <div id="atlas"><div id="islands"></div></div>
             <label><span data-text="stage">Etap</span> <input id="stage" type="number" min="1" max="500" value="1"> / 500 · <span data-text="nums">Liczby</span> <output id="range"></output></label>
             <p>WASD / ← ↑ ↓ → · <span data-text="controls">Spacja / ⤒ skok · Trzymaj kierunek na drabinie</span></p>
             <p><span style="color:#46faff"><span data-text="lift">Winda</span></span> · <span style="color:#ffb32c"><span data-text="launch">Katapulta</span></span> · <span style="color:#ff68ba"><span data-text="slide">Zjazd</span> ↓</span></p>
@@ -213,7 +214,7 @@
         </div>
     </div>
 
-    <script type="module" src="./game.js?v=8"></script>
+    <script type="module" src="./game.js?v=9"></script>
     <script>
         window.startGame = (lang) => {
             window.dispatchEvent(new CustomEvent('init-game', { detail: { lang } }));

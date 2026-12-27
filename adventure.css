@@ -486,3 +486,106 @@ dialog button {
     padding: 7px;
   }
 }
+#atlas {
+  position: relative;
+}
+#atlas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#atlas #islands button b {
+  display: block;
+  color: transparent;
+  font-size: 0;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  width: 100%;
+  height: clamp(62px, 9vh, 98px);
+  margin: 0;
+  transform: none;
+}
+#atlas #islands button {
+  padding: 0 2px 3px;
+  align-content: center;
+  gap: 3px;
+  touch-action: pan-y;
+}
+#atlas #islands button span {
+  font-size: clamp(11px, 1.1vw, 14px);
+}
+#atlas #islands {
+  gap: 7px;
+  min-height: 0;
+}
+#view-buttons {
+  position: absolute;
+  right: 12px;
+  top: 184px;
+  display: none;
+  pointer-events: auto;
+  gap: 3px;
+}
+.game-running #view-buttons {
+  display: flex;
+}
+#view-buttons button {
+  font-size: 20px;
+  border: 1px solid #ffffff50;
+  background: #10233ad9;
+  color: white;
+  border-radius: 12px;
+  width: 43px;
+  height: 40px;
+}
+@media (max-width: 1024px) {
+  #view-buttons {
+    top: 147px;
+    right: 6px;
+  }
+  #view-buttons button {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 620px) {
+  #atlas #islands button b {
+    height: 47px;
+  }
+  #atlas #islands {
+    gap: 4px;
+  }
+  #atlas #islands button {
+    min-height: 80px;
+  }
+}
+@media (max-height: 540px) {
+  #view-buttons {
+    top: 8px;
+    right: 23vw;
+  }
+  #hint {
+    top: 114px;
+    max-width: 35vw;
+  }
+}
+.celebrating #ui-layer,
+.celebrating #mobile-controls,
+.celebrating #tools {
+  display: none !important;
+}
+#victory {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: #ffe882;
+  font:
+    bold clamp(21px, 5vmin, 44px) 'Trebuchet MS',
+    sans-serif;
+  text-shadow: 0 4px #61216d;
+}

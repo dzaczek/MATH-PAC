@@ -299,6 +299,7 @@ export function createCourse(scene, level, friend, rescue) {
       }
     }
   }
+  const boards = [];
   function bridge(a, b) {
     const dir = point(b).sub(point(a)).normalize();
     const side = dir.clone().cross(up);
@@ -313,13 +314,14 @@ export function createCourse(scene, level, friend, rescue) {
     for (let j = 0; j < 11; j++) {
       const p = start.clone().lerp(end, j / 10);
       p.y -= 0.07;
-      plank(
+      const board = plank(
         p.clone().addScaledVector(side, -1.12),
         p.clone().addScaledVector(side, 1.12),
         start.distanceTo(end) / 11,
         0.16,
-        0xc17c3e,
+        j % 2 ? 0xc17c3e : 0xd08b4a,
       );
+      boards.push({ board, y: p.y, weight: Math.sin((Math.PI * j) / 10) });
     }
     for (const sign of [-1, 1]) {
       const v = side.clone().multiplyScalar(sign).addScaledVector(up, -0.18);
@@ -446,7 +448,15 @@ export function createCourse(scene, level, friend, rescue) {
   // Keep the exit out of the collectible and obstacle lists.
   const mapNodes = [...nodes, exit];
   const exitPoint = point(exit).addScaledVector(up, 0.6);
-  const exitHint = t('exitHint', t(dx ? (dx > 0 ? 'right' : 'left') : dz > 0 ? 'down' : 'up'));
+  let heading = 0;
+  function screenDir(x, z) {
+    const c = Math.cos(heading),
+      s = Math.sin(heading);
+    const u = c * x - s * z,
+      v = s * x + c * z;
+    return Math.abs(u) > Math.abs(v) ? (u > 0 ? 'right' : 'left') : v > 0 ? 'down' : 'up';
+  }
+  const exitHint = () => t('exitHint', t(screenDir(dx, dz)));
   let exitOpen = false,
     finished = false;
   let halo, core;
@@ -571,6 +581,11 @@ export function createCourse(scene, level, friend, rescue) {
   );
   function follow(pivot, dt) {
     const p = pivot.position;
+    for (const { board, y, weight } of boards) {
+      const d = Math.hypot(board.position.x - p.x, board.position.z - p.z);
+      const dip = d < 2 && Math.abs(p.y - y) < 1 ? 0.12 * weight * (1 - d / 2) : 0;
+      board.position.y = THREE.MathUtils.damp(board.position.y, y - dip, 13, dt);
+    }
     if (sled) {
       sled.visible = !!standing && !ride;
       sled.position.copy(p).addScaledVector(up, -0.6);
@@ -877,6 +892,11 @@ export function createCourse(scene, level, friend, rescue) {
   let collected = 0;
   function guide(p, hints) {
     ctx.clearRect(0, 0, 280, 180);
+    ctx.save();
+    ctx.translate(140, 90);
+    ctx.rotate(heading);
+    if (Math.abs(Math.sin(heading)) > 0.5) ctx.scale(0.62, 0.62);
+    ctx.translate(-140, -90);
     ctx.strokeStyle = '#7798b6';
     ctx.lineWidth = 4;
     for (const [a, b] of links) {
@@ -919,9 +939,10 @@ export function createCourse(scene, level, friend, rescue) {
     ctx.arc(X(p), Z(p), 9, 0, 2 * Math.PI);
     ctx.fill();
     ctx.stroke();
+    ctx.restore();
     if (exitOpen && (standing === last || standing === exit))
-      return standing === exit ? t('enterExit') : exitHint;
-    if (island && standing === island) return freed ? t('rescued') : t('crate');
+      return standing === exit ? t('enterExit') : exitHint();
+    if (island && standing === island) return freed ? t('rescued') : t('push', t(screenDir(0, -1)));
     if (
       island &&
       standing === base &&
@@ -935,7 +956,7 @@ export function createCourse(scene, level, friend, rescue) {
       pads.find((a) => a.from === standing && Math.hypot(p.x - a.start.x, p.z - a.start.z) < 2.1);
     if (pad) {
       const dir = pad.dir;
-      const key = Math.abs(dir.x) > Math.abs(dir.z) ? (dir.x > 0 ? '→' : '←') : dir.z > 0 ? '↓' : '↑';
+      const key = { right: '→', left: '←', down: '↓', up: '↑' }[screenDir(dir.x, dir.z)];
       const label =
         pad.kind === 'launch'
           ? { 1: 'mushroom', 6: 'cannon', 7: 'geyser', 8: 'jumpPad' }[theme] || 'launch'
@@ -967,7 +988,22 @@ export function createCourse(scene, level, friend, rescue) {
     burst,
     effects,
     exitPoint,
-    exitHint,
+    get exitHint() {
+      return exitHint();
+    },
+    get airborne() {
+      return !standing && !ride;
+    },
+    get riding() {
+      return !!ride;
+    },
+    overview: new THREE.Box3().setFromPoints(slots.map(point)).getCenter(new THREE.Vector3()),
+    view(p, angle) {
+      heading = angle;
+      group.userData.hero.copy(p);
+      if (exitOpen) core.parent.rotation.set(-Math.PI * 0.23, angle, 0, 'YXZ');
+    },
+
     enterExit,
     get exitOpen() {
       return exitOpen;

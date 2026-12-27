@@ -29,6 +29,15 @@ export function localize(code, persist = true) {
     .forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.lang === code)));
 }
 const messages = {
+  push: [
+    'Popchnij skrzynię {0} na błękitne pole.',
+    'Push the crate {0} onto the blue tile.',
+    'Schiebe die Kiste {0} auf das blaue Feld.',
+    'Pousse la caisse {0} sur la case bleue.',
+  ],
+  rotateLeft: ['Obróć w lewo', 'Turn left', 'Nach links drehen', 'Tourner à gauche'],
+  centerView: ['Wyśrodkuj kamerę', 'Reset camera', 'Kamera zurücksetzen', 'Recentrer la caméra'],
+  rotateRight: ['Obróć w prawo', 'Turn right', 'Nach rechts drehen', 'Tourner à droite'],
   play: ['Graj', 'Play', 'Spielen', 'Jouer'],
   stage: ['Etap', 'Level', 'Level', 'Niveau'],
   pages: ['Etapy', 'Levels', 'Level', 'Niveaux'],

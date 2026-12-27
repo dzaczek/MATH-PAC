@@ -1,3 +1,10 @@
+import {victory} from './finale.js';
+let ending=null;
+import { createRig } from './camera.js';
+import { showAtlas } from './atlas.js';
+import { Jewel } from './jewels.js';
+let rig, closeAtlas;
+const pickups=[];
 import {language,localize,t} from './i18n.js';
 import { adventureMap, voiceLabel, setupVoice, lesson, announceExit, explain, pronounce, profile, win, quiet, friendIcon, save } from './lessons.js';
 let inLesson=false, lastGuide='', guideTime=0;
@@ -5,7 +12,7 @@ import { createCourse } from './course.js';
 let course, jump=false, collecting=false;
 import * as THREE from 'three';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
-import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+
 
 // ==========================================================================
 // ⚙️ GŁÓWNA KONFIGURACJA
@@ -146,7 +153,7 @@ function init() {
     camera.lookAt(0, 0, 0);
 
     // Optymalizacja dla mobile: wyłączamy antyaliasing jeśli mobile
-    renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE });
+    renderer = new THREE.WebGLRenderer({ alpha:true,antialias: !IS_MOBILE });
     
     // Cienie są bardzo kosztowne na mobile - wyłączamy je lub upraszczamy
     renderer.shadowMap.enabled = !IS_MOBILE;
@@ -167,17 +174,24 @@ function init() {
 
     const dirLight = new THREE.DirectionalLight(0xffffff, 1);
     dirLight.position.set(8, 12, 8);
-    if (!IS_MOBILE) {
-        dirLight.castShadow = true;
-        dirLight.shadow.mapSize.width = 1024; // Lepsza jakość cieni na PC
-        dirLight.shadow.mapSize.height = 1024;
-    }
-    scene.add(dirLight);
+    dirLight.castShadow=true;
+    const shadowSize=IS_MOBILE?512:1024;
+    dirLight.shadow.mapSize.set(shadowSize,shadowSize);
+    scene.add(dirLight,dirLight.target);
+    Object.assign(dirLight.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.2,far:48});
+    dirLight.shadow.camera.updateProjectionMatrix();
+    dirLight.shadow.normalBias=.035;
+    dirLight.shadow.bias=-.0002;
+    dirLight.shadow.radius=3;
+    dirLight.intensity=1.65;
+    scene.add(new THREE.HemisphereLight(0xfff8ec,0x8097cd,1.08));
+    closeAtlas=showAtlas(renderer);
+    rig=createRig(renderer,camera,dirLight,window.updateGameZoom);
 
     window.addEventListener('resize', () => {
         camera.aspect = innerWidth / innerHeight;
         camera.updateProjectionMatrix();
-        renderer.setSize(innerWidth, innerHeight);
+        if (gameState.active) renderer.setSize(innerWidth, innerHeight);
     });
     window.addEventListener('blur', () => {
         for (const key of Object.keys(keys)) keys[key] = false;
@@ -220,12 +234,13 @@ function init() {
     );
 
     window.addEventListener('keydown', (e) => {
-        if(gameState.bonusActive || inLesson || !gameState.active) return;
+        if(ending || gameState.bonusActive || inLesson || !gameState.active) return;
         if(e.target instanceof HTMLButtonElement && (e.code==='Enter'||(e.code==='Space' && e.target.matches(':focus-visible')))) return;
         if (e.code === 'Space' && gameState.active) {
             e.preventDefault();
             if (!e.repeat) jump = true;
         }
+        if(!e.repeat && ['KeyQ','KeyE'].includes(e.code))rig.turn(e.code==='KeyQ'?-1:1);
         handleInput(e.code, true);
         if (e.code === 'KeyH') {
             gameState.hintsEnabled = !gameState.hintsEnabled;
@@ -301,6 +316,9 @@ class Pacman {
 
         this.velocity = { x: 0, z: 0 };
         this.mouthTimer = 0;
+        this.idle=0;
+        this.reaction=0;
+        this.body.traverse(m=>{if(m.isMesh)m.castShadow=true;});
     }
 
     update(dt) {
@@ -319,8 +337,31 @@ class Pacman {
             this.velocity.x *= Math.SQRT1_2;
             this.velocity.z *= Math.SQRT1_2;
         }
+        const {x,z}=this.velocity;
+        const c=Math.round(Math.cos(rig.heading)),s=Math.round(Math.sin(rig.heading));
+        this.velocity.x=c*x+s*z;
+        this.velocity.z=-s*x+c*z;
+        const wasAir=course.airborne;
         collecting = course.move(this.pivot.position, this.velocity, jump, dt, keys.glide);
         jump = false;
+        this.squash=wasAir&&!course.airborne?.19:Math.max(0,(this.squash||0)-dt);
+        const squash=Math.sin(this.squash/.19*Math.PI);
+        this.idle=x||z?0:this.idle+dt;
+        const blink=Math.abs(Math.sin(performance.now()*.0012))<.055;
+        this.reaction=Math.sign(this.reaction)*Math.max(0,Math.abs(this.reaction)-dt);
+        for(const eye of [this.leftEye,this.rightEye]){
+            eye.scale.y=blink?.1:this.reaction<0?1.38:this.reaction>0?.68:1;
+            eye.children[1].position.x=.04*Math.sin(this.idle*3);
+        }
+        this.body.scale.set(1+.15*squash,1-.28*squash,1+.15*squash);
+        this.body.position.y=-.12*squash+.05*Math.sin(this.idle*3)+.21*Math.sin(Math.max(0,this.reaction)*Math.PI*2);
+        this.body.rotation.z=this.reaction<0?.16*Math.sin(this.reaction*28):0;
+        if(this.idle>1 && numbersOnBoard.length){
+            const dest=numbersOnBoard[0].mesh.position,p=this.pivot.position;
+            const face=Math.atan2(dest.x-p.x,dest.z-p.z)+.32*Math.sin(this.idle*2);
+            const diff=face-this.body.rotation.y;
+            this.body.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*3);
+        }
 
         if (this.velocity.x !== 0 || this.velocity.z !== 0) {
             const angle = Math.atan2(this.velocity.x, this.velocity.z);
@@ -332,48 +373,13 @@ class Pacman {
             this.topJaw.rotation.x = -openAmount;
             this.bottomJaw.rotation.x = openAmount;
         } else {
-            this.topJaw.rotation.x = -0.1;
+            this.topJaw.rotation.x = this.reaction>0?-.44:-.1;
             this.bottomJaw.rotation.x = 0.1;
         }
     }
 }
 
 // --- CYFERKI ---
-class NumberObj {
-    constructor(value, slot) {
-        this.value = value;
-        const geometry = new TextGeometry(value.toString(), {
-            font: font, size: 0.7, height: 0.2, curveSegments: 8,
-        });
-        geometry.center();
-        this.material = new THREE.MeshStandardMaterial({ color: 0xff0000 });
-        this.mesh = new THREE.Mesh(geometry, this.material);
-        if(!IS_MOBILE) this.mesh.castShadow = true;
-        const backing = new THREE.Mesh(
-            new THREE.BoxGeometry(0.56 + String(value).length * .55, 1.15, .12),
-            new THREE.MeshBasicMaterial({color:0x122239})
-        );
-        backing.position.z = -.21;
-        this.mesh.add(backing);
-        this.backing = backing;
-        this.base = slot.y + .95;
-        this.mesh.position.set(slot.x, this.base, slot.z);
-        this.mesh.rotation.x = -Math.PI / 3;
-        scene.add(this.mesh);
-    }
-
-    dispose() {
-        scene.remove(this.mesh);
-        this.backing.geometry.dispose();
-        this.backing.material.dispose();
-        this.mesh.geometry.dispose();
-        this.material.dispose();
-    }
-
-    makeGreen() { this.material.color.set(0x72ff65); this.material.emissive.set(0x369c24); }
-    makeRed() { this.material.color.set(0xffedc4); this.material.emissive.set(0x684930); }
-}
-
 // --- LOGIKA GRY ---
 
 window.addEventListener('init-game', (e) => {
@@ -402,6 +408,7 @@ window.addEventListener('init-game', (e) => {
         });
     }
     
+    closeAtlas();
     gameState.lang = e.detail.lang;
     gameState.lives = 5;
     gameState.levelIndex = 0;
@@ -412,7 +419,7 @@ window.addEventListener('init-game', (e) => {
     gameState.cameraZoom = 1.0; // Reset zoomu przy starcie
     document.getElementById('overlay').style.display = 'none';
     document.getElementById('hud').style.display = 'flex';
-    document.querySelectorAll('#tools button').forEach(button=>button.addEventListener('pointerdown',e=>e.preventDefault()));
+    document.querySelectorAll('#tools button,#view-buttons button').forEach(button=>button.addEventListener('pointerdown',e=>e.preventDefault()));
     updateHud();
     if (!pacman) {
         pacman = new Pacman();
@@ -443,6 +450,8 @@ function startLevel(idx) {
         return;
     }
     course?.dispose();
+    pickups.splice(0).forEach(n=>n.dispose());
+    rig.reset();
     course = createCourse(scene, idx,friendIcon(),()=>{
         if(!profile.gems.includes(idx))profile.gems.push(idx);
         save();
@@ -467,13 +476,14 @@ function startLevel(idx) {
     document.getElementById('world').textContent = course.name;
     gameState.currentObjIndex = 0;
     gameState.objectives.forEach(val => {
-        const num = new NumberObj(val, course.slots[numbersOnBoard.length]);
+        const num = new Jewel(scene,font,val, course.slots[numbersOnBoard.length]);
         numbersOnBoard.push(num);
     });
     highlightTarget();
     updateHud();
     lesson(idx,()=>{
         inLesson=false;
+        rig.fly();
         updateHud();
         document.body.classList.remove('in-lesson');
         document.activeElement?.blur();
@@ -486,8 +496,7 @@ function startLevel(idx) {
 function highlightTarget() {
     const targetVal = getCurrentTarget();
     numbersOnBoard.forEach(n => {
-        if (n.value === targetVal && gameState.hintsEnabled) n.makeGreen();
-        else n.makeRed();
+        n.highlight(n.value === targetVal && gameState.hintsEnabled);
     });
     const targetDisp = document.getElementById('target-disp');
     if(targetDisp) targetDisp.style.color = gameState.hintsEnabled ? '#0f0' : '#fff';
@@ -498,14 +507,21 @@ function checkCollisions() {
     if (course.exitOpen) {
         if (!course.enterExit(pacman.pivot.position)) return;
         if (ENABLE_BONUSES) return triggerBonus();
-        showFeedback(win(gameState.levelIndex), "#ffdf63");
-        for (let i=-1;i<=1;i++) course.burst(course.exitPoint.clone().add(new THREE.Vector3(i*2,2,0)));
-        setTimeout(() => startLevel(gameState.levelIndex + 1), 3600);
+        const next=gameState.levelIndex+1;
+        if(next<STAGES){
+            try {localStorage.setItem(saveKey,String(next+1));} catch {}
+        }
+        ending=victory(pacman,course.exitPoint,win(gameState.levelIndex),()=>{
+            ending=null;
+            startLevel(next);
+        });
         return;
     }
     for (let i = 0; i < numbersOnBoard.length; i++) {
         const numObj = numbersOnBoard[i];
-        const dist = pacman.pivot.position.distanceTo(numObj.mesh.position);
+        // Keep the pickup test independent of the gem's bobbing animation.
+        const p=pacman.pivot.position;
+        const dist=Math.hypot(p.x-numObj.mesh.position.x,p.z-numObj.mesh.position.z,p.y-(numObj.base-.52));
         if (dist > 1.35) numObj.ignore = false;
         if (dist < 1.1 && !collecting) numObj.ignore = true;
         if (dist < 1.1 && collecting && (!numObj.ignore || numObj.value === getCurrentTarget())) {
@@ -521,7 +537,9 @@ function handleCollision(numObj, index) {
     if (numObj.value === targetVal) {
         course.advance();
         course.burst(numObj.mesh.position);
-        numObj.dispose();
+        pacman.reaction=.5;
+        numObj.life=.31;
+        pickups.push(numObj);
         numbersOnBoard.splice(index, 1);
         gameState.currentObjIndex++;
 
@@ -532,6 +550,7 @@ function handleCollision(numObj, index) {
             highlightTarget();
         }
     } else {
+        pacman.reaction=-.47;
         numObj.ignore = true;
         if(!profile.challenge) {
             const advice=t('nextNum',targetVal);
@@ -560,11 +579,7 @@ function updateCamera(dt) {
     if (!pacman || !camera) return;
 
     const p = pacman.pivot.position;
-    const distance = gameState.cameraZoom * (camera.aspect < .85 ? 24 : 17);
-    const center = new THREE.Vector3(p.x, p.y, p.z - 2.5);
-    camera.position.lerp(center.clone().add(new THREE.Vector3(0,distance,distance*.72)), Math.min(1,dt*7));
-    camera.lookAt(center);
-    camera.updateMatrixWorld();
+    rig.move(p,course,gameState.cameraZoom,dt,keys.a||keys.w||keys.d||keys.s||course.airborne,gameState.hintsEnabled?(course.exitOpen?course.exitPoint:numbersOnBoard[0]?.mesh.position):null);
     const pointer = document.getElementById('direction');
     const guide = course.guide(p,gameState.hintsEnabled);
     const target = course.exitOpen ? course.exitPoint : numbersOnBoard[0]?.mesh.position;
@@ -711,7 +726,10 @@ function gameOver() {
 function animate() {
     requestAnimationFrame(animate);
 
-    const dt = Math.max(.0001,Math.min(.04,clock.getDelta())); // Pobieramy czas od ostatniej klatki w sekundach
+    const raw=clock.getDelta();
+    if(ending){ending(raw,renderer,scene,camera);return;}
+    if(!inLesson)rig.adapt(raw);
+    const dt = Math.max(.0001,Math.min(.04,raw)); // Pobieramy czas od ostatniej klatki w sekundach
 
     if(gameState.active && !gameState.bonusActive && !inLesson) {
         course.effects(dt);
@@ -722,11 +740,15 @@ function animate() {
     }
 
     const time = Date.now() * 0.002;
-    numbersOnBoard.forEach(n => {
-        n.mesh.position.y = n.base + Math.sin(time + n.value) * 0.15;
-        n.mesh.rotation.y = Math.sin(time * 0.5 + n.value) * 0.2;
-    });
-
+    numbersOnBoard.forEach(n=>n.update(time,camera));
+    for(let i=pickups.length-1;i>=0;i--){
+        const n=pickups[i];
+        n.life-=dt;
+        if(n.life<=0){n.dispose();pickups.splice(i,1);continue;}
+        n.mesh.position.lerp(pacman.pivot.position,1-Math.exp(-11*dt));
+        n.mesh.scale.setScalar(n.life/.31);
+        n.mesh.rotation.y+=dt*6;
+    }
     checkCollisions();
     renderer.render(scene, camera);
 }

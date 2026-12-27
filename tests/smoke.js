@@ -83,6 +83,10 @@ try {
     for (let i = 0; i < 9; i++) c.advance();
     if (c.exitOpen || c.enterExit(p)) throw Error('Przedwczesne otwarcie ' + (l + 1));
     c.advance();
+    for (let i = 0; i < 4; i++) {
+      c.view(p, (i * Math.PI) / 2);
+      if (!c.guide(p, true) || c.exitHint.includes('undefined')) throw Error('Camera ' + l);
+    }
     if (!c.exitOpen || c.enterExit(p)) throw Error('Błąd otwierania ' + (l + 1));
     let entered = false;
     for (let i = 0; i < 200; i++) {
