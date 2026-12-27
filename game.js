@@ -29,15 +29,30 @@ const BONUS_PLAYLISTS = {
 // 🧩 KONFIGURACJA POZIOMÓW (TWOJA NOWA LISTA)
 // ==========================================================================
 const LEVEL_CONFIG = [
-    { mode: 'range', min: 1, max: 10 },
-    { mode: 'range', min: 10, max: 20 },
-    { mode: 'range', min: 20, max: 30 },
-    { mode: 'range', min: 30, max: 40 },
-    { mode: 'range', min: 40, max: 50 },
+  //  { mode: 'range', min: 1, max: 10 },
+   // { mode: 'range', min: 10, max: 20 },
+   // { mode: 'range', min: 20, max: 30 },
+   // { mode: 'range', min: 30, max: 40 },
+   // { mode: 'range', min: 40, max: 50 },
+     { mode: 'range', min: 50, max: 60 },
+     { mode: 'range', min: 60, max: 70 },
+     { mode: 'range', min: 80, max: 90 },
+     { mode: 'range', min: 90, max: 100 },
+     { mode: 'range', min: 100, max: 110 },
+     { mode: 'range', min: 110, max: 120},
+     { mode: 'range', min: 120, max: 150 },
+     { mode: 'range', min: 150, max: 200 },
+     { mode: 'range', min: 200, max: 250 }
+
+
+
+
+
+
     //{ mode: 'range', min: 1, max: 30 },
  //   { mode: 'list', numbers: [1, 2, 3, 4] },
  //   { mode: 'list', numbers: [10, 11, 12, 13, 14, 15] },
-    { mode: 'range', min: 1, max: 19 }
+   // { mode: 'range', min: 1, max: 19 }
 ];
 
 const SCENE_SIZE = 18;
