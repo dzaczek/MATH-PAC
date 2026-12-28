@@ -85,13 +85,11 @@ function selectedStage() {
 }
 localize(language, false);
 const paintMap = adventureMap(stageInput);
-document.querySelectorAll('[data-lang]').forEach((button) => {
-  button.onclick = () => {
-    localize(button.dataset.lang);
-    paintMap();
-    voiceLabel();
-  };
-});
+document.getElementById('language').onchange = (event) => {
+  localize(event.target.value);
+  paintMap();
+  voiceLabel();
+};
 document.getElementById('play').onclick = () => window.startGame(language);
 setupVoice();
 document.getElementById('home').onclick = () => {

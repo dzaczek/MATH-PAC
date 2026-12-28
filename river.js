@@ -7,7 +7,6 @@ import { length, height, path, reach, riverBoat } from './river-land.js';
 const { sin, cos, PI } = Math;
 const { clamp, smoothstep } = T.MathUtils;
 const V = T.Vector3;
-const pick = (...texts) => texts[{ pl: 0, en: 1, de: 2, fr: 3 }[language]];
 
 function starToken() {
   const shape = new T.Shape();
@@ -82,17 +81,9 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
   const particle = new T.Object3D(),
     burstOrigin = new V(),
     focus = spawn.clone();
-  const finish = pick('Wpływamy do portalu!', 'Into the portal!', 'Ab ins Portal!', 'Vers le portail !');
-  const retry = pick('Spróbuj jeszcze raz.', 'Try again.', 'Versuche es noch einmal.', 'Essaie encore.');
-  const steering = [
-    pick('W lewo po gwiazdkę!', 'Turn left for the star!', 'Links zum Stern!', 'À gauche vers l’étoile !'),
-    pick(
-      'W prawo po gwiazdkę!',
-      'Turn right for the star!',
-      'Rechts zum Stern!',
-      'À droite vers l’étoile !',
-    ),
-  ];
+  const finish = t('riverFinish');
+  const retry = t('riverRetry');
+  const steering = [t('riverLeft'), t('riverRight')];
   const stars = new Set();
   let time = 0,
     stop = 0,

@@ -75,21 +75,25 @@
   box-shadow: var(--sky-shadow);
   gap: 2px;
 }
-#lang-menu #languages button {
-  color: var(--ink);
-  background: transparent;
-  border: 0;
-  border-radius: inherit;
-  font-size: 14px;
-  padding: 10px 12px;
+#languages {
+  padding-left: 12px;
+  gap: 7px;
+  cursor: pointer;
 }
-#lang-menu #languages button:hover {
-  background: #d7efff;
-}
-#lang-menu #languages button[aria-pressed='true'] {
-  background: #1768b7;
+#language {
   color: white;
+  background: #1768b7;
+  border: none;
+  border-radius: 30px;
   box-shadow: inset 0 3px #104b91;
+  padding: 9px 12px;
+  font: bold 16px/1.25 system-ui, sans-serif;
+  cursor: pointer;
+  max-width: 70vw;
+}
+#language option {
+  background: white;
+  color: var(--ink);
 }
 
 .adventure {
@@ -465,10 +469,6 @@
   #lang-menu {
     width: 96%;
   }
-  #lang-menu #languages button {
-    font-size: 13px;
-    padding: 9px;
-  }
   #islands button i {
     left: 3%;
   }
@@ -496,10 +496,6 @@
   }
   #overlay h1 {
     font-size: clamp(29px, 4vw, 46px);
-  }
-  #lang-menu #languages button {
-    font-size: 12px;
-    padding: 7px;
   }
   .page-nav {
     gap: 7px;
@@ -667,16 +663,8 @@
   #overlay h1 {
     font-size: clamp(26px, 8.6vw, 39px);
   }
-  #languages {
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    width: 100%;
-    padding: 3px;
-  }
-  #lang-menu #languages button {
-    padding: 6px 0;
-    font-size: clamp(10px, 3.2vw, 13px);
+  #language {
+    padding: 6px 10px;
   }
   .page-nav {
     margin: 0 1%;

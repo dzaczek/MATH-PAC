@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { checkpointStep } from './checkpoints.js';
 import { animalTrain, rescueIcon } from './animals.js';
-import { language, t } from './i18n.js';
+import { t } from './i18n.js';
 import { cast, meadow } from './monster-art.js';
 
 const width = 11,
@@ -19,46 +19,8 @@ const home = [
 ];
 const { clamp } = T.MathUtils;
 const { sin, cos, hypot } = Math;
-const text = {
-  goal: [
-    'Zjedz potworka z liczbą mniejszą niż {0}.',
-    'Eat a monster with a number smaller than {0}.',
-    'Friss ein Monster mit einer Zahl kleiner als {0}.',
-    'Mange un monstre avec un nombre inférieur à {0}.',
-  ],
-  equal: [
-    'Oboje macie {0}. Odbijacie się!',
-    'You both have {0}. Bounce!',
-    'Ihr habt beide {0}. Ihr prallt ab!',
-    'Vous avez tous les deux {0}. Vous rebondissez !',
-  ],
-  caught: [
-    '{0} to więcej niż {1}. Wracasz do flagi z ochroną.',
-    '{0} is greater than {1}. You’re back at the flag with a shield.',
-    '{0} ist größer als {1}. Zurück zur Fahne mit Schutzschild.',
-    '{0} est plus grand que {1}. Retour au drapeau avec un bouclier.',
-  ],
-  shield: [
-    'Niebieskie pola z tarczą cię chronią.',
-    'The blue shield zones keep you safe.',
-    'Die blauen Felder mit dem Schild schützen dich.',
-    'Les zones bleues avec un bouclier te protègent.',
-  ],
-  danger: [
-    'Uciekaj! {0} to więcej niż {1}.',
-    'Run! {0} is greater than {1}.',
-    'Lauf! {0} ist größer als {1}.',
-    'Fuis ! {0} est plus grand que {1}.',
-  ],
-  finish: [
-    'Brawo! Wejdź do złotego portalu.',
-    'Great! Enter the golden portal.',
-    'Super! Geh ins goldene Portal.',
-    'Bravo ! Entre dans le portail doré.',
-  ],
-};
 function say(key, ...args) {
-  return text[key][{ pl: 0, en: 1, de: 2, fr: 3 }[language]].replace(/\{(\d+)\}/g, (_, n) => args[n]);
+  return t('monster_' + key, ...args);
 }
 function dist(a, b) {
   return hypot(a.x - b.x, a.z - b.z);

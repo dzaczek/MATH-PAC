@@ -1,19 +1,33 @@
-// Columns follow the language selector: Polish, English, German, French.
-export const locales = { pl: 'pl-PL', en: 'en-US', de: 'de-DE', fr: 'fr-FR' };
-const languages = Object.keys(locales);
+import { packs } from './locales/catalog.js';
+
+// The original four columns are kept together. Each new language has its own keyed file.
+const originals = {
+  pl: ['pl-PL', '🇵🇱 Polski'],
+  en: ['en-US', '🇺🇸 English'],
+  de: ['de-DE', '🇩🇪 Deutsch'],
+  fr: ['fr-FR', '🇫🇷 Français'],
+};
+const columns = Object.keys(originals);
+const available = { ...originals, ...packs };
+export const locales = Object.fromEntries(Object.entries(available).map(([code, [tag]]) => [code, tag]));
+export const hasRecordings = (code) => columns.includes(code);
+const languages = Object.keys(available);
 export let language = 'pl';
 try {
   const saved = localStorage.getItem('math-pac-language');
   if (languages.includes(saved)) language = saved;
 } catch {}
-let column = languages.indexOf(language);
-export function t(key, ...args) {
-  return messages[key][column].replace(/\{(\d+)\}/g, (_, n) => args[n]);
+
+export function template(key, code = language) {
+  return packs[code] ? packs[code][2][key] : messages[key][columns.indexOf(code)];
 }
+export function t(key, ...args) {
+  return template(key).replace(/\{(\d+)\}/g, (_, n) => args[n]);
+}
+
 export function localize(code, persist = true) {
   if (!languages.includes(code)) return;
   language = code;
-  column = languages.indexOf(code);
   if (persist) {
     try {
       localStorage.setItem('math-pac-language', code);
@@ -24,11 +38,23 @@ export function localize(code, persist = true) {
   document
     .querySelectorAll('[data-label]')
     .forEach((el) => el.setAttribute('aria-label', t(el.dataset.label)));
-  document
-    .querySelectorAll('[data-lang]')
-    .forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.lang === code)));
+  const menu = document.getElementById('language');
+  if (menu) {
+    if (!menu.options.length) {
+      for (const [id, [tag, name]] of Object.entries(available)) {
+        const option = new Option(name, id);
+        option.lang = tag;
+        menu.add(option);
+      }
+    }
+    menu.value = code;
+    menu.setAttribute('aria-label', t('languageMenu'));
+  }
 }
+
+export const messageKeys = () => Object.keys(messages);
 const messages = {
+  languageMenu: ['Język', 'Language', 'Sprache', 'Langue'],
   mineTitle: ['Kopalnia kryształów', 'Crystal Mine', 'Kristallmine', 'Mine de cristal'],
   mineChoice: ['Kopalnia', 'Mine', 'Bergwerk', 'Mine'],
   mineIntro: [
@@ -1313,4 +1339,136 @@ const messages = {
   ],
   over: ['Koniec gry!', 'Game over!', 'Spiel vorbei!', 'Fin de la partie !'],
   exit: ['Portal', 'Portal', 'Portal', 'Portail'],
+  animal0: ['królik', 'rabbit', 'Kaninchen', 'lapin'],
+  animal1: ['lis', 'fox', 'Fuchs', 'renard'],
+  animal2: ['kot', 'cat', 'Katze', 'chat'],
+  animal3: ['delfin', 'dolphin', 'Delfin', 'dauphin'],
+  animal4: ['pingwin', 'penguin', 'Pinguin', 'pingouin'],
+  animal5: ['chomik', 'hamster', 'Hamster', 'hamster'],
+  animal6: ['papuga', 'parrot', 'Papagei', 'perroquet'],
+  animal7: ['smok', 'dragon', 'Drache', 'dragon'],
+  animal8: ['panda', 'panda', 'Panda', 'panda'],
+  animal9: ['sowa', 'owl', 'Eule', 'hibou'],
+  animal10: ['dinozaur', 'dinosaur', 'Dinosaurier', 'dinosaure'],
+  animal11: ['pisklak', 'chick', 'Küken', 'poussin'],
+  animal12: ['wiewiórka', 'squirrel', 'Eichhörnchen', 'écureuil'],
+  animal13: ['mysz', 'mouse', 'Maus', 'souris'],
+  animal14: ['żółw', 'turtle', 'Schildkröte', 'tortue'],
+  animal15: ['niedźwiedź polarny', 'polar bear', 'Eisbär', 'ours polaire'],
+  animal16: ['koala', 'koala', 'Koala', 'koala'],
+  animal17: ['małpka', 'monkey', 'Affe', 'singe'],
+  animal18: ['jaszczurka', 'lizard', 'Eidechse', 'lézard'],
+  animal19: ['jednorożec', 'unicorn', 'Einhorn', 'licorne'],
+  animal20: ['jeż', 'hedgehog', 'Igel', 'hérisson'],
+  animal21: ['żaba', 'frog', 'Frosch', 'grenouille'],
+  monster_goal: [
+    'Zjedz potworka z liczbą mniejszą niż {0}.',
+    'Eat a monster with a number smaller than {0}.',
+    'Friss ein Monster mit einer Zahl kleiner als {0}.',
+    'Mange un monstre avec un nombre inférieur à {0}.',
+  ],
+  monster_equal: [
+    'Oboje macie {0}. Odbijacie się!',
+    'You both have {0}. Bounce!',
+    'Ihr habt beide {0}. Ihr prallt ab!',
+    'Vous avez tous les deux {0}. Vous rebondissez !',
+  ],
+  monster_caught: [
+    '{0} to więcej niż {1}. Wracasz do flagi z ochroną.',
+    '{0} is greater than {1}. You’re back at the flag with a shield.',
+    '{0} ist größer als {1}. Zurück zur Fahne mit Schutzschild.',
+    '{0} est plus grand que {1}. Retour au drapeau avec un bouclier.',
+  ],
+  monster_shield: [
+    'Niebieskie pola z tarczą cię chronią.',
+    'The blue shield zones keep you safe.',
+    'Die blauen Felder mit dem Schild schützen dich.',
+    'Les zones bleues avec un bouclier te protègent.',
+  ],
+  monster_danger: [
+    'Uciekaj! {0} to więcej niż {1}.',
+    'Run! {0} is greater than {1}.',
+    'Lauf! {0} ist größer als {1}.',
+    'Fuis ! {0} est plus grand que {1}.',
+  ],
+  monster_finish: [
+    'Brawo! Wejdź do złotego portalu.',
+    'Great! Enter the golden portal.',
+    'Super! Geh ins goldene Portal.',
+    'Bravo ! Entre dans le portail doré.',
+  ],
+  riverStory0: [
+    'Na liściu było {a} żabek. Wskoczyły jeszcze {b}. Ile jest teraz?',
+    '{a} frogs sat on a leaf. {b} more jumped on. How many are there now?',
+    '{a} Frösche saßen auf einem Blatt. {b} sprangen dazu. Wie viele sind es jetzt?',
+    'Il y avait {a} grenouilles sur une feuille. {b} autres sont arrivées. Combien y en a-t-il ?',
+  ],
+  riverStory1: [
+    'W łódce było {a} kaczek. {b} odpłynęły. Ile zostało w łódce?',
+    '{a} ducks were in the boat. {b} swam away. How many stayed in the boat?',
+    '{a} Enten waren im Boot. {b} schwammen weg. Wie viele blieben im Boot?',
+    'Il y avait {a} canards dans le bateau. {b} sont partis. Combien en reste-t-il ?',
+  ],
+  riverStory2: [
+    'Na plaży są {a} białe muszle i {b} różowe. Ile jest razem?',
+    'There are {a} white shells and {b} pink shells. How many shells in all?',
+    'Am Strand liegen {a} weiße und {b} rosa Muscheln. Wie viele sind es zusammen?',
+    'Il y a {a} coquillages blancs et {b} roses. Combien en tout ?',
+  ],
+  riverStory3: [
+    'Na skale spało {a} fok. {b} wskoczyły do wody. Ile zostało na skale?',
+    '{a} seals slept on a rock. {b} jumped into the water. How many stayed on the rock?',
+    '{a} Robben schliefen auf einem Felsen. {b} sprangen ins Wasser. Wie viele blieben auf dem Felsen?',
+    '{a} phoques dormaient sur un rocher. {b} ont sauté à l’eau. Combien en reste-t-il sur le rocher ?',
+  ],
+  riverStory4: [
+    'Do {a} żółwi przypłynęły jeszcze {b}. Ile żółwi jest razem?',
+    '{a} turtles swam over to join {b} others. How many turtles are there now?',
+    '{a} Schildkröten schwimmen zu {b} anderen. Wie viele sind es zusammen?',
+    '{a} tortues rejoignent {b} autres tortues. Combien y a-t-il de tortues ?',
+  ],
+  riverStory5: [
+    'Na lodzie stało {a} pingwinów. {b} zjechały do wody. Ile zostało na lodzie?',
+    '{a} penguins stood on the ice. {b} slid into the water. How many stayed on the ice?',
+    '{a} Pinguine standen auf dem Eis. {b} rutschten ins Wasser. Wie viele blieben auf dem Eis?',
+    '{a} manchots étaient sur la glace. {b} ont glissé dans l’eau. Combien en reste-t-il sur la glace ?',
+  ],
+  riverStory6: [
+    'W porcie było {a} łódek. Przypłynęły jeszcze {b}. Ile łódek jest teraz?',
+    '{a} boats were in port. {b} more arrived. How many are there now?',
+    '{a} Boote lagen im Hafen. {b} kamen dazu. Wie viele Boote sind es jetzt?',
+    'Il y avait {a} bateaux au port. {b} autres arrivent. Combien y en a-t-il maintenant ?',
+  ],
+  riverStory7: [
+    'Na gałęzi siedziało {a} papug. {b} odleciały. Ile zostało?',
+    '{a} parrots sat on a branch. {b} flew away. How many are left?',
+    '{a} Papageien saßen auf einem Ast. {b} flogen weg. Wie viele blieben übrig?',
+    '{a} perroquets étaient sur une branche. {b} se sont envolés. Combien en reste-t-il ?',
+  ],
+  riverStory8: [
+    'Do {a} rybek dołączyły jeszcze {b}. Ile rybek płynie razem?',
+    'A group of {a} fish was joined by {b} more. How many fish are swimming together?',
+    'Zu {a} Fischen kommen noch {b} dazu. Wie viele schwimmen zusammen?',
+    'Un groupe de {a} poissons est rejoint par {b} autres. Combien nagent ensemble ?',
+  ],
+  riverStory9: [
+    'W koszu było {a} jabłek. Bóbr zjadł {b}. Ile zostało?',
+    'There were {a} apples in a basket. A beaver ate {b}. How many are left?',
+    'Im Korb waren {a} Äpfel. Ein Biber fraß {b}. Wie viele sind noch da?',
+    'Il y avait {a} pommes dans le panier. Un castor en a mangé {b}. Combien en reste-t-il ?',
+  ],
+  riverFinish: ['Wpływamy do portalu!', 'Into the portal!', 'Ab ins Portal!', 'Vers le portail !'],
+  riverRetry: ['Spróbuj jeszcze raz.', 'Try again.', 'Versuche es noch einmal.', 'Essaie encore.'],
+  riverLeft: [
+    'W lewo po gwiazdkę!',
+    'Turn left for the star!',
+    'Links zum Stern!',
+    'À gauche vers l’étoile !',
+  ],
+  riverRight: [
+    'W prawo po gwiazdkę!',
+    'Turn right for the star!',
+    'Rechts zum Stern!',
+    'À droite vers l’étoile !',
+  ],
 };

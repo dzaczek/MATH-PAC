@@ -34,7 +34,7 @@ W tej wersji gra działa w przeglądarce i zapisuje profil lokalnie. Odpowiedzia
 | Zespół | Odpowiedzialność | Główne pliki |
 | --- | --- | --- |
 | Produkcja i integracja | Kierunek gry, priorytety, zgodność modułów, sterowanie, kamera, HUD, decyzja o gotowości do testów | `game.js`, `modes.js`, `controls.js`, `camera.js`, `hero.js`, `navigation.js`, `play.css` |
-| Kampania i UX | Kolejność przygód, mapa, wybór trybu, krótkie zadania, cztery języki | `stages.js`, `lessons.js`, `i18n.js`, `index.html`, `map.css` |
+| Kampania i UX | Kolejność przygód, mapa, wybór trybu, krótkie zadania i tłumaczenia | `stages.js`, `lessons.js`, `i18n.js`, `locales/`, `index.html`, `map.css` |
 | Rozgrywka i AI | Potworki, porównywanie liczb, zachowanie pościgu, bezpieczeństwo po odrodzeniu | `monsters.js`, `monster-art.js`, `checkpoints.js` |
 | Rzeka i transport | Łódka, odnogi i nurt rzeki, śluzy, ruch po wybranej trasie, pociąg i rakieta | `river*.js`, `express.js`, `rail-logic.js`, `rocket-course.js` |
 | Projektowanie plansz | Rafa, wspinaczka, zjazd, bramy zamkowe, otwarte światy i platformy | `exploration*.js`, `course.js`, `open-land.js`, `worlds.js` |

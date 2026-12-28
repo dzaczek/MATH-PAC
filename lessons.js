@@ -1,5 +1,5 @@
 import { animalIcons, animalName } from './animals.js';
-import { t, language, locales } from './i18n.js';
+import { t, language, locales, hasRecordings } from './i18n.js';
 import { names } from './worlds.js';
 import { defaultMode, stageCount, stagePlan, modes, modeIcons } from './stages.js';
 
@@ -53,9 +53,10 @@ export function read(text, lang = locales[language], slow = false) {
     return;
   }
   const sentences = slow ? text.split(/(?<=[.!?])\s+/) : [text];
-  const local = speechSynthesis
-    .getVoices()
-    .find((v) => v.lang.replace('_', '-') === lang && v.localService);
+  const voices = speechSynthesis.getVoices().filter((v) => v.localService);
+  const local =
+    voices.find((v) => v.lang.replace('_', '-') === lang) ??
+    voices.find((v) => v.lang.split(/[-_]/)[0] === lang.split('-')[0]);
   function speakPart(index) {
     if (profile.mute) return;
     const part = new SpeechSynthesisUtterance(sentences[index]);
@@ -95,7 +96,8 @@ function playNumber(value, lang, after) {
     read(String(value), locales[lang]);
     if (after && spoken) spoken.onend = after;
   };
-  if (value > 500) return fallback();
+  if (!hasRecordings(lang) && value === 'wrong') return read(t('riverRetry'), locales[lang]);
+  if (value > 500 || !hasRecordings(lang)) return fallback();
   clip = new Audio('assets/sounds/' + lang + '/' + value + '.mp3');
   clip.volume = 0.8;
   if (after) clip.onended = after;

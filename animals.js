@@ -1,35 +1,34 @@
 import * as T from 'three';
-import { language } from './i18n.js';
+import { t } from './i18n.js';
 
 // The two rounds follow the order of the eleven worlds.
-const animals = [
-  ['🐰', 'królik', 'rabbit', 'Kaninchen', 'lapin'],
-  ['🦊', 'lis', 'fox', 'Fuchs', 'renard'],
-  ['🐱', 'kot', 'cat', 'Katze', 'chat'],
-  ['🐬', 'delfin', 'dolphin', 'Delfin', 'dauphin'],
-  ['🐧', 'pingwin', 'penguin', 'Pinguin', 'pingouin'],
-  ['🐹', 'chomik', 'hamster', 'Hamster', 'hamster'],
-  ['🦜', 'papuga', 'parrot', 'Papagei', 'perroquet'],
-  ['🐲', 'smok', 'dragon', 'Drache', 'dragon'],
-  ['🐼', 'panda', 'panda', 'Panda', 'panda'],
-  ['🦉', 'sowa', 'owl', 'Eule', 'hibou'],
-  ['🦖', 'dinozaur', 'dinosaur', 'Dinosaurier', 'dinosaure'],
-  ['🐥', 'pisklak', 'chick', 'Küken', 'poussin'],
-  ['🐿️', 'wiewiórka', 'squirrel', 'Eichhörnchen', 'écureuil'],
-  ['🐭', 'mysz', 'mouse', 'Maus', 'souris'],
-  ['🐢', 'żółw', 'turtle', 'Schildkröte', 'tortue'],
-  ['🐻‍❄️', 'niedźwiedź polarny', 'polar bear', 'Eisbär', 'ours polaire'],
-  ['🐨', 'koala', 'koala', 'Koala', 'koala'],
-  ['🐵', 'małpka', 'monkey', 'Affe', 'singe'],
-  ['🦎', 'jaszczurka', 'lizard', 'Eidechse', 'lézard'],
-  ['🦄', 'jednorożec', 'unicorn', 'Einhorn', 'licorne'],
-  ['🦔', 'jeż', 'hedgehog', 'Igel', 'hérisson'],
-  ['🐸', 'żaba', 'frog', 'Frosch', 'grenouille'],
+export const animalIcons = [
+  '🐰',
+  '🦊',
+  '🐱',
+  '🐬',
+  '🐧',
+  '🐹',
+  '🦜',
+  '🐲',
+  '🐼',
+  '🦉',
+  '🦖',
+  '🐥',
+  '🐿️',
+  '🐭',
+  '🐢',
+  '🐻‍❄️',
+  '🐨',
+  '🐵',
+  '🦎',
+  '🦄',
+  '🦔',
+  '🐸',
 ];
-export const animalIcons = animals.map((a) => a[0]);
-export const rescueIcon = (level) => animalIcons[level % animals.length];
+export const rescueIcon = (level) => animalIcons[level % animalIcons.length];
 export function animalName(icon) {
-  return animals.find((a) => a[0] === icon)[{ pl: 1, en: 2, de: 3, fr: 4 }[language]];
+  return t('animal' + animalIcons.indexOf(icon));
 }
 
 function makeAnimal(group, icon, position) {

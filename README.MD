@@ -28,7 +28,7 @@ From the repository root, start a static server.
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Open [the game](http://127.0.0.1:8765/). The browser needs WebGL and access to Three.js on unpkg. Digits are drawn locally. The game uses recordings in `assets/sounds/` for the first 500 numbers and browser speech synthesis for instructions and larger numbers. Available voices depend on the device. The optional `getsound.sh` script regenerates the recordings.
+Open [the game](http://127.0.0.1:8765/). The browser needs WebGL and access to Three.js on unpkg. Digits are drawn locally. The game uses recordings in `assets/sounds/` for numbers 1–500 in Polish, English, German and French. Browser speech synthesis reads instructions, larger numbers and all numbers in other languages. Available voices depend on the device. The optional `getsound.sh` script regenerates the recordings.
 
 ## Play
 
@@ -97,7 +97,7 @@ The default mode allows retries. On collection routes, the optional challenge st
 | Climbing and castle | `exploration.js`, `exploration-worlds.js` |
 | Sound effects | `effects-audio.js` |
 | 3D rocket and submarine | `voyage.js`, `rocket-course.js`, `submarine.js` |
-| Puzzles, speech, profile and translations | `lessons.js`, `i18n.js` |
+| Puzzles, speech, profile and translations | `lessons.js`, `i18n.js`, `locales/` |
 | Companions, pickups and victory animation | `animals.js`, `jewels.js`, `finale.js` |
 | Browser UI | `index.html`, `map.css`, `play.css`, `adventure.css` |
 
@@ -105,6 +105,6 @@ The optional video reward integration is disabled by default. Its settings are i
 
 ## Verify changes
 
-Open [the browser test page](http://127.0.0.1:8765/tests/smoke.html) and wait for `OK`. The checks cover stage plans and translations, arithmetic, generated platform routes, walking through the open worlds, riding and switching tracks, shortcuts, recovery, rescues, rocket flight and portals.
+Run `node tests/locales.mjs` to check dictionary coverage, placeholders and river stories. Open [the browser test page](http://127.0.0.1:8765/tests/smoke.html) and wait for `OK`. The checks cover stage plans and translations, arithmetic, generated platform routes, walking through the open worlds, riding and switching tracks, shortcuts, recovery, rescues, rocket flight and portals.
 
 For an input check on stage 1, collect the first medal, walk away, pause, and return to it. The counter should still show 1/10 and the next target should be 2. Try this with the keyboard and the on-screen controls.
