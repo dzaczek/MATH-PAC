@@ -25,6 +25,12 @@ export function t(key, ...args) {
   return template(key).replace(/\{(\d+)\}/g, (_, n) => args[n]);
 }
 
+// River stories can mark a pause with a line break in languages such as Thai.
+// Japanese, Chinese and Hindi sentence endings need no following space.
+export function speechParts(text) {
+  return text.split(/(?<=[.!?])\s+|(?<=[。！？।])\s*|\n+/u).filter(Boolean);
+}
+
 export function localize(code, persist = true) {
   if (!languages.includes(code)) return;
   language = code;

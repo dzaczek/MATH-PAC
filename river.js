@@ -127,7 +127,7 @@ export function createRiver(scene, level, team = [], rescue = () => {}) {
     if (!waiting() || !Number.isInteger(index) || index < 0 || index >= q.choices.length) return;
     if (q.choices[index] !== q.answer) {
       mistakes++;
-      feedback = retry + ' ' + q.story;
+      feedback = retry + '\n' + q.story;
     } else {
       depart(index);
       mistakes = 0;

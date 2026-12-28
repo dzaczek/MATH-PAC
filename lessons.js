@@ -1,5 +1,5 @@
 import { animalIcons, animalName } from './animals.js';
-import { t, language, locales, hasRecordings } from './i18n.js';
+import { t, language, locales, hasRecordings, speechParts } from './i18n.js';
 import { names } from './worlds.js';
 import { defaultMode, stageCount, stagePlan, modes, modeIcons } from './stages.js';
 
@@ -52,7 +52,8 @@ export function read(text, lang = locales[language], slow = false) {
     $('voice-note').hidden = false;
     return;
   }
-  const sentences = slow ? text.split(/(?<=[.!?])\s+/) : [text];
+  const sentences = slow ? speechParts(text) : [text];
+  if (!sentences.length) return;
   const voices = speechSynthesis.getVoices().filter((v) => v.localService);
   const local =
     voices.find((v) => v.lang.replace('_', '-') === lang) ??

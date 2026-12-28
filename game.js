@@ -382,9 +382,10 @@ function startLevel(idx, mode) {
     document.body.classList.remove('in-lesson');
     document.activeElement?.blur();
     updateHud();
-    updateCamera(1);
+    // Prime the guide before the camera can announce the first question on its own.
     lastGuide = course.guide(pacman.pivot.position, true);
-    explain(course.instructions + ' ' + course.describe(lastGuide), course.river);
+    updateCamera(1);
+    explain(course.instructions + (course.river ? '\n' : ' ') + course.describe(lastGuide), course.river);
     return;
   }
   const Collectible = course.sky ? SkyMedal : Jewel;
