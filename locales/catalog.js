@@ -4,10 +4,12 @@ import hr from './hr.js';
 import uk from './uk.js';
 import sv from './sv.js';
 import pt from './pt.js';
+import es from './es.js';
 export const packs = {
   hu: ['hu-HU', '🇭🇺 Magyar', hu],
   hr: ['hr-HR', '🇭🇷 Hrvatski', hr],
   uk: ['uk-UA', '🇺🇦 Українська', uk],
   sv: ['sv-SE', '🇸🇪 Svenska', sv],
   pt: ['pt-PT', '🇵🇹 Português', pt],
+  es: ['es-ES', '🇪🇸 Español', es],
 };
