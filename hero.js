@@ -171,6 +171,8 @@ export class Hero {
       this.body.rotation.y = Math.sign(x) * 1.18;
       this.body.rotation.x = Math.sign(z) * 0.41;
     } else this.body.rotation.x = 0;
+    if (course.kind === 'cloud' || (course.kind === 'mine' && course.riding))
+      this.body.rotation.y = Math.PI - Math.sign(x) * 0.32;
     if (course.choose) this.body.rotation.y = (course.waiting ? 0.33 : Math.PI) - (course.heading ?? 0);
     if (course.race || course.ice) this.body.rotation.y = Math.PI - Math.sign(x) * 0.24;
     return collecting;

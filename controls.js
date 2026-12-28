@@ -13,7 +13,17 @@ const directions = {
 };
 
 // Track input sources separately so lifting a finger never cancels a held key.
-export function setupControls({ playing, turn, interact, railInput, toggleHints, help, recover, quiet }) {
+export function setupControls({
+  playing,
+  launch,
+  turn,
+  interact,
+  railInput,
+  toggleHints,
+  help,
+  recover,
+  quiet,
+}) {
   const keys = { w: false, a: false, s: false, d: false, glide: false };
   const held = new Map();
   const dialog = $('pause-menu');
@@ -21,6 +31,7 @@ export function setupControls({ playing, turn, interact, railInput, toggleHints,
   const inputs = Array.from(document.querySelectorAll('#mobile-controls button'));
   let jump = false;
   function change(source, key) {
+    if (key) launch?.();
     if (key) held.set(source, key);
     else held.delete(source);
     if (key === 'glide') jump = true;

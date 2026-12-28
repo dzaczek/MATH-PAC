@@ -37,7 +37,7 @@ try {
     verifyNewCourses(scene);
     verifyRidge(scene);
     for (let i = 0; i < 500; i++) {
-      for (const gate of ['lock', 'treasure', 'torch']) verifyStory(journeyTask(i, gate));
+      for (const gate of ['lock', 'treasure', 'torch', 'ore', 'lantern']) verifyStory(journeyTask(i, gate));
       const q = task(i);
       verifyStory(q);
       if (!q.question || /undefined|\{\d+\}/.test(q.question + ' ' + (q.clue || '')))
@@ -658,7 +658,7 @@ try {
   c.dispose();
 
   result.textContent =
-    'OK · 500 etapów, 10 trybów, 4 języki, 22 wyspy, 30 połączeń w obie strony, lot po zebraniu 4 motyli, trasa ze sterowaniem i z samą strzałką ↑, powroty do flag, 500 tras platformowych, 6 pieszych przejść i 10 prób kolei, 3 przejazdy ekspresu, 3 śluzy, 2 przejazdy kolejką linową, 2 okrążenia planety, Lodowy Grzbiet pieszo i pojazdami, 4 loty, 1000 zadań, ' +
+    'OK · 500 etapów, 13 trybów, kopalnia z dwiema windami i spływem, lot na skrzydłach, dżungla, 4 języki, 22 wyspy, 30 połączeń w obie strony, lot po zebraniu 4 motyli, trasa ze sterowaniem i z samą strzałką ↑, powroty do flag, 500 tras platformowych, 6 pieszych przejść i 10 prób kolei, 3 przejazdy ekspresu, 3 śluzy, 2 przejazdy kolejką linową, 2 okrążenia planety, Lodowy Grzbiet pieszo i pojazdami, 4 loty, 1000 zadań, ' +
     totalStops +
     ' zagadek na trasie, powroty, upadki i ratowanie zwierząt';
 } catch (error) {

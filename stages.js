@@ -29,6 +29,9 @@ export const modeIcons = {
   race: '🏎️',
   ice: '🛷',
   castle: '🏰',
+  mine: '⛏️',
+  cloud: '🪽',
+  jungle: '🌴',
 };
 export const modes = Object.keys(modeIcons);
 
@@ -47,18 +50,20 @@ const campaign = [
   'castle',
   'rail',
   'ice',
-  'monsters',
-  'river',
-  'adventure',
+  'mine',
+  'cloud',
+  'jungle',
   'orbit',
   'dive',
   'race',
   'climb',
   'castle',
 ];
+const expeditions = { mine: '🛗  🛒  🛶', cloud: '🪽  🌈  ☁️', jungle: '🌴  🍃  🏛️' };
 let seed = 41;
 while (campaign.length < stageCount) {
-  const chapter = [...modes];
+  // Preserve existing saved layouts beyond the introductory stages.
+  const chapter = modes.filter((mode) => !expeditions[mode]);
   for (let i = chapter.length - 1; i > 0; i--) {
     seed = (1664525 * seed + 1013904223) >>> 0;
     const j = Math.floor((seed / 2 ** 32) * (i + 1));
@@ -95,15 +100,17 @@ export function stagePlan(index, mode = defaultMode(index)) {
     name: t(kind === 'sky' ? 'skyTitle' : mode === 'adventure' ? names[theme] : mode + 'Title'),
     description: t(ridge ? 'iceIntro5' : tip),
     animal: rescueIcon(index),
-    markers: ridge
-      ? '🛷  🚡  🪐'
-      : kind === 'sky'
-        ? '🦋  🎈  🌈'
-        : kind === 'land'
-          ? ['🌉', '🚡', '🍭'][land] + '  🚂  🚀'
-          : kind === 'platform'
-            ? route.map((s) => journeyIcons[s]).join('  ')
-            : icon,
+    markers:
+      expeditions[kind] ??
+      (ridge
+        ? '🛷  🚡  🪐'
+        : kind === 'sky'
+          ? '🦋  🎈  🌈'
+          : kind === 'land'
+            ? ['🌉', '🚡', '🍭'][land] + '  🚂  🚀'
+            : kind === 'platform'
+              ? route.map((s) => journeyIcons[s]).join('  ')
+              : icon),
     features: route.map((s) => t(s)).join(' · '),
     objectives: Array.from({ length: 10 }, (_, i) => index * 10 + i + 1),
   };

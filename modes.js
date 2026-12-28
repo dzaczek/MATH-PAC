@@ -1,3 +1,6 @@
+import { createMine } from './mine.js';
+import { createCloudFlight } from './cloud-flight.js';
+import { createJungle } from './jungle.js';
 import { createRidge } from './ridge-course.js';
 import { createSkyCourse } from './sky-course.js';
 import { createCourse } from './course.js';
@@ -10,6 +13,9 @@ import { createRace, createIce } from './racer.js';
 import { createDive, createClimb, createCastle } from './exploration.js';
 
 const builders = {
+  mine: createMine,
+  cloud: createCloudFlight,
+  jungle: createJungle,
   sky: createSkyCourse,
   land: createLandCourse,
   platform: createCourse,

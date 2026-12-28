@@ -581,3 +581,17 @@ body.game-running:not(.in-lesson) > #tools {
     padding: 6px 10px;
   }
 }
+
+:is([data-kind='cloud'], [data-kind='jungle']) #map,
+[data-kind='mine'] #btn-jump {
+  display: none;
+}
+:is([data-kind='mine'], [data-kind='cloud'], [data-kind='jungle']) :is(#hint, .hud-item) {
+  border: 2px solid #fff9;
+  border-radius: 20px;
+  background: #102640df;
+  color: white;
+  text-wrap: balance;
+}
+[data-kind='jungle'] #btn-jump {background:#199155;}
+[data-kind='cloud'] #btn-jump {background:#794dcf;}

@@ -235,6 +235,7 @@ function init() {
   document.getElementById('lang-menu').hidden = false;
   controls = setupControls({
     playing: () => gameState.active && !inLesson && !gameState.bonusActive && !ending,
+    launch: () => course.launch?.(),
     turn: (sign) => {
       if (!course.rocket && !course.frameCamera && !course.monsters && !course.express) rig.turn(sign);
     },
@@ -348,12 +349,10 @@ function startLevel(idx, mode) {
   body.classList.toggle('rocket-running', plan.kind === 'orbit');
   body.classList.toggle('express-running', plan.kind === 'rail');
   body.classList.remove('choosing-channel');
+  const boost = plan.kind === 'orbit' || plan.kind === 'cloud';
   const jumpButton = document.getElementById('btn-jump');
-  jumpButton.textContent = plan.kind === 'orbit' ? '⚡' : plan.kind === 'dive' ? '↟' : '⤒';
-  jumpButton.setAttribute(
-    'aria-label',
-    t(plan.kind === 'orbit' ? 'boost' : plan.kind === 'dive' ? 'swimUp' : 'jumpKey'),
-  );
+  jumpButton.textContent = boost ? '⚡' : plan.kind === 'dive' ? '↟' : '⤒';
+  jumpButton.setAttribute('aria-label', t(boost ? 'boost' : plan.kind === 'dive' ? 'swimUp' : 'jumpKey'));
   course = buildStage(plan, scene, teamIcons(), (animal) => {
     if (!profile.animals.includes(animal)) profile.animals.push(animal);
     if (!profile.gems.includes(idx)) profile.gems.push(idx);
@@ -398,7 +397,7 @@ function startLevel(idx, mode) {
   highlightTarget();
   updateHud();
   updateCamera(1);
-  if (course.ridge) {
+  if (course.ridge || course.expedition) {
     inLesson = false;
     body.classList.remove('in-lesson');
     document.activeElement?.blur();
@@ -512,7 +511,7 @@ function recordProgress(step) {
   if (flags.includes(step)) {
     showFeedback('⚑ ' + t('checkpointSaved') + '  ' + step + '/10', '#ffec9d');
     playCue(audioContext, profile.mute, 'flag');
-  } else if (course.monsters || course.dive || course.sky) {
+  } else if (course.monsters || course.dive || course.sky || course.expedition) {
     playCue(audioContext, profile.mute, course.monsters ? 'bite' : 'bubble');
   }
 }
@@ -528,7 +527,11 @@ function handleCollision(numObj, index) {
     numObj.life = 0.31;
     pickups.push(numObj);
     numbersOnBoard.splice(index, 1);
-    if (course.ridge && course.steps === 1 && !profile.stars.includes(gameState.levelIndex)) {
+    if (
+      (course.ridge || course.expedition) &&
+      course.steps === 1 &&
+      !profile.stars.includes(gameState.levelIndex)
+    ) {
       profile.stars.push(gameState.levelIndex);
       save();
     }

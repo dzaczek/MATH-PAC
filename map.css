@@ -374,7 +374,7 @@
 }
 .route-modes {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
 }
 .route-modes label {
@@ -639,7 +639,7 @@
     margin: 0;
   }
   .route-modes {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
   .option {
     justify-content: center;

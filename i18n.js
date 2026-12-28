@@ -29,6 +29,123 @@ export function localize(code, persist = true) {
     .forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.lang === code)));
 }
 const messages = {
+  mineTitle: ['Kopalnia kryształów', 'Crystal Mine', 'Kristallmine', 'Mine de cristal'],
+  mineChoice: ['Kopalnia', 'Mine', 'Bergwerk', 'Mine'],
+  mineIntro: [
+    'Szukaj liczb w chodnikach. Uruchom windy, przejedź się kolejką i spłyń rzeką!',
+    'Find numbers in the tunnels. Start the lifts, ride the cart and sail down the river!',
+    'Suche Zahlen in den Stollen. Starte die Aufzüge, fahre mit der Lore und dann mit dem Boot!',
+    'Cherche les nombres dans les galeries. Active les ascenseurs, prends le wagonnet et descends la rivière !',
+  ],
+  mineFind: [
+    'Szukaj zielonej liczby. Zajrzyj do bocznych chodników!',
+    'Look for the green number. Check the side tunnels!',
+    'Suche die grüne Zahl in den Seitengängen!',
+    'Cherche le nombre vert dans les galeries latérales !',
+  ],
+  mineLift: [
+    'Wejdź na żółtą windę na końcu chodnika.',
+    'Step onto the yellow lift at the end of the tunnel.',
+    'Steig am Ende des Stollens auf den gelben Aufzug.',
+    'Monte sur l’ascenseur jaune au bout de la galerie.',
+  ],
+  mineRide: [
+    'Kolejka wiezie cię przez tunel!',
+    'Enjoy the ride through the tunnel!',
+    'Die Lore fährt durch den Tunnel!',
+    'Le wagonnet traverse le tunnel !',
+  ],
+  mineCart: [
+    'Wsiądź do wagonika. Zawiezie cię po liczbę!',
+    'Hop into the cart. It will take you to the number!',
+    'Steig in die Lore. Sie bringt dich zur Zahl!',
+    'Monte dans le wagonnet. Il te conduira au nombre !',
+  ],
+  mineDock: [
+    'Wejdź na tratwę przy brzegu.',
+    'Step onto the raft by the shore.',
+    'Steig am Ufer auf das Floß.',
+    'Monte sur le radeau au bord de l’eau.',
+  ],
+  mineRiver: [
+    'Na rzece skręcaj w lewo i w prawo. Strzałka w górę przyspiesza.',
+    'Steer left and right on the river. Press up to go faster.',
+    'Steuere nach links und rechts. Mit dem Pfeil nach oben wirst du schneller.',
+    'Dirige le radeau à gauche ou à droite. Appuie sur la flèche du haut pour accélérer.',
+  ],
+  oreTask: [
+    'W wagoniku jest {0} kryształów. Górnik dokłada jeszcze {1}. Ile kryształów jest teraz w wagoniku?',
+    'There are {0} crystals in a cart. A miner puts in {1} more. How many are in the cart now?',
+    'In der Lore sind {0} Kristalle. Ein Bergmann legt {1} dazu. Wie viele sind jetzt in der Lore?',
+    'Il y a {0} cristaux dans le wagonnet. Un mineur en ajoute {1}. Combien y en a-t-il maintenant ?',
+  ],
+  lanternTask: [
+    'W tunelu świeciło {0} lamp. Zgasły {1}. Ile lamp nadal świeci?',
+    'There were {0} lamps shining in the tunnel. Then {1} went out. How many are still shining?',
+    'Im Tunnel leuchteten {0} Lampen. Dann gingen {1} aus. Wie viele leuchten noch?',
+    'Dans le tunnel, {0} lampes brillaient. Puis {1} se sont éteintes. Combien brillent encore ?',
+  ],
+  cloudTitle: ['Skrzydła w chmurach', 'Cloud Wings', 'Wolkenflügel', 'Les ailes des nuages'],
+  cloudChoice: ['Lot w chmurach', 'Cloud flight', 'Wolkenflug', 'Vol dans les nuages'],
+  cloudIntro: [
+    'Masz skrzydła! Leć przez złote obręcze. Strzałkami zmieniaj wysokość i skręcaj.',
+    'You have wings! Fly through gold rings. Use the arrows to climb, dive and turn.',
+    'Du hast Flügel! Fliege durch goldene Ringe. Steuere mit den Pfeilen nach oben, unten und zur Seite.',
+    'Tu as des ailes ! Vole dans les anneaux dorés. Utilise les flèches pour monter, descendre et tourner.',
+  ],
+  cloudStart: [
+    'Naciśnij strzałkę, żeby wystartować!',
+    'Press an arrow to take off!',
+    'Drücke einen Pfeil zum Starten!',
+    'Appuie sur une flèche pour décoller !',
+  ],
+  cloudGuide: [
+    '↑ Wyżej   ↓ Niżej   ← → Skręcaj   ⚡ Przyspiesz',
+    '↑ Climb   ↓ Dive   ← → Steer   ⚡ Boost',
+    '↑ Hoch   ↓ Runter   ← → Lenken   ⚡ Schub',
+    '↑ Monte   ↓ Descends   ← → Tourne   ⚡ Accélère',
+  ],
+  cloudHover: ['Zawiśnij', 'Hover', 'Schweben', 'Vol stationnaire'],
+  cloudGo: ['Leć dalej', 'Fly on', 'Weiterfliegen', 'Repartir'],
+  cloudPaused: [
+    'Możesz się przesunąć. Wybierz „Leć dalej”, aby ruszyć.',
+    'Adjust your position. Choose Fly on to continue.',
+    'Ändere deine Position. Wähle „Weiterfliegen“, um fortzufahren.',
+    'Ajuste ta position. Choisis « Repartir » pour continuer.',
+  ],
+  cloudAlign: [
+    'Obręcz czeka. Strzałkami doleć do jej środka.',
+    'The ring is waiting. Use the arrows to reach its centre.',
+    'Der Ring wartet. Fliege mit den Pfeilen in die Mitte.',
+    'L’anneau t’attend. Utilise les flèches pour atteindre le centre.',
+  ],
+  jungleTitle: ['Dżungla lian', 'Vine Jungle', 'Lianendschungel', 'La jungle des lianes'],
+  jungleChoice: ['Dżungla', 'Jungle', 'Dschungel', 'Jungle'],
+  jungleIntro: [
+    'Skacz po drzewach. Przytrzymaj skok, by podążać za liczbami, lub wybierz kierunek strzałkami.',
+    'Leap between trees. Hold jump to follow the numbers or choose a direction with the arrows.',
+    'Spring von Baum zu Baum. Halte die Sprungtaste für den Zahlenweg oder wähle mit den Pfeilen eine Richtung.',
+    'Saute entre les arbres. Maintiens le saut pour suivre les nombres ou choisis ta direction avec les flèches.',
+  ],
+  jungleJump: [
+    'Skocz spacją lub przyciskiem ⤒. Strzałkami wybierasz drzewo.',
+    'Press Space or ⤒ to jump. Use the arrows to pick a tree.',
+    'Springe mit Leertaste oder ⤒. Wähle mit den Pfeilen einen Baum.',
+    'Saute avec Espace ou ⤒. Choisis un arbre avec les flèches.',
+  ],
+  jungleVine: [
+    'Skocz, żeby złapać lianę i przelecieć nad doliną!',
+    'Jump to grab a vine and swing across the valley!',
+    'Spring an die Liane und schwing über das Tal!',
+    'Saute pour attraper la liane et traverser la vallée !',
+  ],
+  jungleWalk: [
+    'Podejdź do liczby na środku drzewa.',
+    'Walk to the number at the centre of the tree.',
+    'Geh zur Zahl in der Baummitte.',
+    'Rejoins le nombre au milieu de l’arbre.',
+  ],
+
   skyTitle: ['Podniebne ogrody', 'Sky Gardens', 'Himmelsgärten', 'Jardins célestes'],
   sky: ['Wyspy w chmurach', 'Cloud islands', 'Wolkeninseln', 'Îles dans les nuages'],
   skyIntro: [

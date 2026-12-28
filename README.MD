@@ -12,6 +12,10 @@ A browser platformer for practising counting, addition and subtraction in Polish
 
 ![Ice Ridge village and the sled launch](docs/lodowy-grzbiet.jpg)
 
+| Crystal Mine | Cloud Wings | Vine Jungle |
+| --- | --- | --- |
+| ![Mine galleries](docs/kopalnia.jpg) | ![Flight through the clouds](docs/skrzydla.jpg) | ![Treetop routes](docs/dzungla.jpg) |
+
 ## Run locally
 
 From the repository root, start a static server.
@@ -24,7 +28,7 @@ Open [the game](http://127.0.0.1:8765/). The browser needs WebGL and access to T
 
 ## Play
 
-Choose an island or enter a stage number. The map selects a different adventure for each stage. You can override the mode for one stage. The portal returns you to the campaign. After the first 20 stages, each group of ten includes every mode in a different order. Progress markers light up at 3, 6 and 9 objectives. Flags and temporary effects last for the current run. Your browser saves the stage number and profile.
+Choose an island or enter a stage number. The map selects a different adventure for each stage. You can override the mode for one stage. The portal returns you to the campaign. After the first 20 stages, each group of ten rotates the original ten modes. Crystal Mine, Cloud Wings and Vine Jungle are also available from the mode selector at every number range. Progress markers light up at 3, 6 and 9 objectives. Flags and temporary effects last for the current run. Your browser saves the stage number and profile.
 
 | First stage | Mode | Goal |
 | --- | --- | --- |
@@ -38,6 +42,9 @@ Choose an island or enter a stage number. The map selects a different adventure 
 | 9 | Race | Steer through numbered gates. If you miss a gate, steer into it to continue. |
 | 10 | Castle | Follow the carpet and solve puzzles at the gates. |
 | 12 | Ice | Steer a sled with sliding turns and ramps. |
+| [13](https://math-pac.sysop.cat/?stage=13&v=26) | Crystal Mine | Follow the green dot through side tunnels. Solve two stories to activate the lifts. Walk onto the cart and raft. Steer left and right on the underground river. |
+| [14](https://math-pac.sysop.cat/?stage=14&v=26) | Cloud Wings | Use the arrows to climb, dive and turn through ten hoops. Hold Space to boost. Press F to hover or resume. |
+| [15](https://math-pac.sysop.cat/?stage=15&v=26) | Vine Jungle | Jump with Space or the touch button. Pick a branch with the arrows or hold jump alone to follow the numbers. |
 
 The default mode allows retries. On collection routes, the optional challenge starts with five hearts and costs a heart for a wrong pickup. Monsters on a manually selected stage 1 start at size 1 so that 0 is edible. The ten growth steps end at 11.
 
@@ -70,6 +77,7 @@ The default mode allows retries. On collection routes, the optional challenge st
 | --- | --- |
 | Stage selection, number ranges and previews | `stages.js`, `land-layout.js`, `atlas.js` |
 | Session, character, controls and navigation | `game.js`, `hero.js`, `controls.js`, `navigation.js`, `camera.js` |
+| Mine, flight and jungle | `expedition.js`, `mine.js`, `cloud-flight.js`, `jungle.js` |
 | Sky Gardens | `sky-course.js`, `sky-route.js`, `sky-art.js`, `sky-gardens.js`, `sky-horizon.js`, `sky-landmarks.js`, `sky-crossings.js`, `sky-pilot.js`, `sky-ui.css` |
 | Platform worlds and crossings | `worlds.js`, `course.js`, `landscape.js`, `expeditions.js`, `airways.js`, `journeys.js`, `speedways.js` |
 | Ice Ridge | `ridge-course.js`, `ridge-valley.js`, `ridge-view.js`, `ridge-gondola.js`, `ridge-park.js`, `ridge-landmarks.js`, `ridge-village.js`, `ridge-crags.js`, `ridge-sky.js`, `ridge-ui.css` |

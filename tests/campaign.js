@@ -28,9 +28,9 @@ const opening = [
   'castle',
   'rail',
   'ice',
-  'monsters',
-  'river',
-  'adventure',
+  'mine',
+  'cloud',
+  'jungle',
   'orbit',
   'dive',
   'race',
@@ -39,7 +39,7 @@ const opening = [
 ];
 
 export function verifyCampaign(code) {
-  check(stageCount === 500 && new Set(modes).size === 10, 'Campaign size');
+  check(stageCount === 500 && new Set(modes).size === 13, 'Campaign size');
   let previous;
   for (let i = 0; i < stageCount; i++) {
     const plan = stagePlan(i);
@@ -110,6 +110,9 @@ export function verifyNewCourses(scene) {
     [firstStage, 0, collect],
     [firstStage, 0, assistedSky],
     [firstStage, 0, exploreSky],
+    [firstStage, 12, visitMine],
+    [firstStage, 13, visitCloud],
+    [firstStage, 14, visitJungle],
     [createRiver, 2, paddle],
     [createMonsters, 0, hunt],
     [createMonsters, 3, hunt],
@@ -260,6 +263,115 @@ function hunt(c, p, tick, level) {
   check(!meet(1) && c.catches === 1 && c.protected && c.steps === 3, 'Spawn protection');
   for (let n = 3; n < 10; n++) eat();
   p.copy(c.exitPoint);
+}
+
+function visitMine(c, p, tick) {
+  const stops = [];
+  function run(x = 0, z = 0) {
+    const ready = tick(x, z);
+    const target = c.slots[c.steps];
+    if (ready && target && p.distanceTo(new T.Vector3().copy(target).setY(target.y + 0.6)) < 1.1)
+      c.advance();
+    if (c.checkpoint) {
+      stops.push(c.checkpoint);
+      const before = p.clone();
+      tick(stride);
+      check(before.equals(p), 'Mine quiz did not stop movement');
+      c.solveCheckpoint();
+    }
+  }
+  function walk(x, z) {
+    for (let i = 0; i < 200; i++) {
+      const delta = new T.Vector3(x - p.x, 0, z - p.z).clampLength(0, stride);
+      if (c.riding || delta.length() < 0.05) return;
+      run(delta.x, delta.z);
+    }
+    throw Error('Blocked mine path ' + p.toArray());
+  }
+  function transport(y) {
+    check(c.riding, 'Not aboard ' + p.toArray());
+    for (let i = 0; i < 490 && c.riding; i++) run();
+    check(!c.riding && Math.abs(p.y - y) < 0.01, 'Mine arrival ' + p.toArray());
+  }
+  walk(0, -6);
+  walk(-10, -6);
+  walk(0, -6);
+  walk(0, -13);
+  walk(8, -13);
+  walk(0, -13);
+  walk(0, -20);
+  transport(2.6);
+  walk(0, -27);
+  walk(-8, -27);
+  walk(0, -27);
+  walk(0, -33);
+  for (let i = 0; i < 270; i++) run();
+  check(c.steps === 5 && c.riding, 'Mine cart pickup');
+  c.recover(p);
+  transport(2.6);
+  walk(0, -74);
+  walk(9, -74);
+  walk(0, -74);
+  walk(0, -81);
+  transport(-7.4);
+  check(stops.join() === 'ore,lantern', 'Mine puzzles');
+  walk(0, -88);
+  walk(-7, -88);
+  walk(0, -88);
+  walk(0, -94);
+  for (let i = 0; i < 250; i++) run();
+  check(c.steps === 7 && c.riding && p.z === c.slots[7].z, 'Missed river number');
+  let reset = false;
+  for (let i = 0; i < 1200 && p.distanceTo(c.exitPoint) > 1; i++) {
+    const dx = (c.slots[c.steps] ?? c.exitPoint).x - p.x;
+    run(T.MathUtils.clamp(dx, -stride, stride));
+    if (c.steps === 9 && !reset) {
+      c.recover(p);
+      reset = true;
+    }
+  }
+  check(reset, 'River recovery');
+}
+
+function visitCloud(c, p, tick) {
+  for (let i = 0; i < 30; i++) tick();
+  check(p.equals(c.spawn), 'Moved before taking off');
+  for (let i = 0; i < 150; i++) tick(stride, -stride);
+  check(p.z === c.slots[0].z + 5 && p.y > c.spawn.y && p.x > c.spawn.x, 'Flight steering and missed ring');
+  c.recover(p);
+  c.interact(p, false);
+  tick();
+  c.interact(p, false);
+  const z = p.z;
+  for (let i = 0; i < 30; i++) tick(-stride);
+  check(z === p.z && p.x < 0, 'Hover control');
+  c.interact(p, false);
+  for (let i = 0; i < 11; i++) {
+    const aim = c.slots[i] ?? c.exitPoint;
+    for (let j = 0; j < 320 && p.distanceTo(aim) > 1; j++) {
+      const d = new T.Vector3(aim.x - p.x, 0, p.y - aim.y).clampLength(0, stride);
+      tick(d.x, d.z, false, i % 2 === 0);
+    }
+    check(p.distanceTo(aim) <= 1, 'Cloud ring ' + i);
+    if (i < 10) c.advance();
+  }
+}
+
+function visitJungle(c, p, tick) {
+  for (let i = 0; i < 80; i++) tick(stride, 0, i === 0);
+  check(p.y > 0, 'Tree edge');
+  c.recover(p);
+  for (let i = 0; i < 80; i++) tick(0, 0, i === 0);
+  c.advance();
+  for (let i = 0; i < 80; i++) tick(stride, 0, i === 0);
+  check(p.x > 8 && c.steps === 1, 'Jungle detour');
+  c.recover(p);
+  for (let i = 0; i < 1800 && p.distanceTo(c.exitPoint) > 0.9; i++) {
+    const ready = tick(0, 0, false, true);
+    if (!ready || c.steps === 10) continue;
+    const goal = c.slots[c.steps];
+    if (Math.hypot(p.x - goal.x, p.z - goal.z, p.y - goal.y - 0.6) < 1.1) c.advance();
+  }
 }
 
 function exploreSky(c, p, tick, level) {
