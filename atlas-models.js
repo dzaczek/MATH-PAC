@@ -1,6 +1,7 @@
 // Each miniature is assembled from shared atlas primitives. The slot changes
 // accent colours so two excursions of the same kind can share a page.
 export const bases = {
+  malbork: [0x93d86a, 0x7d4630],
   hungary: [0x33c8eb, 0x3271b5],
   swiss: [0x9ceb7a, 0x37926c],
   aare: [0x27e3cf, 0x307eba],
@@ -37,6 +38,21 @@ export function excursion(put, mode, i) {
     put('disc', x, y, z + Math.sign(z) * 0.11, r * 0.52, 0.24, r * 0.52, gold).rotation.x = Math.PI / 2;
   }
   switch (mode) {
+    case 'malbork':
+      box(0, 0.52, 0, 2.1, 1, 0.95, 0xb2472a);
+      box(0, 0.44, 0.49, 0.5, 0.88, 0.06, dark);
+      box(0, 0.12, 0.87, 0.61, 0.12, 0.8, 0xda9b4e);
+      for (const side of [-1, 1]) {
+        const x = side * 0.79;
+        box(x, 0.8, 0, 0.62, 1.58, 0.81, 0xdd7040);
+        box(x, 1.18, 0.43, 0.21, 0.4, 0.06, dark);
+        put('cone', x, 1.93, 0, 0.85, 0.96, 0.91, 0xad251a);
+        box(x, 1.51, 0, 0.68, 0.11, 0.86, cream);
+      }
+      box(0, 1.43, 0, 0.06, 1.02, 0.08, dark);
+      box(0.24, 1.7, 0, 0.47, 0.42, 0.12, cream);
+      for (const a of [0, Math.PI / 2]) box(0.24, 1.7, 0.08, 0.28, 0.09, 0.04, dark, a);
+      return true;
     case 'hungary':
       sphere(0, 0.35, 0.29, 2.45, 0.54, 0.84, red);
       sphere(0, 0.46, 0.29, 1.94, 0.36, 0.86, cream);

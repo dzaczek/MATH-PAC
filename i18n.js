@@ -60,6 +60,31 @@ export function localize(code, persist = true) {
 
 export const messageKeys = () => Object.keys(messages);
 const messages = {
+  malJump: [
+    'Skocz po tarczę!',
+    'Jump to grab the shield!',
+    'Spring zum Schild!',
+    'Saute pour attraper le bouclier !',
+  ],
+  malborkChoice: ['Malbork', 'Malbork', 'Malbork', 'Malbork'],
+  malborkTitle: ['Zamek w Malborku', 'Malbork Castle', 'Marienburg', 'Château de Malbork'],
+  malborkIntro: [
+    'Odkryj tajemnice zamku! G prowadzi za sokołem. Przy mechanizmach naciśnij F.',
+    'Explore the castle! Press G to follow the falcon. Use F at the mechanisms.',
+    'Erkunde die Burg! Mit G folgst du dem Falken. Drücke F an den Vorrichtungen.',
+    'Explore le château ! Appuie sur G pour suivre le faucon. Utilise F près des mécanismes.',
+  ],
+  malFalcon: ['Za sokołem', 'Follow falcon', 'Dem Falken folgen', 'Suivre le faucon'],
+  malBridge: ['Opuść most', 'Lower bridge', 'Brücke senken', 'Baisser le pont'],
+  malBell: ['Zadzwoń', 'Ring bell', 'Glocke läuten', 'Faire sonner'],
+  malDown: ['Do skarbca', 'To the vault', 'Zur Schatzkammer', 'Au trésor'],
+  malUp: ['Na dziedziniec', 'To the courtyard', 'Zum Burghof', 'Dans la cour'],
+  malPlate: [
+    'Stań na świecącej płycie. Liczba kropek to {0}.',
+    'Step on the glowing tile. Count the dots up to {0}.',
+    'Betritt die leuchtende Platte mit der Punktzahl {0}.',
+    'Marche sur la dalle lumineuse qui porte {0} point(s).',
+  ],
   openSource: ['Gra open source', 'Open-source game', 'Open-Source-Spiel', 'Jeu open source'],
   mitLicense: ['Licencja MIT', 'MIT License', 'MIT-Lizenz', 'Licence MIT'],
   hungaryChoice: ['Węgry', 'Hungary', 'Ungarn', 'Hongrie'],

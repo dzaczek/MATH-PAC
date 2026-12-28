@@ -568,6 +568,7 @@ function handleCollision(numObj, index) {
 // 🎥 DYNAMICZNA KAMERA
 // ==========================================================================
 function activeTarget() {
+  if (course.kind === 'malbork') return course.target;
   return course.exitOpen ? course.exitPoint : (course.target ?? numbersOnBoard[0]?.mesh.position);
 }
 function updateCamera(dt) {
@@ -740,7 +741,10 @@ function animate() {
     const catches = course.catches;
     const stars = course.starCount;
     const butterflies = course.butterflyCount;
+    const shields = course.shieldCount;
     if (!course.finished) collecting = pacman.update(dt, course, controls, rig.heading, activeTarget());
+    if (shields !== course.shieldCount)
+      showFeedback('🛡️  ' + course.shieldCount + ' / 3  →  👑', '#ffec9d');
     if (course.sky && butterflies !== course.butterflyCount) {
       playCue(audioContext, profile.mute, 'flag');
       showFeedback('🦋  ' + course.butterflyCount + ' / 4', '#ffec9d');
@@ -762,6 +766,8 @@ function animate() {
       }
     }
     course.follow(pacman.pivot, dt);
+    const cue = course.takeCue?.();
+    if (cue) playCue(audioContext, profile.mute, cue);
     if (course.checkpoint) routePuzzle();
     // --- AKTUALIZACJA KAMERY ---
     updateCamera(catches !== course.catches ? 1 : dt);

@@ -140,7 +140,10 @@ export function expedition(
     dive: kind === 'dive',
     exitHint: t('enterExit'),
     describe: (text) => text,
-    guide: (p) => (count === 10 && kind !== 'orbit' && kind !== 'dive' ? t('enterExit') : state.guide(p)),
+    guide: (p) =>
+      count === 10 && kind !== 'orbit' && kind !== 'dive' && kind !== 'malbork'
+        ? t('enterExit')
+        : state.guide(p),
     get aiming() {
       return !!state.aiming;
     },
@@ -244,7 +247,7 @@ export function expedition(
         camera.updateProjectionMatrix();
       }
       // A mid-ride dismount may move the player straight from a viaduct to the lake.
-      const relocated = kind === 'swiss' && focus.distanceToSquared(p) > 64;
+      const relocated = (kind === 'swiss' || kind === 'malbork') && focus.distanceToSquared(p) > 64;
       focus.lerp(p, snap || relocated || dt >= 1 ? 1 : 1 - Math.exp(-dt * 12));
       snap = false;
       state.frame(camera, focus, T.MathUtils.clamp(0.84 / camera.aspect, 1, 1.65));

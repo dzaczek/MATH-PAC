@@ -36,12 +36,12 @@ const opening = [
   'aare',
   'swiss',
   'hungary',
-  'climb',
+  'malbork',
   'castle',
 ];
 
 export function verifyCampaign(code) {
-  check(stageCount === 500 && new Set(modes).size === 16, 'Campaign size');
+  check(stageCount === 500 && new Set(modes).size === 17, 'Campaign size');
   let previous;
   for (let i = 0; i < stageCount; i++) {
     const plan = stagePlan(i);
