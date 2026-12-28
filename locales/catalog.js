@@ -6,6 +6,7 @@ import sv from './sv.js';
 import pt from './pt.js';
 import es from './es.js';
 import it from './it.js';
+import sr from './sr.js';
 export const packs = {
   hu: ['hu-HU', '🇭🇺 Magyar', hu],
   hr: ['hr-HR', '🇭🇷 Hrvatski', hr],
@@ -14,4 +15,5 @@ export const packs = {
   pt: ['pt-PT', '🇵🇹 Português', pt],
   es: ['es-ES', '🇪🇸 Español', es],
   it: ['it-IT', '🇮🇹 Italiano', it],
+  sr: ['sr-RS', '🇷🇸 Српски', sr],
 };
