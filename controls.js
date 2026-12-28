@@ -97,12 +97,22 @@ export function setupControls({
     }
     return true;
   }
-  $('ride').onclick = () => {
-    if (canAct()) interact(false);
-  };
-  $('change-rail').onclick = () => {
-    if (canAct()) interact(true);
-  };
+  function activate(alt) {
+    if (!canAct()) return;
+    const button = $(alt ? 'change-rail' : 'ride');
+    const cap = button.firstElementChild;
+    if (!button.hidden && cap) {
+      for (const animation of cap.getAnimations()) animation.cancel();
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      cap.animate(
+        [{ background: '#70ffd4', transform: reduced ? 'none' : 'translateY(3px) scale(.88)' }, {}],
+        { duration: 300, easing: 'ease-out' },
+      );
+    }
+    interact(alt);
+  }
+  $('ride').onclick = () => activate(false);
+  $('change-rail').onclick = () => activate(true);
   window.addEventListener('keydown', (e) => {
     if (!canAct() || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.code === 'Escape') {
@@ -118,7 +128,7 @@ export function setupControls({
     if (switchKey(e.code, key)) return;
     if (key) change(e.code, key);
     if (e.code === 'KeyQ' || e.code === 'KeyE') turn(e.code === 'KeyQ' ? -1 : 1);
-    if (e.code === 'KeyF' || e.code === 'KeyG') interact(e.code === 'KeyG');
+    if (e.code === 'KeyF' || e.code === 'KeyG') activate(e.code === 'KeyG');
     if (e.code === 'KeyH') toggleHints();
   });
   window.addEventListener('keyup', (e) => {

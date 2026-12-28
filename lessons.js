@@ -43,9 +43,10 @@ export function quiet() {
     clip.pause();
   }
   if (spoken) spoken.onend = null;
+  spoken = null;
   window.speechSynthesis?.cancel();
 }
-export function read(text, lang = locales[language], slow = false) {
+export function read(text, lang = locales[language], slow = false, repeatQuestion = '') {
   quiet();
   if (profile.mute) return;
   if (!window.speechSynthesis) {
@@ -54,6 +55,10 @@ export function read(text, lang = locales[language], slow = false) {
   }
   const sentences = slow ? speechParts(text) : [text];
   if (!sentences.length) return;
+  // Give the child time to think. Replay only the question, once, without the
+  // stage introduction, error feedback or clue. quiet() cancels either pause.
+  const repeatAt = sentences.length;
+  if (repeatQuestion) sentences.push(...speechParts(repeatQuestion));
   const voices = speechSynthesis.getVoices().filter((v) => v.localService);
   const local =
     voices.find((v) => v.lang.replace('_', '-') === lang) ??
@@ -63,7 +68,7 @@ export function read(text, lang = locales[language], slow = false) {
     const part = new SpeechSynthesisUtterance(sentences[index]);
     spoken = part;
     part.lang = lang;
-    part.rate = slow ? 0.78 : 0.92;
+    part.rate = slow ? 0.72 : 0.92;
     if (local) part.voice = local;
     part.onerror = (e) => {
       if (!['interrupted', 'canceled'].includes(e.error)) $('voice-note').hidden = false;
@@ -71,7 +76,7 @@ export function read(text, lang = locales[language], slow = false) {
     part.onend = () => {
       if (part !== spoken || profile.mute) return;
       if (index + 1 < sentences.length) {
-        pauseTimer = setTimeout(() => speakPart(index + 1), 850);
+        pauseTimer = setTimeout(() => speakPart(index + 1), index + 1 === repeatAt ? 3200 : 950);
         return;
       }
       if (!queuedNumber) return;
@@ -111,10 +116,10 @@ export function announceExit(value, lang, text) {
   narration = text;
   if (!profile.mute) playNumber(value, lang, () => read(text));
 }
-export function explain(text, slow = false) {
-  narration = text;
+export function explain(text, slow = false, repeatQuestion = '') {
+  narration = repeatQuestion || text;
   slowNarration = slow;
-  read(text, locales[language], slow);
+  read(text, locales[language], slow, repeatQuestion);
 }
 export function voiceLabel() {
   $('voice').textContent = profile.mute ? t('unmute') : t('mute');
@@ -272,7 +277,7 @@ export function lesson(index, done, checkpoint = null, plan = stagePlan(index)) 
   clue.hidden = !q.clue;
   const tracks = $('switch-track');
   tracks.hidden = true;
-  const narration = [q.question, q.clue].filter(Boolean).join(' ');
+  const narration = [q.question, q.clue].filter(Boolean).join('\n');
   function reset() {
     first = null;
     for (const button of choices.children) {
@@ -282,7 +287,7 @@ export function lesson(index, done, checkpoint = null, plan = stagePlan(index)) 
     $('undo').hidden = true;
     result.textContent = q.goal ? '? + ? = ' + q.goal : q.visual;
     message.textContent = q.question;
-    explain(narration);
+    explain(narration, true, q.question);
   }
   function choose(button, value) {
     if (solved || button.disabled) return;
@@ -293,7 +298,7 @@ export function lesson(index, done, checkpoint = null, plan = stagePlan(index)) 
       $('undo').hidden = false;
       result.textContent = value + ' + ? = ' + q.goal;
       message.textContent = t('howMuch', value, q.goal);
-      explain(message.textContent);
+      explain(message.textContent, true, message.textContent);
       return;
     }
     const ok = q.goal ? value + first === q.goal : value === q.correct;
@@ -307,7 +312,8 @@ export function lesson(index, done, checkpoint = null, plan = stagePlan(index)) 
           const v = Number(b.textContent);
           b.classList.toggle('clue', !b.disabled && (q.goal ? v + first === q.goal : v === q.correct));
         }
-      explain(q.goal ? hint : q.question + ' ' + clue.textContent);
+      const question = q.goal ? t('howMuch', first, q.goal) : q.question;
+      explain(q.goal ? hint + '\n' + question : question + '\n' + clue.textContent, true, question);
       return;
     }
     solved = true;

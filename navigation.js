@@ -10,9 +10,27 @@ const hint = $('hint'),
 const ride = $('ride'),
   rail = $('change-rail');
 function action(button, key, label) {
+  const prompt = button.hidden && label;
   button.hidden = !label;
-  const text = key + ' · ' + label;
-  if (label && button.textContent !== text) button.textContent = text;
+  if (!label) return;
+  if (!button.firstElementChild) {
+    const cap = document.createElement('kbd');
+    cap.textContent = key;
+    button.setAttribute('aria-keyshortcuts', key);
+    button.append(cap, document.createTextNode(' '), document.createElement('span'));
+  }
+  const caption = button.lastElementChild;
+  if (caption.textContent !== label) caption.textContent = label;
+  if (prompt && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    button.firstElementChild.animate(
+      [
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(3px) scale(.91)' },
+        { transform: 'translateY(0)' },
+      ],
+      { delay: 400, duration: 720, iterations: 2 },
+    );
+  }
 }
 
 const markers = flags.map((step) => {

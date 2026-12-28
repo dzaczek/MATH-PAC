@@ -13,7 +13,7 @@ export function group(root, x = 0, y = 0, z = 0) {
 }
 
 // Static pieces on each moving parent share geometry and a draw call per shape.
-export function kit(root) {
+export function kit(root, cellSize = 0) {
   const geometries = {
     box: () => new T.BoxGeometry(),
     log: () => new T.CylinderGeometry(0.5, 0.5, 1, 14),
@@ -42,20 +42,30 @@ export function kit(root) {
     return o;
   }
   function bake() {
-    for (const [key, items] of sets) {
+    for (const [key, batch] of sets) {
       const lit = key.endsWith('+');
-      const mesh = new T.InstancedMesh(
-        geometries[key.replace('+', '')](),
-        lit ? new T.MeshBasicMaterial() : new T.MeshStandardMaterial({ roughness: 0.79 }),
-        items.length,
-      );
-      items.forEach(([o, c], i) => {
-        o.updateMatrix();
-        mesh.setMatrixAt(i, o.matrix);
-        mesh.setColorAt(i, new T.Color(c));
-      });
-      mesh.receiveShadow = !lit;
-      root.add(mesh);
+      const geometry = geometries[key.replace('+', '')]();
+      const material = lit ? new T.MeshBasicMaterial() : new T.MeshStandardMaterial({ roughness: 0.79 });
+      // Split only continent-wide batches so the frustum can cull distant stretches of rail and forest.
+      const cells = new Map();
+      if (cellSize && batch.length > 600) {
+        for (const item of batch) {
+          const { x, z } = item[0].position;
+          const cell = Math.floor(x / cellSize) + ',' + Math.floor(z / cellSize);
+          if (!cells.has(cell)) cells.set(cell, []);
+          cells.get(cell).push(item);
+        }
+      } else cells.set(0, batch);
+      for (const items of cells.values()) {
+        const mesh = new T.InstancedMesh(geometry, material, items.length);
+        items.forEach(([o, c], i) => {
+          o.updateMatrix();
+          mesh.setMatrixAt(i, o.matrix);
+          mesh.setColorAt(i, new T.Color(c));
+        });
+        mesh.receiveShadow = !lit;
+        root.add(mesh);
+      }
     }
     sets.clear();
   }
@@ -227,12 +237,15 @@ export function expedition(
         oldFov = camera.fov;
       }
       const fov = camera.aspect < 0.87 ? 65 : 53;
-      if (camera.far !== 260 || camera.fov !== fov) {
-        camera.far = 260;
+      const clip = Math.max(260, far);
+      if (camera.far !== clip || camera.fov !== fov) {
+        camera.far = clip;
         camera.fov = fov;
         camera.updateProjectionMatrix();
       }
-      focus.lerp(p, snap || dt >= 1 ? 1 : 1 - Math.exp(-dt * 12));
+      // A mid-ride dismount may move the player straight from a viaduct to the lake.
+      const relocated = kind === 'swiss' && focus.distanceToSquared(p) > 64;
+      focus.lerp(p, snap || relocated || dt >= 1 ? 1 : 1 - Math.exp(-dt * 12));
       snap = false;
       state.frame(camera, focus, T.MathUtils.clamp(0.84 / camera.aspect, 1, 1.65));
       camera.updateMatrixWorld();

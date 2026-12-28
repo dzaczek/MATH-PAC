@@ -1,6 +1,6 @@
 # MATH-PAC
 
-A browser platformer for practising counting, addition and subtraction in Polish, English, German, French, Hungarian, Croatian, Ukrainian, Swedish, Portuguese, Spanish, Italian, Serbian, Latvian, Finnish, Japanese, Korean, Simplified Chinese, Thai and Hindi. Each stage has ten objectives and an exit portal. The 500 stages cover the numbers 1 through 5,000.
+A browser platformer for practising counting, addition and subtraction in Polish, English, German, French, Hungarian, Croatian, Ukrainian, Swedish, Portuguese, Spanish, Italian, Serbian, Latvian, Finnish, Japanese, Korean, Simplified Chinese, Thai, Hindi and Marathi. Each stage has ten objectives and an exit portal. The 500 stages cover the numbers 1 through 5,000.
 
 [Public game](https://math-pac.sysop.cat/)
 
@@ -20,6 +20,10 @@ A browser platformer for practising counting, addition and subtraction in Polish
 | --- | --- | --- |
 | ![Rocket approaching gate 51](docs/kosmos.jpg) | ![Submarine on the reef](docs/rafa.jpg) | ![Raft on the Aare](docs/aare.jpg) |
 
+![Swiss Grand Tour from the balloon, with both lakes, coaster lines and ski slopes](docs/szwajcaria.jpg)
+
+![Kayak at the start of the Danube route](docs/dunaj.jpg)
+
 ## Run locally
 
 From the repository root, start a static server.
@@ -32,7 +36,7 @@ Open [the game](http://127.0.0.1:8765/). The browser needs WebGL and access to T
 
 ## Play
 
-Choose an island or enter a stage number. The map selects a different adventure for each stage. You can choose any of the 14 modes for a single stage. The portal returns you to the campaign. After the first 20 stages, each group of ten rotates the original ten modes. Crystal Mine, Cloud Wings, Vine Jungle and Aare River Run are also available from the mode selector at every number range. Progress markers light up at 3, 6 and 9 objectives. Flags and temporary effects last for the current run. Your browser saves the stage number and profile.
+Choose an island or enter a stage number. The map selects a different adventure for each stage. You can choose any of the 16 modes for a single stage. The portal returns you to the campaign. After the first 20 stages, each group of ten rotates the original ten modes. Crystal Mine, Cloud Wings, Vine Jungle, Aare River Run, Swiss Grand Tour and Kayaking the Danube are also available from the mode selector at every number range. Progress markers light up at 3, 6 and 9 objectives. Flags and temporary effects last for the current run. Your browser saves the stage number and profile.
 
 | First stage | Mode | Goal |
 | --- | --- | --- |
@@ -50,8 +54,14 @@ Choose an island or enter a stage number. The map selects a different adventure 
 | [14](https://math-pac.sysop.cat/?stage=14&v=26) | Cloud Wings | Use the arrows to climb, dive and turn through ten hoops. Hold Space to boost. Press F to hover or resume. |
 | [15](https://math-pac.sysop.cat/?stage=15&v=26) | Vine Jungle | Jump with Space or the touch button. Pick a branch with the arrows or hold jump alone to follow the numbers. |
 | [16](http://127.0.0.1:8765/?stage=16) | Aare River Run | Paddle through an Alpine valley inspired by the Aare. Steer left or right around three islands, speed up with Up and slow down with Down. |
+| [17](http://127.0.0.1:8765/?stage=17) | Swiss Grand Tour | Explore two lakes, the glacier, two castles, dairies and chocolate fountains. Use F at a station to board a coaster, ski or take the cable car. Elsewhere F flies you to the next number or portal. |
+| [18](http://127.0.0.1:8765/?stage=18) | Kayaking the Danube | Paddle to Budapest. Choose a channel around each island and collect the numbered buoys. F gives a short boost. G stops or restarts the kayak. Solve one addition and one subtraction puzzle. |
+
+Press G to pilot a balloon in Switzerland. Steer with the arrows, hold Space to climb and speed up, and press G again to land. Walk into a lake to launch a boat. The map shows the two coaster routes and the next goal. Each coaster runs between four stations. Press F again at a stop to keep going or during a ride to get off safely. On the slopes, steer through the gold rings and jump with Space.
 
 On Star Trail and Coral Reef, press an arrow key to start cruising. Use the arrows to change altitude and steer left or right. F starts or stops the engine. G reverses toward the previous number. The vehicle brakes if you miss a gate. Line up with the number to move forward again.
+
+The narrator reads arithmetic questions slowly, pauses between sentences and repeats each unanswered question once after 3.2 seconds. Press Repeat to hear it again.
 
 The default mode allows retries. On collection routes, the optional challenge starts with five hearts and costs a heart for a wrong pickup. Monsters on a manually selected stage 1 start at size 1 so that 0 is edible. The ten growth steps end at 11.
 
@@ -91,7 +101,8 @@ The default mode allows retries. On collection routes, the optional challenge st
 | Open worlds and vehicles | `open-land.js`, `glacier.js`, `ridge-orbit.js`, `land-rides.js`, `railway-loop.js` |
 | Number Express and comparison rules | `express.js`, `express-route.js`, `express-land.js`, `rail-logic.js` |
 | Course registry and progress flags | `modes.js`, `checkpoints.js` |
-| River and boat | `aare.js`, `river.js`, `river-logic.js`, `river-land.js` |
+| Swiss Grand Tour | `swiss.js`, `swiss-map.js`, `swiss-travel.js`, `swiss-land.js`, `swiss-towns.js`, `swiss-food.js`, `swiss-coaster.js`, `swiss-alpine.js` |
+| River and boat | `hungary.js`, `danube.js`, `aare.js`, `river.js`, `river-logic.js`, `river-land.js` |
 | Monster arena | `monsters.js`, `monster-art.js` |
 | Racing and sledding | `racer.js`, `racer-art.js` |
 | Climbing and castle | `exploration.js`, `exploration-worlds.js` |

@@ -17,14 +17,13 @@
           "./express-route.js": "./express-route.js?v=28",
           "./express.js": "./express.js?v=28",
           "./glacier.js": "./glacier.js?v=28",
-          "./hero.js": "./hero.js?v=28",
-          "./locales/ja.js": "./locales/ja.js?v=44",
-          "./locales/catalog.js": "./locales/catalog.js?v=43",
+          "./hero.js": "./hero.js?v=46",
+          "./locales/catalog.js": "./locales/catalog.js?v=46",
           "./monsters.js": "./monsters.js?v=28",
-          "./i18n.js": "./i18n.js?v=39",
-          "./lessons.js": "./lessons.js?v=39",
-          "./modes.js": "./modes.js?v=28",
-          "./navigation.js": "./navigation.js?v=28",
+          "./i18n.js": "./i18n.js?v=46",
+          "./lessons.js": "./lessons.js?v=46",
+          "./modes.js": "./modes.js?v=46",
+          "./navigation.js": "./navigation.js?v=46",
           "./open-land.js": "./open-land.js?v=28",
           "./ridge-course.js": "./ridge-course.js?v=28",
           "./ridge-crags.js": "./ridge-crags.js?v=28",
@@ -45,10 +44,10 @@
           "./sky-gardens.js": "./sky-gardens.js?v=28",
           "./sky-horizon.js": "./sky-horizon.js?v=28",
           "./sky-route.js": "./sky-route.js?v=28",
-          "./stages.js": "./stages.js?v=28",
-          "./atlas-models.js": "./atlas-models.js?v=28",
-          "./controls.js": "./controls.js?v=28",
-          "./expedition.js": "./expedition.js?v=28",
+          "./stages.js": "./stages.js?v=46",
+          "./atlas-models.js": "./atlas-models.js?v=46",
+          "./controls.js": "./controls.js?v=46",
+          "./expedition.js": "./expedition.js?v=45",
           "./mine.js": "./mine.js?v=28",
           "./cloud-flight.js": "./cloud-flight.js?v=28",
           "./jungle.js": "./jungle.js?v=28",
@@ -59,14 +58,40 @@
           "./exploration-worlds.js": "./exploration-worlds.js?v=28",
           "./submarine.js": "./submarine.js?v=28",
           "./aare.js": "./aare.js?v=28",
+          "./locales/hu.js": "./locales/hu.js?v=46",
+          "./locales/hr.js": "./locales/hr.js?v=46",
+          "./locales/uk.js": "./locales/uk.js?v=46",
+          "./locales/sv.js": "./locales/sv.js?v=46",
+          "./locales/pt.js": "./locales/pt.js?v=46",
+          "./locales/es.js": "./locales/es.js?v=46",
+          "./locales/it.js": "./locales/it.js?v=46",
+          "./locales/sr.js": "./locales/sr.js?v=46",
+          "./locales/lv.js": "./locales/lv.js?v=46",
+          "./locales/fi.js": "./locales/fi.js?v=46",
+          "./locales/ja.js": "./locales/ja.js?v=46",
+          "./locales/ko.js": "./locales/ko.js?v=46",
+          "./locales/zh.js": "./locales/zh.js?v=46",
+          "./locales/th.js": "./locales/th.js?v=46",
+          "./locales/hi.js": "./locales/hi.js?v=46",
+          "./swiss.js": "./swiss.js?v=45",
+          "./swiss-land.js": "./swiss-land.js?v=45",
+          "./swiss-map.js": "./swiss-map.js?v=45",
+          "./swiss-travel.js": "./swiss-travel.js?v=45",
+          "./swiss-food.js": "./swiss-food.js?v=45",
+          "./swiss-coaster.js": "./swiss-coaster.js?v=45",
+          "./swiss-towns.js": "./swiss-towns.js?v=45",
+          "./swiss-alpine.js": "./swiss-alpine.js?v=45",
+          "./locales/mr.js": "./locales/mr.js?v=46",
+          "./hungary.js": "./hungary.js?v=46",
+          "./danube.js": "./danube.js?v=46",
           "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
         }
       }
     </script>
 
     <link rel="stylesheet" href="./adventure.css?v=28" />
-    <link rel="stylesheet" href="./map.css?v=28" />
-    <link rel="stylesheet" href="./play.css?v=28" />
+    <link rel="stylesheet" href="./map.css?v=46" />
+    <link rel="stylesheet" href="./play.css?v=46" />
     <link rel="stylesheet" href="./sky-ui.css?v=28" />
     <link rel="stylesheet" href="./ridge-ui.css?v=28" />
   </head>
@@ -197,9 +222,14 @@
             <label class="option"><input id="mode" type="checkbox" /> <span data-text="mode"></span></label>
           </section>
         </div>
-        <footer class="collection-bar">
+        <div class="collection-bar">
           <span id="score"></span>
           <button id="collection">🏡 <span data-text="room"></span></button>
+        </div>
+        <footer class="source-links">
+          <span data-text="openSource">Gra open source</span>
+          <a href="https://github.com/dzaczek/MATH-PAC/" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="https://github.com/dzaczek/MATH-PAC/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-text="mitLicense">Licencja MIT</a>
         </footer>
       </div>
     </main>
@@ -212,7 +242,7 @@
       <button id="recover"></button>
       <button id="resume" autofocus data-text="resume"></button>
     </dialog>
-    <script type="module" src="./game.js?v=39"></script>
+    <script type="module" src="./game.js?v=46"></script>
     <script>
       window.startGame = (lang) => {
         window.dispatchEvent(new CustomEvent('init-game', { detail: { lang } }));

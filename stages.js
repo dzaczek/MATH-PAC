@@ -33,6 +33,8 @@ export const modeIcons = {
   cloud: '🪽',
   jungle: '🌴',
   aare: '🏞️',
+  swiss: '🇨🇭',
+  hungary: '🇭🇺',
 };
 export const modes = Object.keys(modeIcons);
 
@@ -55,12 +57,19 @@ const campaign = [
   'cloud',
   'jungle',
   'aare',
-  'dive',
-  'race',
+  'swiss',
+  'hungary',
   'climb',
   'castle',
 ];
-const expeditions = { aare: '🏔️  🛶  🇨🇭', mine: '🛗  🛒  🛶', cloud: '🪽  🌈  ☁️', jungle: '🌴  🍃  🏛️' };
+const expeditions = {
+  hungary: '🛶  🌉  🏰',
+  swiss: '🎢  🎿  🎈',
+  aare: '🏔️  🛶  🇨🇭',
+  mine: '🛗  🛒  🛶',
+  cloud: '🪽  🌈  ☁️',
+  jungle: '🌴  🍃  🏛️',
+};
 let seed = 41;
 while (campaign.length < stageCount) {
   // Preserve existing saved layouts beyond the introductory stages.

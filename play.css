@@ -59,6 +59,40 @@
 #transport button:active {
   transform: translateY(3px);
 }
+#transport button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  padding-block: 9px;
+}
+#transport kbd {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  flex: none;
+  width: 1.55em;
+  height: 1.45em;
+  border: 1.5px solid #16294d;
+  border-radius: .36em;
+  background: #fffce9;
+  box-shadow: 0 3px #8e9db6, 0 4px #16294d;
+  color: #16294d;
+  font: 900 1em/1 system-ui, sans-serif;
+}
+#transport kbd::after {
+  content: '';
+  position: absolute;
+  right: -.48em;
+  bottom: -.57em;
+  width: 1.05em;
+  height: 1.13em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cpath fill='%23ffde97' stroke='%2316294d' stroke-width='2' stroke-linejoin='round' d='M7 15V4a2 2 0 0 1 4 0v7a2 2 0 0 1 4 0v1a2 2 0 0 1 4 1v1a2 2 0 0 1 4 1v4l-3 6H10l-8-9q-1-4 3-3Z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#transport button:active kbd {
+  background: #70ffd4;
+  box-shadow: 0 1px #16294d;
+}
 #transport #change-rail {
   color: white;
   background: #15264d;
@@ -583,6 +617,8 @@ body.game-running:not(.in-lesson) > #tools {
 }
 
 :is([data-kind='cloud'], [data-kind='jungle'], [data-kind='aare'], [data-kind='orbit'], [data-kind='dive']) #map,
+[data-kind='hungary'] #map,
+[data-kind='hungary'] #btn-jump,
 [data-kind='aare'] #btn-jump,
 [data-kind='mine'] #btn-jump {
   display: none;
@@ -597,10 +633,25 @@ body.game-running:not(.in-lesson) > #tools {
 [data-kind='jungle'] #btn-jump {background:#199155;}
 [data-kind='cloud'] #btn-jump {background:#794dcf;}
 @media (min-width:1025px) and (pointer:fine) {
-  :is([data-kind='dive'],[data-kind='orbit']) #transport {
+  :is([data-kind='dive'],[data-kind='orbit'],[data-kind='hungary']) #transport {
     left:20px;
     bottom:20px;
     transform:none;
   }
 }
 [data-kind='dive'] #btn-jump {background:#0d7897;}
+
+[data-kind='swiss'] #map {
+  width: clamp(140px, 16vw, 224px);
+  border: 2px solid #fff9d4;
+}
+@media (max-width: 720px), (max-height: 580px) {
+  [data-kind='swiss'] #map {
+    width: clamp(100px, 28vw, 128px);
+  }
+}
+@media (max-height: 500px) {
+  [data-kind='swiss'] #hint {
+    top: 76px;
+  }
+}

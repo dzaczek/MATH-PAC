@@ -8,6 +8,7 @@ import { checkpointStep } from '../checkpoints.js';
 import { createMonsters } from '../monsters.js';
 import { riverQuestions } from '../river-logic.js';
 import { riverCenter } from '../aare.js';
+import { center as danubeCenter } from '../danube.js';
 import { createRiver } from '../river.js';
 import { createRace, createIce } from '../racer.js';
 import { createDive, createClimb, createCastle } from '../exploration.js';
@@ -33,14 +34,14 @@ const opening = [
   'cloud',
   'jungle',
   'aare',
-  'dive',
-  'race',
+  'swiss',
+  'hungary',
   'climb',
   'castle',
 ];
 
 export function verifyCampaign(code) {
-  check(stageCount === 500 && new Set(modes).size === 14, 'Campaign size');
+  check(stageCount === 500 && new Set(modes).size === 16, 'Campaign size');
   let previous;
   for (let i = 0; i < stageCount; i++) {
     const plan = stagePlan(i);
@@ -121,6 +122,7 @@ export function verifyNewCourses(scene) {
     [createDive, 6, steerVoyage],
     [firstStage, 5, steerVoyage],
     [firstStage, 15, paddleAare],
+    [firstStage, 17, paddleDanube],
     [createClimb, 7, collect],
     [createRace, 8, collect],
     [createCastle, 9, collect],
@@ -233,6 +235,55 @@ function steerVoyage(c, p, tick) {
       check(p.equals(target), 'Voyage checkpoint ' + c.name);
     }
   }
+}
+
+function paddleDanube(c, p, tick) {
+  const start = c.switchLabel;
+  check(c.actionLabel && start, 'Kayak controls');
+  c.interact(p, true);
+  for (let n = 0; n < 40; n++) tick(0, -stride);
+  check(p.equals(c.spawn) && c.switchLabel !== start, 'Kayak brake');
+  c.interact(p, false);
+  for (let n = 0; n < 40; n++) tick();
+  check(-p.z > 8, 'Kayak boost');
+  const forks = [],
+    tasks = [];
+  const phone = new T.PerspectiveCamera(45, 320 / 680, 0.1, 100);
+  for (const [i, target] of [...c.slots, c.exitPoint].entries()) {
+    const across = () => Math.hypot(target.x - p.x, target.z - p.z);
+    for (let n = 0; n < 650 && across() > 0.64; n++) {
+      const before = -p.z;
+      const turn = [2, 5, 8].indexOf(i);
+      const force = turn >= 0 && p.z - target.z > 22;
+      tick(
+        force ? (turn === 1 ? -stride : stride) : T.MathUtils.clamp(target.x - p.x, -stride, stride),
+        -stride,
+      );
+      for (const at of [92, 236, 380]) if (before < at && -p.z >= at) forks.push(p.x - danubeCenter(-p.z));
+    }
+    check(across() < 0.65, 'Danube buoy ' + i);
+    if (i === 10) break;
+    c.advance();
+    if (c.checkpoint) {
+      tasks.push(c.checkpoint);
+      const dock = p.clone();
+      tick(stride, -stride);
+      check(p.equals(dock), 'Drift during kayak puzzle');
+      c.solveCheckpoint();
+    }
+    if (i === 0) {
+      c.recover(p);
+      tick();
+      check(across() < 0.01, 'Danube recovery');
+      for (let n = 0; n < 300; n++) tick(stride, -stride);
+      c.frameCamera(phone, p, 1);
+      check(p.z === c.target.z && c.guide(p).includes('←'), 'Missed Danube buoy');
+      for (const point of [p, c.target])
+        check(Math.abs(point.clone().project(phone).x) < 0.92, 'Danube bank');
+    }
+  }
+  check(forks.length === 3 && forks[0] > 5 && forks[1] < -5 && forks[2] > 5, 'Danube channels ' + forks);
+  check(tasks.join() === 'wings,river', 'Danube arithmetic');
 }
 
 function paddleAare(c, p, tick) {

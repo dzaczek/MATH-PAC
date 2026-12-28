@@ -177,6 +177,11 @@ function loadYouTubeAPI() {
 // ==========================================================================
 // 🎮 INICJALIZACJA GRY
 // ==========================================================================
+function explainRoute(text) {
+  const question = course.river && course.waiting ? course.question.story : '';
+  explain(text, !!question, question);
+}
+
 function init() {
   if (ENABLE_BONUSES) loadYouTubeAPI();
 
@@ -243,7 +248,7 @@ function init() {
       if (feedback) {
         document.activeElement?.blur();
         lastGuide = feedback;
-        explain(course.describe(feedback), course.river && course.waiting);
+        explainRoute(course.describe(feedback));
         if (!course.waiting) playCue(audioContext, profile.mute, course.river ? 'bubble' : 'switch');
         pacman.reaction = course.waiting ? -0.4 : 0.45;
       }
@@ -271,7 +276,7 @@ function init() {
           : course.exitOpen
             ? course.exitHint
             : t('nextNum', getCurrentTarget());
-      explain(advice, course.river && course.waiting);
+      explainRoute(advice);
       guideTime = performance.now() + 3500;
     },
     help: () => ({
@@ -385,7 +390,7 @@ function startLevel(idx, mode) {
     // Prime the guide before the camera can announce the first question on its own.
     lastGuide = course.guide(pacman.pivot.position, true);
     updateCamera(1);
-    explain(course.instructions + (course.river ? '\n' : ' ') + course.describe(lastGuide), course.river);
+    explainRoute(course.instructions + (course.river ? '\n' : ' ') + course.describe(lastGuide));
     return;
   }
   const Collectible = course.sky ? SkyMedal : Jewel;
@@ -581,7 +586,7 @@ function updateCamera(dt) {
   if (course.choose) {
     if (course.waiting && guide !== lastGuide) {
       lastGuide = guide;
-      explain(course.describe(guide), course.river);
+      explainRoute(course.describe(guide));
     }
     return;
   }

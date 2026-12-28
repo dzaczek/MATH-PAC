@@ -1,3 +1,4 @@
+import { verifySwiss } from './swiss.js';
 import { verifyRidge } from './ridge.js';
 import { makeSwitches } from '../rail-logic.js';
 import { createExpress } from '../express.js';
@@ -15,6 +16,7 @@ import { createCourse } from '../course.js';
 const result = document.getElementById('result');
 try {
   const scene = new T.Scene();
+  verifySwiss(scene);
   const savedLanguage = language;
   function verifyStory(q) {
     if (q.goal) return;
@@ -660,7 +662,7 @@ try {
   c.dispose();
 
   result.textContent =
-    'OK · 500 etapów, 14 trybów, Aare, łódź podwodna i kosmos 3D, kopalnia z dwiema windami i spływem, lot na skrzydłach, dżungla, wersje językowe · ' +
+    'OK · 500 etapów, 16 trybów, Węgry, Szwajcaria, Aare, łódź podwodna i kosmos 3D, kopalnia z dwiema windami i spływem, lot na skrzydłach, dżungla, wersje językowe · ' +
     Object.keys(locales).length +
     ', 22 wyspy, 30 połączeń w obie strony, lot po zebraniu 4 motyli, trasa ze sterowaniem i z samą strzałką ↑, powroty do flag, 500 tras platformowych, 6 pieszych przejść i 10 prób kolei, 3 przejazdy ekspresu, 3 śluzy, 2 przejazdy kolejką linową, 2 okrążenia planety, Lodowy Grzbiet pieszo i pojazdami, 4 loty, 1000 zadań, ' +
     totalStops +

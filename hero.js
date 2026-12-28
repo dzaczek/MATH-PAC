@@ -104,7 +104,10 @@ export class Hero {
   }
 
   update(dt, course, controls, heading, target) {
-    this.winter(!!course.ridge, performance.now() * 0.001);
+    this.winter(
+      !!course.ridge || (course.kind === 'swiss' && this.pivot.position.y > 34),
+      performance.now() * 0.001,
+    );
     this.pilot(!!course.sky, performance.now() * 0.001, course.airborne || course.riding);
     const keys = course.express ? { a: false, d: false, w: false, s: false } : controls.keys;
 
@@ -172,6 +175,7 @@ export class Hero {
       course.dive ||
       course.rocket ||
       course.kind === 'aare' ||
+      course.kind === 'hungary' ||
       course.kind === 'cloud' ||
       (course.kind === 'mine' && course.riding)
     )
