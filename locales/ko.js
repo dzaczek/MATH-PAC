@@ -1,4 +1,9 @@
 export default {
+  tinyChoice: '미니 세계',
+  tinyTitle: '장난감 나라',
+  tinyIntro: '가구 위로 뛰고 사다리를 올라요. F로 날개를 펴고 G로 역에 가요. 역에서 G를 눌러 출발해요.',
+  tinyStation: '역으로',
+  tinyFlight: '화살표로 움직여요. 점프를 길게 눌러 올라가고 숫자 근처에서 놓아요.',
   malJump: '점프해서 방패를 잡아 봐!',
   malborkChoice: '말보르크',
   malborkTitle: '말보르크성',

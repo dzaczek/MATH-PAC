@@ -1,4 +1,9 @@
 export default {
+  tinyChoice: 'Mazā pasaule',
+  tinyTitle: 'Rotaļlietu zeme',
+  tinyIntro: 'Lēkā pa mēbelēm un kāp pa kāpnēm. F atver spārnus. G aizved uz staciju. Tur nospied G, lai brauktu.',
+  tinyStation: 'Uz staciju',
+  tinyFlight: 'Vadi ar bultiņām. Turi lēciena pogu, lai celtos. Atlaid pie skaitļa.',
   malJump: 'Palecies, lai paņemtu vairogu!',
   malborkChoice: 'Malborka',
   malborkTitle: 'Malborkas pils',

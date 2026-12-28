@@ -60,6 +60,21 @@ export function localize(code, persist = true) {
 
 export const messageKeys = () => Object.keys(messages);
 const messages = {
+  tinyChoice: ['Miniświat', 'Tiny world', 'Miniwelt', 'Mini-monde'],
+  tinyTitle: ['W krainie zabawek', 'Toyland Express', 'Spielzeugland', 'Au pays des jouets'],
+  tinyIntro: [
+    'Skacz po meblach i wspinaj się po drabinach. F rozkłada skrzydła. G zabierze cię na stację. Na stacji naciśnij G, żeby ruszyć.',
+    'Jump across furniture and climb ladders. F opens your wings. G takes you to the station. Press G there to ride.',
+    'Spring über Möbel und klettere auf Leitern. F öffnet deine Flügel. G bringt dich zum Bahnhof. Drücke dort G, um mitzufahren.',
+    'Saute sur les meubles et grimpe aux échelles. F ouvre tes ailes. G te mène à la gare. Là, appuie sur G pour partir.',
+  ],
+  tinyStation: ['Na stację', 'To station', 'Zum Bahnhof', 'À la gare'],
+  tinyFlight: [
+    'Steruj strzałkami. Przytrzymaj skok, żeby wzlecieć. Puść przy liczbie.',
+    'Steer with arrows. Hold jump to rise. Release near the number.',
+    'Steuere mit Pfeilen. Halte die Sprungtaste zum Steigen. Lass sie bei der Zahl los.',
+    'Dirige-toi avec les flèches. Maintiens le saut pour monter. Relâche près du nombre.',
+  ],
   malJump: [
     'Skocz po tarczę!',
     'Jump to grab the shield!',

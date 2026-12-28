@@ -36,6 +36,7 @@ export const modeIcons = {
   swiss: '🇨🇭',
   hungary: '🇭🇺',
   malbork: '🛡️',
+  tiny: '🧸',
 };
 export const modes = Object.keys(modeIcons);
 
@@ -61,9 +62,10 @@ const campaign = [
   'swiss',
   'hungary',
   'malbork',
-  'castle',
+  'tiny',
 ];
 const expeditions = {
+  tiny: '🪜  🦋  🚂',
   malbork: '🏰  🦅  🗝️',
   hungary: '🛶  🌉  🏰',
   swiss: '🎢  🎿  🎈',

@@ -9,7 +9,54 @@ const hint = $('hint'),
   pointer = $('direction');
 const ride = $('ride'),
   rail = $('change-rail');
-function action(button, key, label) {
+const cue = $('action-cue');
+// These pictograms stay the same across languages and keyboard layouts.
+const icons = {
+  wings: `<path fill="#79edff" d="M25 29Q22 12 3 6Q2 18 11 22Q9 30 18 32L25 29Z"/>
+    <path fill="#fffdf3" d="M25 29Q20 21 9 18Q10 27 16 28Q16 35 25 32Z"/>
+    <path fill="#79edff" d="M27 29Q30 12 49 6Q50 18 41 22Q43 30 34 32L27 29Z"/>
+    <path fill="#fffdf3" d="M27 29Q32 21 43 18Q42 27 36 28Q36 35 27 32Z"/>
+    <path fill="#ffb5df" d="m26 16 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/>`,
+  train: `<path fill="#ffb64b" d="M34 22v-9h-2V9h11v4h-2v9Z"/>
+    <rect x="7" y="9" width="17" height="22" rx="2" fill="#42cbe4"/>
+    <rect x="11" y="13" width="9" height="9" rx="1" fill="#fff"/>
+    <path fill="#ff6069" d="M4 10V6h23v4ZM24 18h14q7 0 7 7v6H24Z"/>
+    <path fill="#ffd347" d="M5 28h40l4 6H5Z"/>
+    <circle cx="15" cy="33" r="6" fill="#ff7272"/><circle cx="34" cy="33" r="6" fill="#ff7272"/>
+    <path stroke="#fff" stroke-width="3" d="M15 33h19"/>
+    <path stroke="#fff" stroke-width="3.5" d="M37 5h-2m-5-3h-3"/>`,
+};
+function picture(name) {
+  const icon = document.createElement('span');
+  icon.className = 'action-picture';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.innerHTML = `<svg viewBox="0 0 52 42" stroke="#142549" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
+  return icon;
+}
+cue.onclick = () => (cue.dataset.key === 'G' ? rail : ride).click();
+
+function showActionCue(camera, p, button, icon) {
+  ride.classList.toggle('suggested', button === ride);
+  rail.classList.toggle('suggested', button === rail);
+  cue.hidden = !button;
+  if (!button) return;
+  const key = button.firstElementChild.textContent;
+  if (cue.dataset.icon !== icon || cue.dataset.key !== key) {
+    cue.dataset.icon = icon;
+    cue.dataset.key = key;
+    cue.replaceChildren(picture(icon), button.firstElementChild.cloneNode(true));
+  }
+  const label = button.lastElementChild.textContent;
+  if (cue.getAttribute('aria-label') !== label) cue.setAttribute('aria-label', label);
+  screen.copy(p).project(camera);
+  const x = (1 + screen.x) * innerWidth / 2;
+  const y = (1 - screen.y) * innerHeight / 2;
+  const left = x + 140 < innerWidth ? x + 24 : x - 134;
+  cue.style.left = Math.round(T.MathUtils.clamp(left, 6, innerWidth - 114)) + 'px';
+  cue.style.top = Math.round(T.MathUtils.clamp(y - 88, 88, innerHeight - 80)) + 'px';
+}
+
+function action(button, key, label, icon) {
   const prompt = button.hidden && label;
   button.hidden = !label;
   if (!label) return;
@@ -20,6 +67,11 @@ function action(button, key, label) {
     button.append(cap, document.createTextNode(' '), document.createElement('span'));
   }
   const caption = button.lastElementChild;
+  if (button.dataset.icon !== (icon || '')) {
+    button.dataset.icon = icon || '';
+    button.querySelector('.action-picture')?.remove();
+    if (icon) caption.before(picture(icon));
+  }
   if (caption.textContent !== label) caption.textContent = label;
   if (prompt && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     button.firstElementChild.animate(
@@ -104,8 +156,17 @@ function updateSigns(camera, course, hints) {
 export function updateNavigation(camera, course, p, target, hints) {
   const guide = course.guide(p, hints);
   document.body.classList.toggle('ridge-orbit', !!course.ridge && !!course.orbitView);
-  action(ride, 'F', course.actionLabel);
-  action(rail, 'G', course.switchLabel);
+  const prompt = course.actionPrompt;
+  const tiny = course.kind === 'tiny';
+  // Trains use G in Toyland and F at stations in the open worlds.
+  const secondary = tiny && prompt === 'train';
+  const primaryIcon = tiny ? (course.flying || course.riding ? null : 'wings') : prompt;
+  const trainIcon = tiny && !course.riding && !course.transferring ? 'train' : null;
+  action(ride, 'F', course.actionLabel, primaryIcon);
+  action(rail, 'G', course.switchLabel, trainIcon);
+  const button = secondary ? rail : ride;
+  const help = hints && prompt && !button.hidden && !course.finished && !course.checkpoint;
+  showActionCue(camera, p, help ? button : null, prompt);
   if (hint.textContent !== guide) hint.textContent = guide;
   hint.hidden = (!hints && !course.orbitView) || !guide;
   pointer.hidden = true;

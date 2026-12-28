@@ -1,4 +1,9 @@
 export default {
+  tinyChoice: 'Pienoismaa',
+  tinyTitle: 'Lelujen maa',
+  tinyIntro: 'Hypi huonekaluilla ja kiipeä tikkaita. F avaa siivet. G vie asemalle. Lähde matkaan painamalla siellä G.',
+  tinyStation: 'Asemalle',
+  tinyFlight: 'Ohjaa nuolilla. Nouse pitämällä hyppynäppäintä pohjassa. Vapauta luvun lähellä.',
   malJump: 'Hyppää ja nappaa kilpi!',
   malborkChoice: 'Malbork',
   malborkTitle: 'Malborkin linna',

@@ -1,4 +1,9 @@
 export default {
+  tinyChoice: 'Minimondo',
+  tinyTitle: 'Il paese dei giocattoli',
+  tinyIntro: 'Salta sui mobili e sali sulle scale. F apre le ali. G ti porta alla stazione. Lì premi G per partire.',
+  tinyStation: 'Alla stazione',
+  tinyFlight: 'Usa le frecce. Tieni premuto il salto per salire. Rilascia vicino al numero.',
   malJump: 'Salta per prendere lo scudo!',
   malborkChoice: 'Malbork',
   malborkTitle: 'Castello di Malbork',

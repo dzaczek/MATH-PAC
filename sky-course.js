@@ -359,6 +359,9 @@ export function createSkyCourse(scene, level, team = [], rescue = () => {}) {
     get flying() {
       return flying;
     },
+    get actionPrompt() {
+      return !ride && !descending && hasWings() && !flying ? 'wings' : null;
+    },
     get actionLabel() {
       return !ride && !descending && hasWings() ? t(flying ? 'skyLand' : 'skyFly') : '';
     },

@@ -212,6 +212,9 @@ export function createCloudFlight(scene, index, team, rescue) {
         get airborne() {
           return true;
         },
+        get actionPrompt() {
+          return !moving || hover ? 'wings' : null;
+        },
         get actionLabel() {
           return t(!moving || hover ? 'cloudGo' : 'cloudHover');
         },

@@ -1,4 +1,9 @@
 export default {
+  tinyChoice: 'Minivärld',
+  tinyTitle: 'Leksakslandet',
+  tinyIntro: 'Hoppa på möbler och klättra på stegar. F fäller ut vingarna. G tar dig till stationen. Tryck på G där för att åka.',
+  tinyStation: 'Till stationen',
+  tinyFlight: 'Styr med pilarna. Håll inne hoppknappen för att stiga. Släpp vid talet.',
   malJump: 'Hoppa upp och fånga skölden!',
   malborkChoice: 'Malbork',
   malborkTitle: 'Slottet i Malbork',

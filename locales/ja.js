@@ -1,4 +1,9 @@
 export default {
+  tinyChoice: 'ミニの世界',
+  tinyTitle: 'おもちゃの国',
+  tinyIntro: '家具に飛び乗って、はしごを登ろう。Fで翼を広げ、Gで駅へ。駅でGを押すと出発するよ。',
+  tinyStation: '駅へ',
+  tinyFlight: '矢印で移動。ジャンプ長押しで上昇。数字の近くで離そう。',
   malJump: 'ジャンプして盾を取ろう！',
   malborkChoice: 'マルボルク',
   malborkTitle: 'マルボルク城',

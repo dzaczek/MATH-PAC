@@ -180,7 +180,7 @@ export function createRidge(scene, level, team = [], rescue = () => {}) {
     if (flat(player, slots[0]) < 2.1) return 'sled';
     return '';
   }
-  function action() {
+  function otherAction() {
     if (orbit.active) return '🌍 ' + t('orbitBack');
     if (flight) return '🪂 ' + t('landHere');
     if (rides.active || cable.active) return '';
@@ -191,11 +191,14 @@ export function createRidge(scene, level, team = [], rescue = () => {}) {
     if (ride) return t('ridge_' + ride);
     const station = cable.near(player);
     if (station !== -1) return '🚡 ' + t(stations[(station + 1) % 4]);
+    return null;
+  }
+  function action() {
+    const other = otherAction();
+    if (other !== null) return other;
     const i = train.near(player);
-    if (i === -1) return '';
-    return (
-      '🚂 ' + t(train.calling ? 'cancelCall' : train.waiting && train.stop === i ? 'train' : 'callTrain')
-    );
+    if (i < 0) return '';
+    return train.calling ? '🚂 ' + t('cancelCall') : t(train.waiting && train.stop === i ? 'train' : 'callTrain');
   }
   function interact(p, alt) {
     player.copy(p);
@@ -436,6 +439,9 @@ export function createRidge(scene, level, team = [], rescue = () => {}) {
     },
     get localFlight() {
       return flight;
+    },
+    get actionPrompt() {
+      return !train.calling && otherAction() === null && train.near(player) >= 0 ? 'train' : null;
     },
     get actionLabel() {
       return action();

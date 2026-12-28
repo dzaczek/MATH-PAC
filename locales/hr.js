@@ -1,4 +1,9 @@
 export default {
+  tinyChoice: 'Mali svijet',
+  tinyTitle: 'Zemlja igračaka',
+  tinyIntro: 'Skači po namještaju i penji se ljestvama. F širi krila. G te vodi na stanicu. Ondje opet pritisni G za vožnju.',
+  tinyStation: 'Na stanicu',
+  tinyFlight: 'Upravljaj strelicama. Drži skok za uspon. Pusti kod broja.',
   malJump: 'Skoči po štit!',
   malborkChoice: 'Malbork',
   malborkTitle: 'Dvorac Malbork',

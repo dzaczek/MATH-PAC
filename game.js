@@ -76,9 +76,6 @@ try {
 const previewStage = Number(new URLSearchParams(location.search).get('stage'));
 if (Number.isInteger(previewStage) && previewStage >= 1 && previewStage <= STAGES) {
   stageInput.value = String(previewStage);
-  const url = new URL(location.href);
-  url.searchParams.delete('stage');
-  history.replaceState(null, '', url);
 }
 function selectedStage() {
   return Math.max(1, Math.min(STAGES, Math.trunc(Number(stageInput.value)) || 1));
@@ -338,6 +335,12 @@ function startLevel(idx, mode) {
     alert(t('finish'));
     location.reload();
     return;
+  }
+  // Keep the selected level in a shareable preview link across refreshes.
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.set('stage', String(idx + 1));
+    history.replaceState(null, '', url);
   }
   document.getElementById('message-area').style.opacity = 0;
   course?.dispose();

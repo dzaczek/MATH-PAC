@@ -1,4 +1,9 @@
 export default {
+  tinyChoice: 'Minimundo',
+  tinyTitle: 'Terra dos brinquedos',
+  tinyIntro: 'Salta nos móveis e sobe as escadas. F abre as asas. G leva-te à estação. Aí, prime G para viajar.',
+  tinyStation: 'Ir à estação',
+  tinyFlight: 'Usa as setas. Mantém o salto premido para subir. Solta perto do número.',
   malJump: 'Salta para apanhar o escudo!',
   malborkChoice: 'Malbork',
   malborkTitle: 'Castelo de Malbork',

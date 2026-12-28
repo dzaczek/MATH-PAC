@@ -1,3 +1,4 @@
+import { verifyTiny } from './tiny.js';
 import { verifyMalbork } from './malbork.js';
 import { verifySwiss } from './swiss.js';
 import { verifyRidge } from './ridge.js';
@@ -19,6 +20,7 @@ try {
   const scene = new T.Scene();
   verifySwiss(scene);
   verifyMalbork(scene);
+  verifyTiny(scene);
   const savedLanguage = language;
   function verifyStory(q) {
     if (q.goal) return;
@@ -664,7 +666,7 @@ try {
   c.dispose();
 
   result.textContent =
-    'OK · 500 etapów, 17 trybów, Malbork, Węgry, Szwajcaria, Aare, łódź podwodna i kosmos 3D, kopalnia z dwiema windami i spływem, lot na skrzydłach, dżungla, wersje językowe · ' +
+    'OK · 500 etapów, 18 trybów, Kraina zabawek, Malbork, Węgry, Szwajcaria, Aare, łódź podwodna i kosmos 3D, kopalnia z dwiema windami i spływem, lot na skrzydłach, dżungla, wersje językowe · ' +
     Object.keys(locales).length +
     ', 22 wyspy, 30 połączeń w obie strony, lot po zebraniu 4 motyli, trasa ze sterowaniem i z samą strzałką ↑, powroty do flag, 500 tras platformowych, 6 pieszych przejść i 10 prób kolei, 3 przejazdy ekspresu, 3 śluzy, 2 przejazdy kolejką linową, 2 okrążenia planety, Lodowy Grzbiet pieszo i pojazdami, 4 loty, 1000 zadań, ' +
     totalStops +

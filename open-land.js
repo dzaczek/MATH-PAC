@@ -498,7 +498,7 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
       (atRocket() || flying)
     );
   }
-  function action() {
+  function otherAction() {
     if (orbit?.active) return '🌍 ' + t('orbitBack');
     if (ridge?.active) return '';
     if (flying) return '🪂 ' + t('landHere');
@@ -507,12 +507,14 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
     if (atRocket()) return '🚀 ' + t('takeOff');
     const label = ridge?.label(player) || shortcut.label(player);
     if (label) return label;
+    return null;
+  }
+  function action() {
+    const other = otherAction();
+    if (other !== null) return other;
     const i = train.near(player);
     if (i < 0) return '';
-    return (
-      '🚂 ' +
-      (train.calling ? t('cancelCall') : train.waiting && train.stop === i ? t('train') : t('callTrain'))
-    );
+    return train.calling ? '🚂 ' + t('cancelCall') : t(train.waiting && train.stop === i ? 'train' : 'callTrain');
   }
   let heading = 0;
   const ctx = document.getElementById('map').getContext('2d');
@@ -636,6 +638,9 @@ export function createLandCourse(scene, level, team = [], rescue = () => {}) {
     },
     get riding() {
       return flying || train.aboard || shortcut.active || !!ridge?.active;
+    },
+    get actionPrompt() {
+      return !train.calling && otherAction() === null && train.near(player) >= 0 ? 'train' : null;
     },
     get actionLabel() {
       return action();

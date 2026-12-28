@@ -66,7 +66,7 @@
   gap: .55em;
   padding-block: 9px;
 }
-#transport kbd {
+:is(#transport, #action-cue) kbd {
   display: inline-grid;
   place-items: center;
   position: relative;
@@ -80,7 +80,7 @@
   color: #16294d;
   font: 900 1em/1 system-ui, sans-serif;
 }
-#transport kbd::after {
+:is(#transport, #action-cue) kbd::after {
   content: '';
   position: absolute;
   right: -.48em;
@@ -641,17 +641,92 @@ body.game-running:not(.in-lesson) > #tools {
 }
 [data-kind='dive'] #btn-jump {background:#0d7897;}
 
-:is([data-kind='malbork'], [data-kind='swiss']) #map {
+:is([data-kind='tiny'], [data-kind='malbork'], [data-kind='swiss']) #map {
   width: clamp(140px, 16vw, 224px);
   border: 2px solid #fff9d4;
 }
 @media (max-width: 720px), (max-height: 580px) {
-  :is([data-kind='malbork'], [data-kind='swiss']) #map {
+  :is([data-kind='tiny'], [data-kind='malbork'], [data-kind='swiss']) #map {
     width: clamp(100px, 28vw, 128px);
   }
 }
 @media (max-height: 500px) {
-  :is([data-kind='malbork'], [data-kind='swiss']) #hint {
+  :is([data-kind='tiny'], [data-kind='malbork'], [data-kind='swiss']) #hint {
     top: 76px;
+  }
+}
+
+/* A matching picture on the control and beside the player makes reading optional. */
+.action-picture {
+  display: inline-flex;
+  width: 40px;
+  flex: none;
+  filter: drop-shadow(0 1px 0 #ffffff80);
+}
+.action-picture svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+#action-cue:not([hidden]) {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 108px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 2px 9px 5px 1px;
+  border: 3px solid #fff9ce;
+  border-radius: 22px 22px 22px 6px;
+  background: #193763;
+  box-shadow: 0 4px #07193c, 0 6px 12px #081c4d44;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+  font-size: 21px;
+}
+#action-cue .action-picture {
+  width: 46px;
+}
+#transport button.suggested {
+  outline: 3px solid #85ffdf;
+  outline-offset: 4px;
+}
+@keyframes show-press {
+  0%, 28%, 65%, 100% { transform: none; }
+  41%, 52% {
+    background: #83ffda;
+    box-shadow: 0 1px #16294d;
+    transform: translateY(3px) scale(.93);
+  }
+}
+@keyframes show-finger {
+  0%, 100% { transform: translate(3px, 4px); }
+  35%, 60% { transform: translate(-2px, -2px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #action-cue kbd, #transport .suggested kbd {
+    animation: show-press 1.65s ease-in-out infinite;
+  }
+  #action-cue kbd::after, #transport .suggested kbd::after {
+    animation: show-finger 1.65s ease-in-out infinite;
+  }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  #transport button[data-icon]:not([data-icon='']) {
+    min-height: 48px;
+    gap: 14px;
+    padding: 4px 8px;
+    font-size: 18px;
+  }
+  #transport button[data-icon]:not([data-icon='']) span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

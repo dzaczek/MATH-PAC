@@ -1,4 +1,9 @@
 export default {
+  tinyChoice: 'Minivilág',
+  tinyTitle: 'Játékország',
+  tinyIntro: 'Ugrálj a bútorokon, mássz létrára! Az F kinyitja a szárnyad. A G az állomásra visz. Ott nyomd meg újra a G-t az induláshoz.',
+  tinyStation: 'Az állomásra',
+  tinyFlight: 'A nyilakkal irányíts! Tartsd nyomva az ugrást az emelkedéshez. A számnál engedd el.',
   malJump: 'Ugorj a pajzsért!',
   malborkChoice: 'Malbork',
   malborkTitle: 'Malbork vára',

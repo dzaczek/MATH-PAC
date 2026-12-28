@@ -38,7 +38,7 @@ Open [the game](http://127.0.0.1:8765/). The browser needs WebGL and access to T
 
 ## Play
 
-Choose an island or enter a stage number. The map selects a different adventure for each stage. You can choose any of the 17 modes for a single stage at any number range. The portal returns you to the campaign. After the first 20 stages, each group of ten rotates the original ten modes. Progress markers light up at 3, 6 and 9 objectives. Flags and temporary effects last for the current run. Your browser saves the stage number and profile.
+Choose an island or enter a stage number. The map selects a different adventure for each stage. You can choose any of the 18 modes for a single stage at any number range. The portal returns you to the campaign. After the first 20 stages, each group of ten rotates the original ten modes. Progress markers light up at 3, 6 and 9 objectives. Flags and temporary effects last for the current run. Your browser saves the stage number and profile.
 
 | First stage | Mode | Goal |
 | --- | --- | --- |
@@ -59,6 +59,9 @@ Choose an island or enter a stage number. The map selects a different adventure 
 | [17](http://127.0.0.1:8765/?stage=17) | Swiss Grand Tour | Explore two lakes, the glacier, two castles, dairies and chocolate fountains. Use F at a station to board a coaster, ski or take the cable car. Elsewhere F flies you to the next number or portal. |
 | [18](http://127.0.0.1:8765/?stage=18) | Kayaking the Danube | Paddle to Budapest. Choose a channel around each island and collect the numbered buoys. F gives a short boost. G stops or restarts the kayak. Solve one addition and one subtraction puzzle. |
 | [19](http://127.0.0.1:8765/?stage=19) | Malbork Castle | Lower the drawbridge, push a crate onto a pressure plate, ring the bell in Gdanisko and find the underground treasury. Solve two arithmetic puzzles and step on the tiles in order of their dots. |
+| [20](http://127.0.0.1:8765/?stage=20) | Toyland Express | Bounce up to the sofas, climb ladders and explore the rooms of a toy apartment. Fly through star hoops, reach the kitchen counter, ride the train and choose a track. |
+
+In Toyland, use F to open or fold the butterfly wings. Fly with the arrows and hold jump to rise. Release near the number to line up with it. G takes you to the station. Press G again on the platform to ride. The star pads are trampolines, and you can land safely on the floor. Look for the wing and train pictures next to the key to press. The same picture beside the player is a touch button. Furniture uses simplified height grids with procedural colors and decoration.
 
 In Malbork, walk with the arrow keys or press G to follow the falcon to the next goal. Steer to take control again. Press F at the winch, bell or stairs. Return from the vault to reach the portal in the upper courtyard. For an optional challenge, find the three shields marked on the map and jump for each with Space or the touch button. Collect all three to wear a crown for the rest of the stage.
 
@@ -108,6 +111,7 @@ The default mode allows retries. On collection routes, the optional challenge st
 | Course registry and progress flags | `modes.js`, `checkpoints.js` |
 | Swiss Grand Tour | `swiss.js`, `swiss-map.js`, `swiss-travel.js`, `swiss-land.js`, `swiss-towns.js`, `swiss-food.js`, `swiss-coaster.js`, `swiss-alpine.js` |
 | Malbork Castle | `malbork.js`, `malbork-route.js`, `malbork-guide.js`, `malbork-land.js`, `malbork-middle.js`, `malbork-high.js`, `malbork-machines.js`, `malbork-vault.js` |
+| Toyland Express | `tiny.js`, `tiny-room.js`, `tiny-shapes.js`, `toy-details.js`, `tiny-art.js`, `tiny-rail.js` |
 | River and boat | `hungary.js`, `danube.js`, `aare.js`, `river.js`, `river-logic.js`, `river-land.js` |
 | Monster arena | `monsters.js`, `monster-art.js` |
 | Racing and sledding | `racer.js`, `racer-art.js` |

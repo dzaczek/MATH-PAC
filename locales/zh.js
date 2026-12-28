@@ -1,4 +1,9 @@
 export default {
+  tinyChoice: '迷你世界',
+  tinyTitle: '玩具王国',
+  tinyIntro: '跳上家具，爬上梯子。按 F 展开翅膀，按 G 前往车站。在车站再按 G 乘车。',
+  tinyStation: '去车站',
+  tinyFlight: '用方向键移动。按住跳跃键上升，靠近数字时松开。',
   malJump: '跳起来拿盾牌！',
   malborkChoice: '马尔堡',
   malborkTitle: '马尔堡城堡',

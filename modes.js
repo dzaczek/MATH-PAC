@@ -1,5 +1,6 @@
 import { createHungary } from './hungary.js';
 import { createMalbork } from './malbork.js';
+import { createTiny } from './tiny.js';
 import { swiss } from './swiss.js';
 import { createAare } from './aare.js';
 import { createMine } from './mine.js';
@@ -19,6 +20,7 @@ import { createDive, createClimb, createCastle } from './exploration.js';
 const builders = {
   swiss,
   malbork: createMalbork,
+  tiny: createTiny,
   hungary: createHungary,
   aare: createAare,
   mine: createMine,

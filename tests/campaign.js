@@ -37,11 +37,11 @@ const opening = [
   'swiss',
   'hungary',
   'malbork',
-  'castle',
+  'tiny',
 ];
 
 export function verifyCampaign(code) {
-  check(stageCount === 500 && new Set(modes).size === 17, 'Campaign size');
+  check(stageCount === 500 && new Set(modes).size === 18, 'Campaign size');
   let previous;
   for (let i = 0; i < stageCount; i++) {
     const plan = stagePlan(i);
@@ -554,7 +554,7 @@ function exploreSky(c, p, tick, level) {
       walk(id);
     }
   }
-  check(!c.actionLabel, 'Flight unlocked early');
+  check(!c.actionLabel && !c.actionPrompt, 'Flight unlocked early');
   visit(0);
   check(seen.size === routes.length && c.butterflyCount === butterflies.length, 'Garden coverage');
   walk(10);
@@ -562,9 +562,10 @@ function exploreSky(c, p, tick, level) {
   for (let i = 0; i < 50; i++) tick(0, stride);
   for (let i = 0; i < 80; i++) tick();
   check(flat(p, islands[11]) < 0.1 && c.butterflyCount === 4, 'Garden fall');
+  check(c.actionPrompt === 'wings', 'Flight cue after unlocking the wings');
   c.interact(p, false);
   for (let i = 0; i < 90; i++) tick();
-  check(c.flying && p.y > 20 && c.actionLabel, 'Wings');
+  check(c.flying && p.y > 20 && c.actionLabel && !c.actionPrompt, 'Wings');
   for (let i = 0; i < 177; i++) tick(stride);
   c.interact(p, false);
   for (let i = 0; i < 120; i++) tick();

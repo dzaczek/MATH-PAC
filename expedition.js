@@ -13,8 +13,9 @@ export function group(root, x = 0, y = 0, z = 0) {
 }
 
 // Static pieces on each moving parent share geometry and a draw call per shape.
-export function kit(root, cellSize = 0) {
+export function kit(root, cellSize = 0, shapes = {}) {
   const geometries = {
+    ...shapes,
     box: () => new T.BoxGeometry(),
     log: () => new T.CylinderGeometry(0.5, 0.5, 1, 14),
     cone: () => new T.ConeGeometry(0.5, 1, 9),
@@ -156,10 +157,13 @@ export function expedition(
     get checkpoint() {
       return state.checkpoint;
     },
-    solveCheckpoint() {
-      state.solveCheckpoint?.();
+    solveCheckpoint(branch) {
+      state.solveCheckpoint?.(branch);
     },
     launch: state.launch,
+    get actionPrompt() {
+      return state.actionPrompt;
+    },
     get actionLabel() {
       return state.actionLabel;
     },
