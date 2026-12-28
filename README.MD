@@ -1,6 +1,6 @@
 # MATH-PAC
 
-A browser platformer for practising counting, addition and subtraction in Polish, English, German, French, Hungarian, Croatian, Ukrainian, Swedish, Portuguese, Spanish, Italian, Serbian, Latvian, Finnish, Japanese, Korean and Simplified Chinese. Each stage has ten objectives and an exit portal. The 500 stages cover the numbers 1 through 5,000.
+A browser platformer for practising counting, addition and subtraction in Polish, English, German, French, Hungarian, Croatian, Ukrainian, Swedish, Portuguese, Spanish, Italian, Serbian, Latvian, Finnish, Japanese, Korean, Simplified Chinese and Thai. Each stage has ten objectives and an exit portal. The 500 stages cover the numbers 1 through 5,000.
 
 [Public game](https://math-pac.sysop.cat/)
 
