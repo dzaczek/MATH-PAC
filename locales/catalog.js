@@ -13,6 +13,7 @@ import ja from './ja.js';
 import ko from './ko.js';
 import zh from './zh.js';
 import th from './th.js';
+import hi from './hi.js';
 export const packs = {
   hu: ['hu-HU', '🇭🇺 Magyar', hu],
   hr: ['hr-HR', '🇭🇷 Hrvatski', hr],
@@ -28,4 +29,5 @@ export const packs = {
   ko: ['ko-KR', '🇰🇷 한국어', ko],
   zh: ['zh-CN', '🇨🇳 简体中文', zh],
   th: ['th-TH', '🇹🇭 ภาษาไทย', th],
+  hi: ['hi-IN', '🇮🇳 हिन्दी', hi],
 };
