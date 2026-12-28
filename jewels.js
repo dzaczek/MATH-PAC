@@ -110,7 +110,14 @@ export class Jewel {
     this.face.emissive.set(active ? 0x156936 : 0x190b37);
     this.digits.material.color.set(active ? 0x0b2540 : 0xffebad);
   }
-  update(time, camera, player) {
+  update(time, camera, player, aiming = false) {
+    // At a missed gate the pilot may be directly between the chase camera and the number.
+    // Bring just the active token forward until the vehicle starts moving again.
+    const overlay = this.active && aiming;
+    if (this.flying && this.mesh.renderOrder !== (overlay ? 20 : 0)) {
+      this.mesh.renderOrder = overlay ? 20 : 0;
+      this.face.depthTest = this.rim.material.depthTest = this.digits.material.depthTest = !overlay;
+    }
     if (reduced) time = 0;
     const distance = this.mesh.position.distanceTo(player);
     const scale = this.active ? 1.18 : 1 - 0.33 * T.MathUtils.smoothstep(distance, 3, 11);

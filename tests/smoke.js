@@ -586,15 +586,17 @@ try {
     const pivot = new T.Group();
     const p = pivot.position.copy(c.spawn);
     let stops = 0;
+    c.launch();
     for (const slot of [...c.slots, c.exitPoint]) {
-      const target = new T.Vector3(slot.x, slot.y, 0);
-      for (let f = 0; f < 450 && p.distanceTo(target) > 1.5; f++) {
-        const d = target.clone().sub(p).normalize().multiplyScalar(0.125);
+      const target = slot.clone();
+      for (let f = 0; f < 450 && p.distanceTo(target) > 1.2; f++) {
+        const d = target.clone().sub(p).setZ(0).clampLength(0, 0.125);
         c.effects(1 / 60);
         c.move(p, { x: d.x, z: -d.y }, false, 1 / 60, level === 7);
         c.follow(pivot, 1 / 60);
       }
-      if (p.distanceTo(target) > 1.5) throw Error('Rocket target ' + level);
+      if (p.distanceTo(target) > 1.25)
+        throw Error('Rocket target ' + level + ' ' + p.toArray() + ' -> ' + target.toArray());
       if (slot === c.exitPoint) break;
       if (c.exitOpen) throw Error('Early rocket portal');
       c.advance();
@@ -658,7 +660,7 @@ try {
   c.dispose();
 
   result.textContent =
-    'OK · 500 etapów, 13 trybów, kopalnia z dwiema windami i spływem, lot na skrzydłach, dżungla, 4 języki, 22 wyspy, 30 połączeń w obie strony, lot po zebraniu 4 motyli, trasa ze sterowaniem i z samą strzałką ↑, powroty do flag, 500 tras platformowych, 6 pieszych przejść i 10 prób kolei, 3 przejazdy ekspresu, 3 śluzy, 2 przejazdy kolejką linową, 2 okrążenia planety, Lodowy Grzbiet pieszo i pojazdami, 4 loty, 1000 zadań, ' +
+    'OK · 500 etapów, 14 trybów, Aare, łódź podwodna i kosmos 3D, kopalnia z dwiema windami i spływem, lot na skrzydłach, dżungla, 4 języki, 22 wyspy, 30 połączeń w obie strony, lot po zebraniu 4 motyli, trasa ze sterowaniem i z samą strzałką ↑, powroty do flag, 500 tras platformowych, 6 pieszych przejść i 10 prób kolei, 3 przejazdy ekspresu, 3 śluzy, 2 przejazdy kolejką linową, 2 okrążenia planety, Lodowy Grzbiet pieszo i pojazdami, 4 loty, 1000 zadań, ' +
     totalStops +
     ' zagadek na trasie, powroty, upadki i ratowanie zwierząt';
 } catch (error) {

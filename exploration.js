@@ -2,15 +2,13 @@ import * as T from 'three';
 import { blocks } from './blocks.js';
 import { animalTrain, rescueIcon } from './animals.js';
 import { t } from './i18n.js';
-import { buildReef, buildSummit, buildFort } from './exploration-worlds.js';
+import { buildSummit, buildFort } from './exploration-worlds.js';
 
 const V = T.Vector3;
 const { sin, cos, PI } = Math;
 const up = new V(0, 0.6, 0);
 
-export function createDive(...args) {
-  return explore('dive', '🐠', 0x118dc1, buildReef, ...args);
-}
+export { createDive } from './submarine.js';
 
 export function createClimb(...args) {
   return explore('climb', '🧗', 0x99dbff, buildSummit, ...args);
@@ -134,7 +132,7 @@ function explore(kind, emoji, sky, build, scene, level, team = [], rescue = () =
     camera.lookAt(aim);
     camera.updateMatrixWorld();
     fog.near = back.length() + 3;
-    fog.far = fog.near + (kind === 'dive' ? 22 : 38);
+    fog.far = fog.near + 38;
     if (portal.visible) {
       portal.quaternion.copy(camera.quaternion);
       portal.scale.setScalar(1 + 0.045 * sin(clock * 4));

@@ -64,7 +64,7 @@ export function kit(root) {
 export const glow = (color) => color + 0x1000000;
 
 // Each expedition supplies its own movement, camera pose and scenery. The
-// pickup order, rescue, exit and lifecycle stay identical across the three.
+// pickup order, rescue, exit and lifecycle stay identical across stages.
 export function expedition(
   scene,
   index,
@@ -79,7 +79,8 @@ export function expedition(
   scene.fog = new T.Fog(fog, near, far);
   const icon = rescueIcon(index),
     friends = animalTrain(root, spawn, team, slots[4], icon, 1.3);
-  const portal = group(root, exitPoint.x, exitPoint.y + 0.6, exitPoint.z);
+  const airborne = !!slots[0].flying;
+  const portal = group(root, exitPoint.x, exitPoint.y + (airborne ? 0 : 0.6), exitPoint.z);
   const gate = kit(portal);
   gate.piece('ring', glow(0xffcc46), 0, 0, 0, 4.7);
   gate.piece('ring', glow(0x87faff), 0, 0, 0, 4);
@@ -125,9 +126,14 @@ export function expedition(
     exitPoint,
     name: t(kind + 'Title'),
     instructions: t(kind + 'Intro'),
+    rocket: kind === 'orbit',
+    dive: kind === 'dive',
     exitHint: t('enterExit'),
     describe: (text) => text,
-    guide: (p) => (count === 10 ? t('enterExit') : state.guide(p)),
+    guide: (p) => (count === 10 && kind !== 'orbit' && kind !== 'dive' ? t('enterExit') : state.guide(p)),
+    get aiming() {
+      return !!state.aiming;
+    },
     get target() {
       return state.target?.() ?? goal();
     },
@@ -144,8 +150,11 @@ export function expedition(
     get actionLabel() {
       return state.actionLabel;
     },
+    get switchLabel() {
+      return state.switchLabel;
+    },
     interact(p, alt) {
-      if (!alt && !finished) state.interact?.(p);
+      if (!finished && !state.checkpoint && (!alt || state.switchLabel)) state.interact?.(p, alt);
     },
     get riding() {
       return !!state.riding;
@@ -203,7 +212,7 @@ export function expedition(
       state.tick?.(p, reduced ? 0 : clock, dt);
       friends.follow(p, dt);
       // Keep companions out of the chase camera's line of sight.
-      if (kind === 'cloud')
+      if (airborne)
         friends.members.forEach((m, i) => {
           if (!m.visible) return;
           const row = Math.floor(i / 2);

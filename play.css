@@ -582,11 +582,12 @@ body.game-running:not(.in-lesson) > #tools {
   }
 }
 
-:is([data-kind='cloud'], [data-kind='jungle']) #map,
+:is([data-kind='cloud'], [data-kind='jungle'], [data-kind='aare'], [data-kind='orbit'], [data-kind='dive']) #map,
+[data-kind='aare'] #btn-jump,
 [data-kind='mine'] #btn-jump {
   display: none;
 }
-:is([data-kind='mine'], [data-kind='cloud'], [data-kind='jungle']) :is(#hint, .hud-item) {
+:is([data-kind='mine'], [data-kind='cloud'], [data-kind='jungle'], [data-kind='aare'], [data-kind='orbit'], [data-kind='dive']) :is(#hint, .hud-item) {
   border: 2px solid #fff9;
   border-radius: 20px;
   background: #102640df;
@@ -595,3 +596,11 @@ body.game-running:not(.in-lesson) > #tools {
 }
 [data-kind='jungle'] #btn-jump {background:#199155;}
 [data-kind='cloud'] #btn-jump {background:#794dcf;}
+@media (min-width:1025px) and (pointer:fine) {
+  :is([data-kind='dive'],[data-kind='orbit']) #transport {
+    left:20px;
+    bottom:20px;
+    transform:none;
+  }
+}
+[data-kind='dive'] #btn-jump {background:#0d7897;}

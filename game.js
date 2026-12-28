@@ -351,8 +351,8 @@ function startLevel(idx, mode) {
   body.classList.remove('choosing-channel');
   const boost = plan.kind === 'orbit' || plan.kind === 'cloud';
   const jumpButton = document.getElementById('btn-jump');
-  jumpButton.textContent = boost ? '⚡' : plan.kind === 'dive' ? '↟' : '⤒';
-  jumpButton.setAttribute('aria-label', t(boost ? 'boost' : plan.kind === 'dive' ? 'swimUp' : 'jumpKey'));
+  jumpButton.textContent = boost ? '⚡' : plan.kind === 'dive' ? '◎' : '⤒';
+  jumpButton.setAttribute('aria-label', t(boost ? 'boost' : plan.kind === 'dive' ? 'sonar' : 'jumpKey'));
   course = buildStage(plan, scene, teamIcons(), (animal) => {
     if (!profile.animals.includes(animal)) profile.animals.push(animal);
     if (!profile.gems.includes(idx)) profile.gems.push(idx);
@@ -764,7 +764,7 @@ function animate() {
   }
 
   const time = Date.now() * 0.002;
-  numbersOnBoard.forEach((n) => n.update(time, camera, pacman.pivot.position));
+  numbersOnBoard.forEach((n) => n.update(time, camera, pacman.pivot.position, course.aiming));
   for (let i = pickups.length - 1; i >= 0; i--) {
     const n = pickups[i];
     n.life -= dt;

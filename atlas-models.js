@@ -1,6 +1,7 @@
 // Each miniature is assembled from shared atlas primitives. The slot changes
 // accent colours so two excursions of the same kind can share a page.
 export const bases = {
+  aare: [0x27e3cf, 0x307eba],
   mine: [0x685384, 0x432750],
   cloud: [0xb2edff, 0x6d9ce0],
   jungle: [0x70ca41, 0x22584b],
@@ -34,6 +35,24 @@ export function excursion(put, mode, i) {
     put('disc', x, y, z + Math.sign(z) * 0.11, r * 0.52, 0.24, r * 0.52, gold).rotation.x = Math.PI / 2;
   }
   switch (mode) {
+    case 'aare':
+      for (const s of [-1, 1]) {
+        put('cone', s * 0.72, 0.66, -0.32, 1.36, 1.43, 1.21, 0x47875e);
+        put('cone', s * 0.72, 1.16, -0.32, 0.52, 0.52, 0.51, cream);
+      }
+      box(0, 0.27, 0.54, 1.95, 0.36, 0.95, red);
+      box(0, 0.57, 0.47, 0.12, 1.7, 0.12, dark);
+      box(0.38, 1.22, 0.47, 0.83, 0.76, 0.12, red);
+      for (const a of [0, Math.PI / 2]) box(0.38, 1.22, 0.56, 0.47, 0.14, 0.08, cream, a);
+      return true;
+    case 'dive':
+      sphere(0, 0.66, 0, 2.4, 1.12, 1.1, gold);
+      sphere(0.61, 0.74, 0.24, 0.93, 0.8, 0.71, blue);
+      for (const x of [-0.65, -0.19]) sphere(x, 0.7, 0.53, 0.32, 0.32, 0.2, dark);
+      box(-0.29, 1.35, 0, 0.19, 0.68, 0.18, gold);
+      box(-0.15, 1.65, 0, 0.48, 0.19, 0.21, dark);
+      box(-1.1, 0.64, 0.03, 0.19, 0.93, 0.19, red);
+      return true;
     case 'mine':
       sphere(0, 0.63, -0.25, 2.38, 1.96, 1.53, 0x584463);
       box(0, 0.62, 0.55, 1.32, 1.18, 0.18, 0x201e34);

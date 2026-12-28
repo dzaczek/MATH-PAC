@@ -16,6 +16,10 @@ A browser platformer for practising counting, addition and subtraction in Polish
 | --- | --- | --- |
 | ![Mine galleries](docs/kopalnia.jpg) | ![Flight through the clouds](docs/skrzydla.jpg) | ![Treetop routes](docs/dzungla.jpg) |
 
+| Star Trail | Coral Reef | Aare River Run |
+| --- | --- | --- |
+| ![Rocket approaching gate 51](docs/kosmos.jpg) | ![Submarine on the reef](docs/rafa.jpg) | ![Raft on the Aare](docs/aare.jpg) |
+
 ## Run locally
 
 From the repository root, start a static server.
@@ -28,7 +32,7 @@ Open [the game](http://127.0.0.1:8765/). The browser needs WebGL and access to T
 
 ## Play
 
-Choose an island or enter a stage number. The map selects a different adventure for each stage. You can override the mode for one stage. The portal returns you to the campaign. After the first 20 stages, each group of ten rotates the original ten modes. Crystal Mine, Cloud Wings and Vine Jungle are also available from the mode selector at every number range. Progress markers light up at 3, 6 and 9 objectives. Flags and temporary effects last for the current run. Your browser saves the stage number and profile.
+Choose an island or enter a stage number. The map selects a different adventure for each stage. You can choose any of the 14 modes for a single stage. The portal returns you to the campaign. After the first 20 stages, each group of ten rotates the original ten modes. Crystal Mine, Cloud Wings, Vine Jungle and Aare River Run are also available from the mode selector at every number range. Progress markers light up at 3, 6 and 9 objectives. Flags and temporary effects last for the current run. Your browser saves the stage number and profile.
 
 | First stage | Mode | Goal |
 | --- | --- | --- |
@@ -36,8 +40,8 @@ Choose an island or enter a stage number. The map selects a different adventure 
 | 2 | Train | Pick the only sign greater than the engine. |
 | 3 | River | Solve three stories within ten, pick channels and steer through the rapids for up to 24 stars. |
 | 4 | Monsters | Eat smaller creatures to grow. Equal numbers bounce. A larger creature sends you to the last flag with three seconds of protection. Blue pads are safe. |
-| 6 | Rocket | Fly between numbered targets and boost through space. |
-| 7 | Dive | Swim across the reef using the arrow keys or touch controls. |
+| [6](http://127.0.0.1:8765/?stage=6) | Star Trail | Fly through numbered gates between planets. Steer around asteroids, hold Space to boost and solve a puzzle at the fifth gate. |
+| [7](http://127.0.0.1:8765/?stage=7) | Coral Reef | Pilot the submarine through rings of pearls past fish and wrecks. Press Space or tap ◎ for a four-second sonar trail. |
 | 8 | Climb | Jump up the mountain, then take the long slide down. |
 | 9 | Race | Steer through numbered gates. If you miss a gate, steer into it to continue. |
 | 10 | Castle | Follow the carpet and solve puzzles at the gates. |
@@ -45,6 +49,9 @@ Choose an island or enter a stage number. The map selects a different adventure 
 | [13](https://math-pac.sysop.cat/?stage=13&v=26) | Crystal Mine | Follow the green dot through side tunnels. Solve two stories to activate the lifts. Walk onto the cart and raft. Steer left and right on the underground river. |
 | [14](https://math-pac.sysop.cat/?stage=14&v=26) | Cloud Wings | Use the arrows to climb, dive and turn through ten hoops. Hold Space to boost. Press F to hover or resume. |
 | [15](https://math-pac.sysop.cat/?stage=15&v=26) | Vine Jungle | Jump with Space or the touch button. Pick a branch with the arrows or hold jump alone to follow the numbers. |
+| [16](http://127.0.0.1:8765/?stage=16) | Aare River Run | Paddle through an Alpine valley inspired by the Aare. Steer left or right around three islands, speed up with Up and slow down with Down. |
+
+On Star Trail and Coral Reef, press an arrow key to start cruising. Use the arrows to change altitude and steer left or right. F starts or stops the engine. G reverses toward the previous number. The vehicle brakes if you miss a gate. Line up with the number to move forward again.
 
 The default mode allows retries. On collection routes, the optional challenge starts with five hearts and costs a heart for a wrong pickup. Monsters on a manually selected stage 1 start at size 1 so that 0 is edible. The ten growth steps end at 11.
 
@@ -84,12 +91,12 @@ The default mode allows retries. On collection routes, the optional challenge st
 | Open worlds and vehicles | `open-land.js`, `glacier.js`, `ridge-orbit.js`, `land-rides.js`, `railway-loop.js` |
 | Number Express and comparison rules | `express.js`, `express-route.js`, `express-land.js`, `rail-logic.js` |
 | Course registry and progress flags | `modes.js`, `checkpoints.js` |
-| River and boat | `river.js`, `river-logic.js`, `river-land.js` |
+| River and boat | `aare.js`, `river.js`, `river-logic.js`, `river-land.js` |
 | Monster arena | `monsters.js`, `monster-art.js` |
 | Racing and sledding | `racer.js`, `racer-art.js` |
-| Diving, climbing and castle | `exploration.js`, `exploration-worlds.js` |
+| Climbing and castle | `exploration.js`, `exploration-worlds.js` |
 | Sound effects | `effects-audio.js` |
-| Full-stage flight | `rocket-course.js` |
+| 3D rocket and submarine | `voyage.js`, `rocket-course.js`, `submarine.js` |
 | Puzzles, speech, profile and translations | `lessons.js`, `i18n.js` |
 | Companions, pickups and victory animation | `animals.js`, `jewels.js`, `finale.js` |
 | Browser UI | `index.html`, `map.css`, `play.css`, `adventure.css` |

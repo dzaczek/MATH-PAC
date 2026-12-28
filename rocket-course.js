@@ -1,353 +1,231 @@
 import * as T from 'three';
-import { t } from './i18n.js';
-import { animalTrain, animalName, rescueIcon } from './animals.js';
 import { rocketModel } from './speedways.js';
-
+import { V, group, kit, glow } from './expedition.js';
+import { voyage } from './voyage.js';
 const { sin, cos, PI } = Math;
-const { clamp, damp } = T.MathUtils;
-const tau = 2 * PI;
 
-export function createRocketCourse(scene, level, team, rescue) {
-  const group = new T.Group();
-  scene.add(group);
-  const oldBackground = scene.background,
-    oldFog = scene.fog;
-  scene.background = new T.Color(0x0d113b);
-  scene.fog = null;
-  const color = new T.Color().setHSL((0.57 + level * 0.079) % 1, 0.76, 0.35);
-  const spawn = new T.Vector3(0, 0, 0);
-  const slots = Array.from({ length: 10 }, (_, i) => ({
-    flying: true,
-    x: 10 + i * 14,
-    y: i === 0 ? 0 : 4.7 * sin(i * (1.37 + (level % 4) * 0.19) + level * 0.9),
-    z: 0,
-  }));
-  const exitPoint = new T.Vector3(151, 0, 0);
-  const route = [spawn, ...slots.map((v) => new T.Vector3(v.x, v.y, 0)), exitPoint];
-  let seed = level + 1;
-  function random() {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  }
-  function mesh(geo, material, x, y, z, parent = group) {
-    const m = new T.Mesh(geo, material);
-    m.position.set(x, y, z);
-    parent.add(m);
-    return m;
-  }
-  function ring(radius, width, tint, x, y, z, parent) {
-    return mesh(
-      new T.TorusGeometry(radius, width, 8, 56),
-      new T.MeshBasicMaterial({ color: tint }),
-      x,
-      y,
-      z,
-      parent,
-    );
-  }
-  // Background objects sit at different depths for parallax while steering.
-  mesh(
-    new T.PlaneGeometry(460, 220),
+function universe(root) {
+  const sky = new T.Mesh(
+    new T.BoxGeometry(),
     new T.ShaderMaterial({
-      uniforms: { tint: { value: color } },
-      vertexShader:
-        'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec3 v;uniform vec3 tint;
+      side: T.BackSide,
+      depthWrite: false,
+      vertexShader: `varying vec3 ray;
+    void main(){ray=position;gl_Position=(projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.)).xyww;}`,
+      fragmentShader: `varying vec3 ray;
     void main(){
-      float y=v.y+12.*sin(v.x*.08)+3.*cos(v.x*.15+v.y*.09);
-      vec3 c=vec3(.008,.009,.057)+.65*tint*exp(-abs(y)/19.)+vec3(.085,.01,.15)*exp(-abs(y+17.)/12.);
+      vec3 d=normalize(ray);
+      float band=d.y+.21*sin(4.*d.x+1.)+.04*sin(17.*d.x);
+      float haze=.7+.2*sin(12.*d.x+8.*d.y)+.08*cos(46.*d.y-3.*sin(21.*d.x));
+      vec3 c=vec3(.009,.009,.065)+haze*exp(-abs(band)*5.)*vec3(.32,.021,.37);
+      c+=exp(-abs(d.y-.36*d.x+.41)*6.)*vec3(.008,.1,.36);
       gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
     }`,
     }),
-    75,
-    0,
-    -43,
   );
+  sky.frustumCulled = false;
+  sky.renderOrder = 10;
+  root.add(sky);
+  let seed = 684;
+  const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const stars = [];
-  for (let i = 0; i < 1900; i++) stars.push(random() * 290 - 68, random() * 72 - 36, -8 - random() * 31);
+  for (let i = 0; i < 6400; i++) stars.push(rand() * 270 - 135, rand() * 164 - 82, rand() * 510 - 475);
   const field = new T.BufferGeometry();
   field.setAttribute('position', new T.Float32BufferAttribute(stars, 3));
-  group.add(new T.Points(field, new T.PointsMaterial({ color: 0xe6faff, size: 0.16 })));
+  root.add(new T.Points(field, new T.PointsMaterial({ color: 0xe6fbff, size: 0.24, fog: false })));
+}
+
+function planet(root, x, y, z, r, palette, tilt, ringed) {
+  const g = group(root, x, y, z);
+  g.rotation.z = tilt;
+  const orb = new T.SphereGeometry(r, 56, 40);
+  const pos = orb.attributes.position,
+    col = [];
+  for (let i = 0; i < pos.count; i++) {
+    const u = pos.getY(i) / r + 0.04 * sin(pos.getX(i) * 0.67) + 0.014 * sin(pos.getZ(i) * 1.1);
+    const color = new T.Color(palette[Math.floor(20 + u * 7) % palette.length]);
+    col.push(color.r, color.g, color.b);
+  }
+  orb.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  const body = new T.Mesh(
+    orb,
+    new T.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.7,
+      emissive: palette[0],
+      emissiveIntensity: 0.13,
+    }),
+  );
+  g.add(body);
+  if (ringed) {
+    for (const [a, b, color] of [
+      [1.21, 1.31, 0xb885fa],
+      [1.37, 1.69, 0xffdb94],
+      [1.72, 1.78, 0xfffce1],
+      [1.84, 1.88, 0xe39cfd],
+    ]) {
+      const ring = new T.Mesh(
+        new T.RingGeometry(a * r, b * r, 90),
+        new T.MeshBasicMaterial({ color, side: T.DoubleSide }),
+      );
+      ring.rotation.x = 1.31;
+      g.add(ring);
+    }
+  }
+  const moon = group(g);
+  const m = kit(moon);
+  m.piece('rock', 0xc7d6ef, 0, 0, 0, r * 0.39);
+  for (let j = 0; j < 6; j++)
+    m.piece('oval', 0x8394ae, 0.1 * r * cos(j * 2.7), 0.1 * r * sin(j * 2.7), r * 0.13, r * 0.072);
+  m.bake();
+  return (time) => {
+    const a = 1.3 + time * 0.19;
+    body.rotation.y = time * 0.12;
+    moon.position.set(cos(a) * r * 1.41, sin(a) * r * 1.42, 0.88 * r);
+  };
+}
+
+function spaceport(root, slots) {
+  universe(root);
+  const orange = [0xf37645, 0xffb051, 0xffdda1, 0xf98742, 0xe45049];
+  const blue = [0x4c46ec, 0x1bd1f9, 0x98fafe, 0x3e84ee, 0x6562fc];
   const planets = [];
-  for (let i = 0; i < 7; i++) {
-    const x = 6 + i * 25,
-      y = (i % 2 ? 1 : -1) * (8 + random() * 5),
-      z = -16 - random() * 8;
-    const r = 3 + random() * 3.6;
-    const tint = new T.Color().setHSL((0.51 + i * 0.21 + level * 0.07) % 1, 0.78, 0.62);
-    const planet = mesh(
-      new T.SphereGeometry(r, 36, 22),
-      new T.MeshStandardMaterial({ color: tint }),
-      x,
-      y,
-      z,
+  for (let i = 0; i < 9; i++) {
+    const side = i % 2 ? 1 : -1;
+    planets.push(
+      planet(
+        root,
+        side * (31 + 3 * sin(i)),
+        5 * cos(i * 4),
+        -34 - i * 34,
+        9 + 1.33 * sin(i),
+        i % 2 ? blue : orange,
+        -side * 0.27,
+        i % 3 !== 1,
+      ),
     );
-    planet.rotation.z = (random() - 0.5) * 0.8;
-    if (i % 2 === 0) {
-      const disk = mesh(
-        new T.RingGeometry(r * 1.25, r * 1.7, 64),
-        new T.MeshBasicMaterial({ color: 0xffdd97, side: T.DoubleSide }),
-        0,
-        0,
-        0,
-        planet,
-      );
-      disk.rotation.x = 1.28;
-      ring(1.85 * r, 0.055, 0x9eeaff, 0, 0, 0, planet).rotation.x = 1.28;
-    }
-    const moon = mesh(
-      new T.IcosahedronGeometry(0.72, 1),
-      new T.MeshStandardMaterial({ color: 0xd9e6ff }),
-      0,
-      0,
-      0,
-      planet,
-    );
-    planets.push({ moon, r });
   }
-  const rings = slots.map(({ x, y }) => ring(2.13, 0.072, 0x72ffcc, x, y, -0.55));
-  const dots = new T.InstancedMesh(
-    new T.OctahedronGeometry(0.105),
-    new T.MeshBasicMaterial({ color: 0x82e6ff }),
-    77,
-  );
-  route.slice(1).forEach((p, i) => {
-    for (let k = 0; k < 7; k++) {
-      const v = route[i].clone().lerp(p, 0.26 + 0.08 * k);
-      dots.setMatrixAt(i * 7 + k, new T.Matrix4().makeTranslation(v.x, v.y, -0.35));
-    }
-  });
-  group.add(dots);
+  const { piece: p, bake } = kit(root);
   const rocks = [];
-  for (let i = 1; i < 10; i++) {
-    if (i === 3) continue;
-    const p = route[i].clone().lerp(route[i + 1], 0.5);
-    const y = p.y + (i % 2 ? 1 : -1) * 2.65;
-    const rock = mesh(
-      new T.DodecahedronGeometry(1.03),
-      new T.MeshStandardMaterial({ color: 0xab7492, flatShading: true }),
-      p.x,
-      y,
-      0,
-    );
-    for (let j = 0; j < 5; j++) {
-      const a = (j * tau) / 5;
-      mesh(
-        new T.DodecahedronGeometry(0.21 + random() * 0.2),
-        new T.MeshStandardMaterial({ color: 0x694868 }),
-        0.6 * sin(a),
-        0.6 * cos(a),
-        0.62,
-        rock,
-      );
-    }
-    rocks.push({ rock, y });
+  for (let j = 0; j < 165; j++) {
+    const x = (j % 2 ? 1 : -1) * (18 + 7 * (1 + sin(j * 7))),
+      y = 16 * cos(j * 3),
+      z = -j * 1.95;
+    p('rock', j % 3 ? 0x74617c : 0x9a7671, x, y, z, 1.5 + sin(j), 2.1, 2.4, j);
   }
-  const pet = route[3].clone().lerp(route[4], 0.5);
-  const icon = rescueIcon(level);
-  const friends = animalTrain(group, spawn, team, { x: pet.x - 2, y: pet.y - 0.86, z: 1.9 }, icon, 2.4);
-  const bubble = ring(1, 0.1, 0xffd24f, pet.x, pet.y, -0.1);
-  mesh(new T.CircleGeometry(0.96, 32), new T.MeshBasicMaterial({ color: 0x275389 }), 0, 0, -0.04, bubble);
-  let rescued = false;
-  const portal = new T.Group();
-  portal.position.copy(exitPoint);
-  group.add(portal);
-  portal.visible = false;
-  ring(2.03, 0.22, 0xffbe32, 0, 0, 0, portal);
-  ring(1.83, 0.07, 0xffffac, 0, 0, 0, portal);
-  mesh(new T.CircleGeometry(1.82, 48), new T.MeshBasicMaterial({ color: 0x7131ce }), 0, 0, -0.16, portal);
-  for (let i = 0; i < 24; i++) {
-    const a = i * 0.65,
-      r = 0.23 + 0.06 * i;
-    mesh(
-      new T.OctahedronGeometry(0.11),
-      new T.MeshBasicMaterial({ color: 0xffefb4 }),
-      r * cos(a),
-      r * sin(a),
-      0,
-      portal,
-    );
-  }
-  const craft = new T.Group();
-  group.add(craft);
-  const { tick } = rocketModel(craft);
-  craft.scale.setScalar(0.78);
-  const particles = new T.InstancedMesh(
-    new T.OctahedronGeometry(0.145),
-    new T.MeshBasicMaterial({ color: 0xffdf51 }),
-    18,
-  );
-  particles.visible = false;
-  particles.frustumCulled = false;
-  group.add(particles);
-  let age = 1,
-    origin = new T.Vector3(),
-    count = 0,
-    finished = false,
-    puzzle = false,
-    clock = 0,
-    direction = 1,
-    power = 0.4;
-  function burst(p) {
-    origin.copy(p);
-    age = 0;
-  }
-  function effects(dt) {
-    clock += dt;
-    age += dt;
-    tick(dt, power);
-    for (const { moon, r } of planets)
-      moon.position.set(
-        (r + 2) * cos(clock * 0.24),
-        r * 0.78 * sin(clock * 0.24),
-        r * 0.8 * sin(clock * 0.24),
-      );
-    rocks.forEach(({ rock, y }, i) => {
-      rock.position.y = y + sin(clock * 1.23 + i) * 1.6;
-      rock.rotation.z += dt * 0.32;
-    });
-    rings.forEach((m, i) => {
-      m.visible = i >= count;
-      m.material.color.setHex(i === count ? 0x88ffb8 : 0x5da2e8);
-      m.scale.setScalar(i === count ? 1 + 0.045 * sin(clock * 4) : 1);
-    });
-    portal.rotation.z -= dt * 1.4;
-    bubble.scale.setScalar(1 + 0.075 * sin(clock * 4));
-    particles.visible = age < 0.55;
-    if (particles.visible) {
-      for (let i = 0; i < 18; i++) {
-        const a = (tau * i) / 18,
-          dist = age * (4 + (i % 3));
-        particles.setMatrixAt(
-          i,
-          new T.Matrix4()
-            .makeScale(1 - age / 0.55, 1 - age / 0.55, 1 - age / 0.55)
-            .setPosition(origin.x + dist * cos(a), origin.y + dist * sin(a), 0.25),
-        );
-      }
-      particles.instanceMatrix.needsUpdate = true;
+  for (const [i, b] of slots.entries()) {
+    if (!i) continue;
+    const a = slots[i - 1];
+    // Soft bumpers sit beside, never on, the direct path to the number.
+    for (const s of [-1, 1]) {
+      const pos = b.clone().lerp(a, 0.5);
+      pos.x += s * 6;
+      const g = group(root, ...pos);
+      rocks.push(g);
+      const stone = kit(g);
+      stone.piece('rock', 0x885975, 0, 0, 0, 3.8, 3.4, 3.3, i);
+      for (let k = 0; k < 6; k++)
+        stone.piece('rock', 0xbc8093, cos(k * 3) * 1.1, sin(k * 3) * 1.12, 0.96, 0.96, 0.72, 0.95, k);
+      stone.piece('ring', glow(0xff8745), 0, 0, 0, 4.35, 4.35, 4.35, 0.2, 0.9);
+      stone.bake();
     }
   }
-  const velocity = new T.Vector3();
-  function move(p, delta, jump, dt, boost = false) {
-    if (puzzle || finished) return false;
-    const mult = boost ? 1.8 : 1;
-    const vx = (delta.x * mult) / dt,
-      vy = (-delta.z * mult) / dt;
-    velocity.x = damp(velocity.x, vx, vx ? 12 : 22, dt);
-    velocity.y = damp(velocity.y, vy, vy ? 12 : 22, dt);
-    p.addScaledVector(velocity, dt);
-    for (const { rock } of rocks) {
-      const diff = p.clone().sub(rock.position);
-      if (diff.lengthSq() < 2.25) {
-        diff.normalize();
-        p.copy(rock.position).addScaledVector(diff, 1.5);
-        if (velocity.dot(diff) < 0) velocity.addScaledVector(diff, -1.2 * velocity.dot(diff));
+  for (const z of [-19, -103, -196, -292]) {
+    for (const s of [-1, 1]) {
+      const x = s * 19;
+      p('log', 0xc3ebff, x, 0, z, 2.9, 6.6, 2.9);
+      p('log', 0xf26737, x, 1.9, z, 3.2, 0.65, 3.2);
+      p('oval', 0x22ddfa, x, 3.15, z, 2.89, 2.52, 2.89);
+      for (const sign of [-1, 1]) {
+        p('box', 0x7183be, x, sign * 6.2, z, 0.33, 6, 0.45);
+        p('box', 0xffaf39, x, sign * 7.3, z, 5.25, 5.92, 0.38);
+        for (let v = -1; v <= 1; v++)
+          for (let u = -1; u <= 1; u++)
+            p('box', 0x304eca, x + u * 1.66, sign * 7.3 + v * 1.9, z + 0.22, 1.54, 1.79, 0.15);
       }
     }
-    p.x = clamp(p.x, -2, exitPoint.x + 3);
-    p.y = clamp(p.y, -8, 8);
-    if (vx) direction = Math.sign(vx);
-    power = damp(power, vx || vy ? mult : 0.35, 12, dt);
-    if (!rescued && p.distanceTo(pet) < 1.65) {
-      rescued = true;
-      bubble.visible = false;
-      friends.release();
-      burst(pet);
-      rescue(icon);
+  }
+  const gates = slots.map((a, i) => {
+    const g = group(root, ...a),
+      r = kit(g);
+    for (let j = 0; j < 8; j++) {
+      const b = (j * PI) / 4;
+      r.piece('box', 0x586899, cos(b) * 3.2, sin(b) * 3.2, 0, 2.71, 0.6, 1.15, b + PI / 2);
+      r.piece(
+        'box',
+        glow(j % 2 ? 0x52eeff : 0xff9f40),
+        cos(b) * 3.17,
+        sin(b) * 3.17,
+        0.61,
+        1.78,
+        0.2,
+        0.14,
+        b + PI / 2,
+      );
     }
-    return true;
-  }
-  function follow(pivot, dt) {
-    const p = pivot.position;
-    craft.position.copy(p);
-    craft.position.y -= 0.81;
-    craft.rotation.set(0, direction === 1 ? 0 : PI, clamp(velocity.y * 0.044, -0.53, 0.53), 'ZYX');
-    friends.follow(p, dt);
-  }
-  const ctx = document.getElementById('map').getContext('2d');
-  function guide(p, hints) {
-    const x = (v) => 14 + v.x * 1.65,
-      y = (v) => 90 - v.y * 8;
-    ctx.clearRect(0, 0, 280, 180);
-    ctx.strokeStyle = '#7faee9';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    for (const v of route) ctx.lineTo(x(v), y(v));
-    ctx.stroke();
-    function dot(v, color, r) {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(x(v), y(v), r, 0, tau);
-      ctx.fill();
+    for (const s of [-1, 1]) r.piece('ring', glow(0x71f4ff), 0, 0, s * 0.27, 5.8);
+    if (i === 4 || i === 8) {
+      for (let n = 1; n < 5; n++)
+        r.piece('ring', glow(n % 2 ? 0x71f4ff : 0xc491ff), 0, 0, n * 1.32, 6 + n * 0.68);
     }
-    slots.forEach((v, i) =>
-      dot(v, i < count ? '#45628a' : hints && i === count ? '#66ff96' : '#d6eeff', 7),
-    );
-    if (!rescued) dot(pet, '#ffc946', 6);
-    if (portal.visible) dot(exitPoint, '#ffb835', 11);
-    dot(p, '#ff7728', 9);
-    if (portal.visible) return t('rocketExit');
-    if (!rescued && Math.abs(pet.x - p.x) < 7) return t('spacePet', animalName(icon));
-    return t('rocketControls');
+    r.bake();
+    return g;
+  });
+  bake();
+  const ship = group(root),
+    hull = group(ship);
+  hull.rotation.y = PI / 2;
+  const engine = rocketModel(hull);
+  const wings = kit(ship);
+  for (const s of [-1, 1]) {
+    wings.piece('log', 0xbad1f3, s * 1.21, 0, 0.8, 0.42, 1.88, 0.42, 0, PI / 2);
+    wings.piece('log', glow(0x5feaff), s * 1.21, 0, 1.77, 0.4, 0.31, 0.4, 0, PI / 2);
+    wings.piece('cone', 0xff4130, s * 1.21, 0, -0.45, 0.42, 0.71, 0.42, 0, -PI / 2);
+    wings.piece('box', 0xff4728, s * 1.22, 0.39, 1.31, 0.13, 0.86, 0.54, -s * 0.25);
   }
+  wings.bake();
   return {
-    rocket: true,
-    recover(p) {
-      p.copy(count ? slots[count - 1] : spawn);
-      velocity.setScalar(0);
-      direction = 1;
-      friends.reset(p);
+    ship,
+    clear(i) {
+      gates[i].visible = false;
     },
-    spawn,
-    slots,
-    exitPoint,
-    name: '🚀 ' + t('orbitTitle'),
-    instructions: t('rocketControls'),
-    describe: (text) => text,
-    guide,
-    move,
-    follow,
-    effects,
-    burst,
-    advance() {
-      if (count >= 10) return;
-      count++;
-      puzzle = count === 5;
-      portal.visible = count === 10;
+    contact(p, v) {
+      for (const { position: rock } of rocks) {
+        const dist = p.distanceTo(rock);
+        if (dist >= 2.6) continue;
+        // Guide the hull around the asteroid without pinning its nose to the rock.
+        const side = Math.sign(p.x - rock.x) || 1;
+        p.x = T.MathUtils.clamp(
+          rock.x + side * Math.sqrt(2.6 ** 2 - (p.z - rock.z) ** 2 - (p.y - rock.y) ** 2),
+          -15,
+          15,
+        );
+        v.x = side * 2;
+      }
     },
-    get checkpoint() {
-      return puzzle ? 'flight' : null;
-    },
-    solveCheckpoint() {
-      puzzle = false;
-      velocity.setScalar(0);
-    },
-    get exitHint() {
-      return t('rocketExit');
-    },
-    get exitOpen() {
-      return portal.visible;
-    },
-    get finished() {
-      return finished;
-    },
-    enterExit(p) {
-      if (finished || !portal.visible || p.distanceTo(exitPoint) > 1.65) return false;
-      finished = true;
-      return true;
-    },
-    dispose() {
-      group.removeFromParent();
-      group.traverse((m) => {
-        if (m.isInstancedMesh) m.dispose();
-        if (!m.isSprite) m.geometry?.dispose();
-        m.material?.map?.dispose();
-        m.material?.dispose();
-      });
-      scene.background = oldBackground;
-      scene.fog = oldFog;
+    tick(p, time, dt, boost, v) {
+      engine.tick(dt, boost ? 1.64 : Math.abs(v.z) > 0.1 ? 0.88 : 0.26);
+      // Cut away asteroids between the chase camera and the ship, including on reverse.
+      for (const rock of rocks) rock.visible = rock.position.z < p.z + 1.5;
+      for (const spin of planets) spin(time);
     },
   };
+}
+export function createRocketCourse(scene, index, team, rescue) {
+  const mirror = index % 2 ? 1 : -1;
+  const layout = [0, 7, 10, -3, -9, 2, 11, 5, -7, -1].map((x, i) => [
+    x * mirror,
+    i ? 5.7 * sin(i * 1.75 + index * 0.17) : 0,
+    17 + i * 29,
+  ]);
+  return voyage(scene, index, team, rescue, {
+    kind: 'orbit',
+    sky: 0x0c1133,
+    fog: 0x271754,
+    near: 36,
+    far: 137,
+    layout,
+    decorate: spaceport,
+  });
 }

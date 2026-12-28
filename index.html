@@ -11,54 +11,61 @@
     <script type="importmap">
       {
         "imports": {
-          "./animals.js": "./animals.js?v=26",
-          "./camera.js": "./camera.js?v=26",
-          "./express-land.js": "./express-land.js?v=26",
-          "./express-route.js": "./express-route.js?v=26",
-          "./express.js": "./express.js?v=26",
-          "./glacier.js": "./glacier.js?v=26",
-          "./hero.js": "./hero.js?v=26",
-          "./i18n.js": "./i18n.js?v=26",
-          "./lessons.js": "./lessons.js?v=26",
-          "./modes.js": "./modes.js?v=26",
-          "./navigation.js": "./navigation.js?v=26",
-          "./open-land.js": "./open-land.js?v=26",
-          "./ridge-course.js": "./ridge-course.js?v=26",
-          "./ridge-crags.js": "./ridge-crags.js?v=26",
-          "./ridge-gondola.js": "./ridge-gondola.js?v=26",
-          "./ridge-landmarks.js": "./ridge-landmarks.js?v=26",
-          "./ridge-orbit.js": "./ridge-orbit.js?v=26",
-          "./ridge-park.js": "./ridge-park.js?v=26",
-          "./ridge-sky.js": "./ridge-sky.js?v=26",
-          "./ridge-valley.js": "./ridge-valley.js?v=26",
-          "./ridge-view.js": "./ridge-view.js?v=26",
-          "./ridge-village.js": "./ridge-village.js?v=26",
-          "./river-land.js": "./river-land.js?v=26",
-          "./river-logic.js": "./river-logic.js?v=26",
-          "./river.js": "./river.js?v=26",
-          "./sky-art.js": "./sky-art.js?v=26",
-          "./sky-course.js": "./sky-course.js?v=26",
-          "./sky-crossings.js": "./sky-crossings.js?v=26",
-          "./sky-gardens.js": "./sky-gardens.js?v=26",
-          "./sky-horizon.js": "./sky-horizon.js?v=26",
-          "./sky-route.js": "./sky-route.js?v=26",
-          "./stages.js": "./stages.js?v=26",
-          "./atlas-models.js": "./atlas-models.js?v=26",
-          "./controls.js": "./controls.js?v=26",
-          "./expedition.js": "./expedition.js?v=26",
-          "./mine.js": "./mine.js?v=26",
-          "./cloud-flight.js": "./cloud-flight.js?v=26",
-          "./jungle.js": "./jungle.js?v=26",
+          "./animals.js": "./animals.js?v=27",
+          "./camera.js": "./camera.js?v=27",
+          "./express-land.js": "./express-land.js?v=27",
+          "./express-route.js": "./express-route.js?v=27",
+          "./express.js": "./express.js?v=27",
+          "./glacier.js": "./glacier.js?v=27",
+          "./hero.js": "./hero.js?v=27",
+          "./i18n.js": "./i18n.js?v=27",
+          "./lessons.js": "./lessons.js?v=27",
+          "./modes.js": "./modes.js?v=27",
+          "./navigation.js": "./navigation.js?v=27",
+          "./open-land.js": "./open-land.js?v=27",
+          "./ridge-course.js": "./ridge-course.js?v=27",
+          "./ridge-crags.js": "./ridge-crags.js?v=27",
+          "./ridge-gondola.js": "./ridge-gondola.js?v=27",
+          "./ridge-landmarks.js": "./ridge-landmarks.js?v=27",
+          "./ridge-orbit.js": "./ridge-orbit.js?v=27",
+          "./ridge-park.js": "./ridge-park.js?v=27",
+          "./ridge-sky.js": "./ridge-sky.js?v=27",
+          "./ridge-valley.js": "./ridge-valley.js?v=27",
+          "./ridge-view.js": "./ridge-view.js?v=27",
+          "./ridge-village.js": "./ridge-village.js?v=27",
+          "./river-land.js": "./river-land.js?v=27",
+          "./river-logic.js": "./river-logic.js?v=27",
+          "./river.js": "./river.js?v=27",
+          "./sky-art.js": "./sky-art.js?v=27",
+          "./sky-course.js": "./sky-course.js?v=27",
+          "./sky-crossings.js": "./sky-crossings.js?v=27",
+          "./sky-gardens.js": "./sky-gardens.js?v=27",
+          "./sky-horizon.js": "./sky-horizon.js?v=27",
+          "./sky-route.js": "./sky-route.js?v=27",
+          "./stages.js": "./stages.js?v=27",
+          "./atlas-models.js": "./atlas-models.js?v=27",
+          "./controls.js": "./controls.js?v=27",
+          "./expedition.js": "./expedition.js?v=27",
+          "./mine.js": "./mine.js?v=27",
+          "./cloud-flight.js": "./cloud-flight.js?v=27",
+          "./jungle.js": "./jungle.js?v=27",
+          "./rocket-course.js": "./rocket-course.js?v=27",
+          "./jewels.js": "./jewels.js?v=27",
+          "./voyage.js": "./voyage.js?v=27",
+          "./exploration.js": "./exploration.js?v=27",
+          "./exploration-worlds.js": "./exploration-worlds.js?v=27",
+          "./submarine.js": "./submarine.js?v=27",
+          "./aare.js": "./aare.js?v=27",
           "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
         }
       }
     </script>
 
-    <link rel="stylesheet" href="./adventure.css?v=26" />
-    <link rel="stylesheet" href="./map.css?v=26" />
-    <link rel="stylesheet" href="./play.css?v=26" />
-    <link rel="stylesheet" href="./sky-ui.css?v=26" />
-    <link rel="stylesheet" href="./ridge-ui.css?v=26" />
+    <link rel="stylesheet" href="./adventure.css?v=27" />
+    <link rel="stylesheet" href="./map.css?v=27" />
+    <link rel="stylesheet" href="./play.css?v=27" />
+    <link rel="stylesheet" href="./sky-ui.css?v=27" />
+    <link rel="stylesheet" href="./ridge-ui.css?v=27" />
   </head>
   <body>
     <div id="victory" hidden role="status"></div>
@@ -110,7 +117,7 @@
           <span data-text="stage"></span> <b id="level-disp"></b>
           <span id="lives-disp"></span>
         </div>
-        <button class="hud-item" id="objective" data-label="again">
+        <button class="hud-item" id="objective" aria-labelledby="target-label target-disp number-count repeat">
           <span id="target-label" data-text="find"></span> <strong id="target-disp"></strong>
           <span id="number-count"></span
           ><span id="progress-track"><progress id="progress" max="10"></progress></span>
@@ -204,7 +211,7 @@
       <button id="recover"></button>
       <button id="resume" autofocus data-text="resume"></button>
     </dialog>
-    <script type="module" src="./game.js?v=26"></script>
+    <script type="module" src="./game.js?v=27"></script>
     <script>
       window.startGame = (lang) => {
         window.dispatchEvent(new CustomEvent('init-game', { detail: { lang } }));

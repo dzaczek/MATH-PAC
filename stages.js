@@ -32,6 +32,7 @@ export const modeIcons = {
   mine: '⛏️',
   cloud: '🪽',
   jungle: '🌴',
+  aare: '🏞️',
 };
 export const modes = Object.keys(modeIcons);
 
@@ -53,13 +54,13 @@ const campaign = [
   'mine',
   'cloud',
   'jungle',
-  'orbit',
+  'aare',
   'dive',
   'race',
   'climb',
   'castle',
 ];
-const expeditions = { mine: '🛗  🛒  🛶', cloud: '🪽  🌈  ☁️', jungle: '🌴  🍃  🏛️' };
+const expeditions = { aare: '🏔️  🛶  🇨🇭', mine: '🛗  🛒  🛶', cloud: '🪽  🌈  ☁️', jungle: '🌴  🍃  🏛️' };
 let seed = 41;
 while (campaign.length < stageCount) {
   // Preserve existing saved layouts beyond the introductory stages.
@@ -85,9 +86,7 @@ export function stagePlan(index, mode = defaultMode(index)) {
       ? ['gardenWalk', 'mountainWalk', 'jellyWalk'][land]
       : kind === 'platform'
         ? 'intro' + theme
-        : kind === 'orbit'
-          ? 'rocketControls'
-          : kind + 'Intro';
+        : kind + 'Intro';
   const ridge = kind === 'land' && index === 4;
   const icon = ridge ? '🏔️' : kind === 'sky' ? '🎈' : modeIcons[mode];
   const type = t(mode === 'adventure' || mode === 'rail' || mode === 'orbit' ? kind : kind + 'Choice');

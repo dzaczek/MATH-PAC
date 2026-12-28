@@ -7,6 +7,7 @@ import { landVariant } from '../land-layout.js';
 import { checkpointStep } from '../checkpoints.js';
 import { createMonsters } from '../monsters.js';
 import { riverQuestions } from '../river-logic.js';
+import { riverCenter } from '../aare.js';
 import { createRiver } from '../river.js';
 import { createRace, createIce } from '../racer.js';
 import { createDive, createClimb, createCastle } from '../exploration.js';
@@ -31,7 +32,7 @@ const opening = [
   'mine',
   'cloud',
   'jungle',
-  'orbit',
+  'aare',
   'dive',
   'race',
   'climb',
@@ -39,7 +40,7 @@ const opening = [
 ];
 
 export function verifyCampaign(code) {
-  check(stageCount === 500 && new Set(modes).size === 13, 'Campaign size');
+  check(stageCount === 500 && new Set(modes).size === 14, 'Campaign size');
   let previous;
   for (let i = 0; i < stageCount; i++) {
     const plan = stagePlan(i);
@@ -117,7 +118,9 @@ export function verifyNewCourses(scene) {
     [createMonsters, 0, hunt],
     [createMonsters, 3, hunt],
     [createMonsters, 499, hunt],
-    [createDive, 6, collect],
+    [createDive, 6, steerVoyage],
+    [firstStage, 5, steerVoyage],
+    [firstStage, 15, paddleAare],
     [createClimb, 7, collect],
     [createRace, 8, collect],
     [createCastle, 9, collect],
@@ -165,6 +168,111 @@ export function verifyNewCourses(scene) {
     }
     check(children === scene.children.length, 'Leftover scenery ' + c.name);
   }
+}
+
+function steerVoyage(c, p, tick) {
+  check(
+    c.slots.every((a, i) => a.flying && a.z < (c.slots[i - 1] ?? c.spawn).z),
+    '3D gates',
+  );
+  for (let i = 0; i < 42; i++) tick(stride, -stride);
+  check(p.x > 2 && p.y > 2 && p.z < -2, 'Independent axes ' + c.name);
+  c.interact(p, false);
+  const old = p.z;
+  for (let i = 0; i < 35; i++) tick(-stride);
+  check(p.z === old, 'Stop engine ' + c.name);
+  c.interact(p, true);
+  for (let i = 0; i < 22; i++) tick();
+  check(p.z > old + 1, 'Reverse ' + c.name);
+  c.recover(p);
+  for (let i = 0; i < 230; i++) tick(stride, stride);
+  check(p.z >= c.slots[0].z + 4.9, 'Missed gate ' + c.name);
+  check(c.aiming && c.guide(p).includes('←'), 'Missed gate steering ' + c.name);
+  const portrait = new T.PerspectiveCamera(45, 320 / 680, 0.1, 100);
+  const desktop = new T.PerspectiveCamera(45, 16 / 9, 0.1, 100);
+  c.frameCamera(portrait, p, 1);
+  for (const point of [p, c.slots[0]]) {
+    const ndc = point.clone().project(portrait);
+    check(Math.abs(ndc.x) < 0.85 && Math.abs(ndc.y) < 0.8, 'Missed gate out of view ' + c.name);
+  }
+  for (const [i, target] of [...c.slots, c.exitPoint].entries()) {
+    // Overshoot vertically at the reef's 63 and the rocket's 55.
+    if ((c.dive && i === 2) || (c.rocket && i === 4)) {
+      const above = c.dive;
+      for (let n = 0; n < 340 && !c.aiming; n++) {
+        const y = above ? target.y + 3 : -8;
+        tick(
+          T.MathUtils.clamp(target.x - p.x, -stride, stride),
+          T.MathUtils.clamp(p.y - y, -stride, stride),
+        );
+      }
+      check(c.aiming && c.guide(p).includes(above ? '↓' : '↑'), 'Vertical guidance ' + c.name);
+      for (const camera of [portrait, desktop]) {
+        c.frameCamera(camera, p, 1);
+        for (const point of [p, target]) {
+          const q = point.clone().project(camera);
+          check(Math.abs(q.x) < 0.85 && Math.abs(q.y) < 0.8, 'Vertical gate ' + c.name + ' ' + q.toArray());
+        }
+      }
+    }
+    if (i === 10) {
+      c.interact(p, false);
+      check(c.guide(p) === t('voyageHold'), 'Restart at portal ' + c.name);
+      c.interact(p, false);
+    }
+    for (let n = 0; n < 550 && p.distanceTo(target) > 0.95; n++) {
+      const d = new T.Vector3(target.x - p.x, 0, p.y - target.y).clampLength(0, stride);
+      tick(d.x, d.z, n === 0, i % 2 === 1);
+    }
+    check(p.distanceTo(target) < 1.1, 'Gate ' + i + ' ' + c.name + ' ' + p.toArray());
+    if (i === 10) break;
+    c.advance();
+    if (c.checkpoint) c.solveCheckpoint();
+    if (i === 6) {
+      c.recover(p);
+      check(p.equals(target), 'Voyage checkpoint ' + c.name);
+    }
+  }
+}
+
+function paddleAare(c, p, tick) {
+  for (let i = 0; i < 30; i++) tick();
+  check(p.equals(c.spawn), 'Aare idle drift');
+  let i = 0;
+  const forks = [];
+  const phone = new T.PerspectiveCamera(45, 320 / 680, 0.1, 100);
+  for (const target of [...c.slots, c.exitPoint]) {
+    // At the two far banks, keep the full number and raft on a narrow phone.
+    if (i === 6 || i === 7) {
+      const side = i === 6 ? 1 : -1;
+      for (let n = 0; n < 360 && p.z > target.z; n++) tick(side * stride, -stride);
+      check(p.z === target.z && c.guide(p).includes(side > 0 ? '←' : '→'), 'Aare missed buoy ' + i);
+      c.frameCamera(phone, p, 1);
+      for (const point of [p, target])
+        check(Math.abs(point.clone().project(phone).x) < 0.72, 'Aare bank ' + i);
+    }
+    for (let n = 0; n < 700; n++) {
+      const across = target.x - p.x;
+      const branch = [2, 5, 8].indexOf(i);
+      const side = branch === 1 ? -1 : 1;
+      const nearFork = branch >= 0 && p.z - target.z > 12;
+      const before = p.z;
+      tick(nearFork ? side * stride : T.MathUtils.clamp(across, -stride, stride), -stride);
+      const middle = target.z + 15;
+      if (branch >= 0 && before > middle && p.z <= middle) {
+        forks.push(p.x - riverCenter(-p.z));
+        c.frameCamera(phone, p, 1);
+        check(Math.abs(p.clone().project(phone).x) < 0.8, 'Raft out of view ' + i);
+      }
+      if (Math.hypot(p.x - target.x, p.z - target.z, p.y - target.y - (i === 10 ? 0 : 0.6)) < 1) break;
+    }
+    check(Math.hypot(p.x - target.x, p.z - target.z) < 1, 'Aare ' + i + ' ' + p.toArray());
+    if (i === 10) break;
+    c.advance();
+    if (i === 4) c.recover(p);
+    i++;
+  }
+  check(forks.length === 3 && forks[0] > 5 && forks[1] < -5 && forks[2] > 5, 'Aare channels ' + forks);
 }
 
 function paddle(c, p, tick, level) {
@@ -466,8 +574,7 @@ function collect(c, p, tick, level, forwardOnly = false) {
       if (c.race || c.ice) {
         const error = (slot.lane ?? 0) - c.lane;
         d.set(Math.abs(error) < 0.35 ? 0 : Math.sign(error), 0, 0);
-      } else if (c.dive) d.set(d.x, 0, -d.y);
-      else d.y = 0;
+      } else d.y = 0;
       d.clampLength(0, stride);
       const ready = tick(d.x, d.z, false, !!c.climb);
       if (c.checkpoint) {

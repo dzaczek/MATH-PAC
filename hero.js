@@ -154,7 +154,7 @@ export class Hero {
 
     if (this.velocity.x !== 0 || this.velocity.z !== 0) {
       const angle = Math.atan2(this.velocity.x, this.velocity.z);
-      this.body.rotation.y = course.rocket ? Math.sign(x) * 1.13 : angle;
+      this.body.rotation.y = angle;
 
       // Animacja buzi też powinna zależeć od czasu, nie klatek
       this.mouthTimer += dt * 15;
@@ -167,11 +167,14 @@ export class Hero {
     }
     if (course.sky && !course.steps && this.idle > 1)
       this.body.rotation.y = 0.23 * Math.sin(this.idle * 1.5);
-    if (course.dive) {
-      this.body.rotation.y = Math.sign(x) * 1.18;
-      this.body.rotation.x = Math.sign(z) * 0.41;
-    } else this.body.rotation.x = 0;
-    if (course.kind === 'cloud' || (course.kind === 'mine' && course.riding))
+    this.body.rotation.x = course.dive || course.rocket ? -Math.sign(z) * 0.21 : 0;
+    if (
+      course.dive ||
+      course.rocket ||
+      course.kind === 'aare' ||
+      course.kind === 'cloud' ||
+      (course.kind === 'mine' && course.riding)
+    )
       this.body.rotation.y = Math.PI - Math.sign(x) * 0.32;
     if (course.choose) this.body.rotation.y = (course.waiting ? 0.33 : Math.PI) - (course.heading ?? 0);
     if (course.race || course.ice) this.body.rotation.y = Math.PI - Math.sign(x) * 0.24;
