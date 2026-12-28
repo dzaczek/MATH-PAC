@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: 'Кімната {0}',
+  tinyBathroom: 'Ванна',
+  tinyHall: 'Передпокій',
+  tinyKitchen: 'Кухня',
+  tinyLiving: 'Вітальня',
   tinyChoice: 'Мінісвіт',
   tinyTitle: 'Країна іграшок',
   tinyIntro: 'Стрибай по меблях і піднімайся драбиною. F розгортає крила. G перенесе на станцію. Там натисни G, щоб поїхати.',

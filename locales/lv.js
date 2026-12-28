@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: 'Istaba {0}',
+  tinyBathroom: 'Vannasistaba',
+  tinyHall: 'Priekšnams',
+  tinyKitchen: 'Virtuve',
+  tinyLiving: 'Viesistaba',
   tinyChoice: 'Mazā pasaule',
   tinyTitle: 'Rotaļlietu zeme',
   tinyIntro: 'Lēkā pa mēbelēm un kāp pa kāpnēm. F atver spārnus. G aizved uz staciju. Tur nospied G, lai brauktu.',

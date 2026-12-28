@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: '{0}. szoba',
+  tinyBathroom: 'Fürdőszoba',
+  tinyHall: 'Előszoba',
+  tinyKitchen: 'Konyha',
+  tinyLiving: 'Nappali',
   tinyChoice: 'Minivilág',
   tinyTitle: 'Játékország',
   tinyIntro: 'Ugrálj a bútorokon, mássz létrára! Az F kinyitja a szárnyad. A G az állomásra visz. Ott nyomd meg újra a G-t az induláshoz.',

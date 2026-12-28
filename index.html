@@ -18,12 +18,19 @@
           "./express.js": "./express.js?v=28",
           "./glacier.js": "./glacier.js?v=28",
           "./hero.js": "./hero.js?v=46",
-          "./locales/catalog.js": "./locales/catalog.js?v=48",
+          "./locales/catalog.js": "./locales/catalog.js?v=54",
+          "./locales/ar.js": "./locales/ar.js?v=54",
+          "./locales/ru.js": "./locales/ru.js?v=54",
+          "./locales/bn.js": "./locales/bn.js?v=54",
+          "./locales/id.js": "./locales/id.js?v=54",
+          "./locales/tr.js": "./locales/tr.js?v=54",
+          "./locales/vi.js": "./locales/vi.js?v=54",
+          "./locales/ur.js": "./locales/ur.js?v=54",
           "./monsters.js": "./monsters.js?v=28",
-          "./i18n.js": "./i18n.js?v=48",
-          "./lessons.js": "./lessons.js?v=46",
+          "./i18n.js": "./i18n.js?v=54",
+          "./lessons.js": "./lessons.js?v=54",
           "./modes.js": "./modes.js?v=48",
-          "./navigation.js": "./navigation.js?v=52",
+          "./navigation.js": "./navigation.js?v=54",
           "./open-land.js": "./open-land.js?v=52",
           "./ridge-course.js": "./ridge-course.js?v=52",
           "./ridge-crags.js": "./ridge-crags.js?v=28",
@@ -58,21 +65,21 @@
           "./exploration-worlds.js": "./exploration-worlds.js?v=28",
           "./submarine.js": "./submarine.js?v=28",
           "./aare.js": "./aare.js?v=28",
-          "./locales/hu.js": "./locales/hu.js?v=48",
-          "./locales/hr.js": "./locales/hr.js?v=48",
-          "./locales/uk.js": "./locales/uk.js?v=48",
-          "./locales/sv.js": "./locales/sv.js?v=48",
-          "./locales/pt.js": "./locales/pt.js?v=48",
-          "./locales/es.js": "./locales/es.js?v=48",
-          "./locales/it.js": "./locales/it.js?v=48",
-          "./locales/sr.js": "./locales/sr.js?v=48",
-          "./locales/lv.js": "./locales/lv.js?v=48",
-          "./locales/fi.js": "./locales/fi.js?v=48",
-          "./locales/ja.js": "./locales/ja.js?v=48",
-          "./locales/ko.js": "./locales/ko.js?v=48",
-          "./locales/zh.js": "./locales/zh.js?v=48",
-          "./locales/th.js": "./locales/th.js?v=48",
-          "./locales/hi.js": "./locales/hi.js?v=48",
+          "./locales/hu.js": "./locales/hu.js?v=54",
+          "./locales/hr.js": "./locales/hr.js?v=54",
+          "./locales/uk.js": "./locales/uk.js?v=54",
+          "./locales/sv.js": "./locales/sv.js?v=54",
+          "./locales/pt.js": "./locales/pt.js?v=54",
+          "./locales/es.js": "./locales/es.js?v=54",
+          "./locales/it.js": "./locales/it.js?v=54",
+          "./locales/sr.js": "./locales/sr.js?v=54",
+          "./locales/lv.js": "./locales/lv.js?v=54",
+          "./locales/fi.js": "./locales/fi.js?v=54",
+          "./locales/ja.js": "./locales/ja.js?v=54",
+          "./locales/ko.js": "./locales/ko.js?v=54",
+          "./locales/zh.js": "./locales/zh.js?v=54",
+          "./locales/th.js": "./locales/th.js?v=54",
+          "./locales/hi.js": "./locales/hi.js?v=54",
           "./swiss.js": "./swiss.js?v=45",
           "./swiss-land.js": "./swiss-land.js?v=45",
           "./swiss-map.js": "./swiss-map.js?v=45",
@@ -81,10 +88,10 @@
           "./swiss-coaster.js": "./swiss-coaster.js?v=45",
           "./swiss-towns.js": "./swiss-towns.js?v=45",
           "./swiss-alpine.js": "./swiss-alpine.js?v=45",
-          "./locales/mr.js": "./locales/mr.js?v=48",
+          "./locales/mr.js": "./locales/mr.js?v=54",
           "./hungary.js": "./hungary.js?v=46",
           "./danube.js": "./danube.js?v=46",
-          "./tiny.js": "./tiny.js?v=52",
+          "./tiny.js": "./tiny.js?v=54",
           "./tiny-room.js": "./tiny-room.js?v=52",
           "./tiny-shapes.js": "./tiny-shapes.js?v=52",
           "./toy-details.js": "./toy-details.js?v=52",
@@ -105,7 +112,7 @@
     </script>
 
     <link rel="stylesheet" href="./adventure.css?v=28" />
-    <link rel="stylesheet" href="./map.css?v=47" />
+    <link rel="stylesheet" href="./map.css?v=54" />
     <link rel="stylesheet" href="./play.css?v=52" />
     <link rel="stylesheet" href="./sky-ui.css?v=28" />
     <link rel="stylesheet" href="./ridge-ui.css?v=28" />
@@ -126,9 +133,9 @@
         <div id="illustration" aria-hidden="true"></div>
         <h2 id="prompt" aria-live="polite"></h2>
         <div id="clue-text" hidden></div>
-        <div id="equation"></div>
-        <div id="answers"></div>
-        <div id="switch-track" hidden>
+        <div id="equation" dir="ltr"></div>
+        <div id="answers" dir="ltr"></div>
+        <div id="switch-track" dir="ltr" hidden>
           <button data-branch="-1">🔵 <span data-text="blueRail"></span></button>
           <button data-branch="1">🟡 <span data-text="goldRail"></span></button>
         </div>
@@ -161,19 +168,19 @@
           <span id="lives-disp"></span>
         </div>
         <button class="hud-item" id="objective" aria-labelledby="target-label target-disp number-count repeat">
-          <span id="target-label" data-text="find"></span> <strong id="target-disp"></strong>
-          <span id="number-count"></span
-          ><span id="progress-track"><progress id="progress" max="10"></progress></span>
+          <span id="target-label" data-text="find"></span> <strong id="target-disp" dir="ltr"></strong>
+          <span id="number-count" dir="ltr"></span
+          ><span id="progress-track" dir="ltr"><progress id="progress" max="10"></progress></span>
         </button>
         <button class="hud-item" id="pause" data-label="pause">Ⅱ</button>
       </div>
       <div id="switchboard" hidden>
         <div id="rail-question" role="status"></div>
-        <div id="rail-options" role="group" aria-labelledby="rail-question"></div>
+        <div id="rail-options" dir="ltr" role="group" aria-labelledby="rail-question"></div>
       </div>
       <div id="transport"><button hidden id="ride"></button><button hidden id="change-rail"></button></div>
       <button id="action-cue" type="button" hidden tabindex="-1"></button>
-      <div id="view-buttons">
+      <div id="view-buttons" dir="ltr">
         <button id="turn-left" data-label="rotateLeft">↶</button
         ><button id="center-view" data-label="centerView">◎</button
         ><button id="turn-right" data-label="rotateRight">↷</button>
@@ -185,7 +192,7 @@
     </div>
 
     <!-- Sterowanie mobilne -->
-    <div id="mobile-controls">
+    <div id="mobile-controls" dir="ltr">
       <button class="control-btn" id="btn-jump">⤒</button>
       <button class="control-btn" id="btn-up">▲</button>
       <button class="control-btn" id="btn-left">◀</button>
@@ -204,7 +211,7 @@
       <div id="loading-msg">⏳ <span data-text="loading">Ładowanie…</span></div>
       <div id="lang-menu" hidden>
         <header class="mast">
-          <h1><i class="mascot" aria-hidden="true"></i>MATH <em>PACMAN</em></h1>
+          <h1 dir="ltr"><i class="mascot" aria-hidden="true"></i>MATH <em>PACMAN</em></h1>
           <label id="languages">
             <span aria-hidden="true">🌐</span>
             <select id="language"></select>
@@ -212,23 +219,23 @@
         </header>
         <div class="adventure">
           <section class="island-picker">
-            <div class="page-nav">
+            <div class="page-nav" dir="ltr">
               <h2 data-text="chooseStage"></h2>
               <button id="prev" data-label="prev">‹</button>
-              <b id="page-name"></b>
+              <b id="page-name" dir="auto"></b>
               <button id="next" data-label="next">›</button>
             </div>
-            <div id="atlas"><div id="islands"></div></div>
+            <div id="atlas" dir="ltr"><div id="islands"></div></div>
           </section>
           <section class="mission">
-            <label class="level-picker"
+            <label class="level-picker" dir="ltr"
               ><span data-text="stage"></span>
               <input id="stage" type="number" min="1" max="500" value="1" /> / 500</label
             >
             <h2 id="stage-name" aria-live="polite"></h2>
             <div class="route"><strong id="route-kind"></strong><span id="route-icons"></span></div>
             <p id="stage-tip"></p>
-            <div class="goal"><span id="range-label"></span><output id="range"></output></div>
+            <div class="goal"><span id="range-label"></span><output id="range" dir="ltr"></output></div>
             <div class="goal"><span data-text="rescueGoal"></span><b id="stage-pet"></b></div>
             <button id="play" class="btn"><span data-text="play">Graj</span> ▶</button>
             <div class="route-label">
@@ -258,7 +265,7 @@
       <button id="recover"></button>
       <button id="resume" autofocus data-text="resume"></button>
     </dialog>
-    <script type="module" src="./game.js?v=52"></script>
+    <script type="module" src="./game.js?v=54"></script>
     <script>
       window.startGame = (lang) => {
         window.dispatchEvent(new CustomEvent('init-game', { detail: { lang } }));

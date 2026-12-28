@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: 'Camera {0}',
+  tinyBathroom: 'Bagno',
+  tinyHall: 'Ingresso',
+  tinyKitchen: 'Cucina',
+  tinyLiving: 'Soggiorno',
   tinyChoice: 'Minimondo',
   tinyTitle: 'Il paese dei giocattoli',
   tinyIntro: 'Salta sui mobili e sali sulle scale. F apre le ali. G ti porta alla stazione. Lì premi G per partire.',

@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: '部屋 {0}',
+  tinyBathroom: 'お風呂場',
+  tinyHall: '廊下',
+  tinyKitchen: 'キッチン',
+  tinyLiving: 'リビング',
   tinyChoice: 'ミニの世界',
   tinyTitle: 'おもちゃの国',
   tinyIntro: '家具に飛び乗って、はしごを登ろう。Fで翼を広げ、Gで駅へ。駅でGを押すと出発するよ。',

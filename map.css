@@ -92,7 +92,7 @@
   gap: 2px;
 }
 #languages {
-  padding-left: 12px;
+  padding-inline-start: 12px;
   gap: 7px;
   cursor: pointer;
 }
@@ -116,7 +116,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(315px, 29vw, 378px);
   gap: clamp(15px, 3vw, 48px);
-  text-align: left;
+  text-align: start;
 }
 .island-picker {
   display: flex;
@@ -335,6 +335,19 @@
   font-weight: 900;
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
+}
+html:is(:lang(ar), :lang(ur), :lang(bn)) .mission h2 {
+  letter-spacing: normal;
+  line-height: 1.35;
+}
+/* Keep Urdu's tall letter forms clear of neighbouring lines on small screens. */
+html:lang(ur) body :is(#lang-menu, #language, #tools, #lesson, #ui-layer, #pause-menu, #room) {
+  font-family: 'Noto Naskh Arabic', 'Geeza Pro', Tahoma, Arial, sans-serif;
+}
+html:lang(ur) #lesson #prompt,
+html:lang(ur) #lang-menu #stage-tip,
+html:lang(ur) #rail-question {
+  line-height: 1.65;
 }
 .route {
   color: #00776f;

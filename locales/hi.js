@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: 'कमरा {0}',
+  tinyBathroom: 'स्नानघर',
+  tinyHall: 'गलियारा',
+  tinyKitchen: 'रसोई',
+  tinyLiving: 'बैठक',
   tinyChoice: 'नन्ही दुनिया',
   tinyTitle: 'खिलौनों की दुनिया',
   tinyIntro: 'फर्नीचर पर कूदो और सीढ़ियाँ चढ़ो। F से पंख खोलो। G से स्टेशन जाओ। वहाँ G दबाकर गाड़ी में बैठो।',

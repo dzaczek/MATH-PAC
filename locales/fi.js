@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: 'Huone {0}',
+  tinyBathroom: 'Kylpyhuone',
+  tinyHall: 'Eteinen',
+  tinyKitchen: 'Keittiö',
+  tinyLiving: 'Olohuone',
   tinyChoice: 'Pienoismaa',
   tinyTitle: 'Lelujen maa',
   tinyIntro: 'Hypi huonekaluilla ja kiipeä tikkaita. F avaa siivet. G vie asemalle. Lähde matkaan painamalla siellä G.',

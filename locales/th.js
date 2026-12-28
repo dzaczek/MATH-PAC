@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: 'ห้อง {0}',
+  tinyBathroom: 'ห้องน้ำ',
+  tinyHall: 'โถงทางเดิน',
+  tinyKitchen: 'ห้องครัว',
+  tinyLiving: 'ห้องนั่งเล่น',
   tinyChoice: 'โลกจิ๋ว',
   tinyTitle: 'ดินแดนของเล่น',
   tinyIntro: 'กระโดดบนเฟอร์นิเจอร์และปีนบันได กด F เพื่อกางปีก กด G ไปสถานี แล้วกด G ที่สถานีเพื่อออกรถ',

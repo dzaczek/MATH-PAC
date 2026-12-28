@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { t } from './i18n.js';
+import { displayCounters, t } from './i18n.js';
 import { flags } from './checkpoints.js';
 
 const $ = (id) => document.getElementById(id);
@@ -167,7 +167,8 @@ export function updateNavigation(camera, course, p, target, hints) {
   const button = secondary ? rail : ride;
   const help = hints && prompt && !button.hidden && !course.finished && !course.checkpoint;
   showActionCue(camera, p, help ? button : null, prompt);
-  if (hint.textContent !== guide) hint.textContent = guide;
+  const caption = displayCounters(guide);
+  if (hint.textContent !== caption) hint.textContent = caption;
   hint.hidden = (!hints && !course.orbitView) || !guide;
   pointer.hidden = true;
   $('switchboard').hidden = !course.choose;
@@ -181,7 +182,7 @@ export function updateNavigation(camera, course, p, target, hints) {
     }
     hint.hidden = true;
     const label = $('rail-question');
-    if (label.textContent !== guide) label.textContent = guide;
+    if (label.textContent !== caption) label.textContent = caption;
     label.classList.toggle('correct', !course.waiting);
     label.classList.toggle('retry', !!course.feedback && course.waiting);
     options.hidden = !course.waiting;

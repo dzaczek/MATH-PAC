@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: '房间 {0}',
+  tinyBathroom: '浴室',
+  tinyHall: '走廊',
+  tinyKitchen: '厨房',
+  tinyLiving: '客厅',
   tinyChoice: '迷你世界',
   tinyTitle: '玩具王国',
   tinyIntro: '跳上家具，爬上梯子。按 F 展开翅膀，按 G 前往车站。在车站再按 G 乘车。',

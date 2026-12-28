@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: 'Rum {0}',
+  tinyBathroom: 'Badrum',
+  tinyHall: 'Hall',
+  tinyKitchen: 'Kök',
+  tinyLiving: 'Vardagsrum',
   tinyChoice: 'Minivärld',
   tinyTitle: 'Leksakslandet',
   tinyIntro: 'Hoppa på möbler och klättra på stegar. F fäller ut vingarna. G tar dig till stationen. Tryck på G där för att åka.',

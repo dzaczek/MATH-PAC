@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: 'Quarto {0}',
+  tinyBathroom: 'Casa de banho',
+  tinyHall: 'Entrada',
+  tinyKitchen: 'Cozinha',
+  tinyLiving: 'Sala de estar',
   tinyChoice: 'Minimundo',
   tinyTitle: 'Terra dos brinquedos',
   tinyIntro: 'Salta nos móveis e sobe as escadas. F abre as asas. G leva-te à estação. Aí, prime G para viajar.',

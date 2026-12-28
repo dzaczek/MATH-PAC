@@ -63,19 +63,27 @@ function chart({ surfaces, walls, floors }) {
     ctx.lineWidth = 2;
     ctx.stroke();
   }
+  const firstRoom = t('tinyRoom', 1),
+    secondRoom = t('tinyRoom', 2),
+    bathroom = t('tinyBathroom'),
+    hall = t('tinyHall'),
+    kitchen = t('tinyKitchen'),
+    living = t('tinyLiving');
+  ctx.font = 'bold 17px sans-serif';
+  ctx.textAlign = 'center';
   return (p, target) => {
     const area =
       p.x < -49.5
-        ? 'Pokój 1'
+        ? firstRoom
         : p.z > 16 && p.x > 53
-          ? 'Łazienka'
+          ? bathroom
           : p.x < 0 && p.z < 21
-            ? 'Pokój 2'
+            ? secondRoom
             : p.z > 14 || p.x < 0
-              ? 'Przedpokój'
+              ? hall
               : p.x < 25
-                ? 'Kuchnia'
-                : 'Salon';
+                ? kitchen
+                : living;
     ctx.drawImage(base, 0, 0);
     ctx.beginPath();
     ctx.moveTo(x(p.x), z(p.z));
@@ -87,14 +95,10 @@ function chart({ surfaces, walls, floors }) {
     ctx.setLineDash([]);
     dot(target, 9, '#98ff65', '#165947');
     dot(p, 6, '#ed184c', 'white');
-    if (document.documentElement.lang === 'pl') {
-      ctx.font = 'bold 17px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#272042';
-      ctx.fillRect(81, 156, 118, 24);
-      ctx.fillStyle = 'white';
-      ctx.fillText(area, 140, 174);
-    }
+    ctx.fillStyle = '#272042';
+    ctx.fillRect(58, 153, 164, 27);
+    ctx.fillStyle = 'white';
+    ctx.fillText(area, 140, 172, 156);
   };
 }
 

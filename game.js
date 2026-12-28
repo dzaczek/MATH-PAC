@@ -11,11 +11,12 @@ import { createRig } from './camera.js';
 import { showAtlas } from './atlas.js';
 import { Jewel } from './jewels.js';
 import { SkyMedal } from './sky-pilot.js';
-import { language, localize, t } from './i18n.js';
+import { displayCounters, language, localize, t } from './i18n.js';
 import {
   adventureMap,
   selectedMode,
   voiceLabel,
+  voiceBusy,
   setupVoice,
   lesson,
   announceExit,
@@ -597,7 +598,7 @@ function updateCamera(dt) {
   if (
     guide &&
     !inLesson &&
-    !window.speechSynthesis?.speaking &&
+    !voiceBusy() &&
     gameState.hintsEnabled &&
     guide !== lastGuide &&
     performance.now() > guideTime &&
@@ -706,7 +707,7 @@ function playSound(name) {
 let feedbackTimer;
 function showFeedback(text, color = '#fff') {
   const el = document.getElementById('message-area');
-  el.innerText = text;
+  el.innerText = displayCounters(text);
   el.style.color = color;
   clearTimeout(feedbackTimer);
   el.style.opacity = 1;

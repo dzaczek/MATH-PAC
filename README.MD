@@ -1,6 +1,8 @@
 # MATH-PAC
 
-A browser platformer for practising counting, addition and subtraction in Polish, English, German, French, Hungarian, Croatian, Ukrainian, Swedish, Portuguese, Spanish, Italian, Serbian, Latvian, Finnish, Japanese, Korean, Simplified Chinese, Thai, Hindi and Marathi. Each stage has ten objectives and an exit portal. The 500 stages cover the numbers 1 through 5,000.
+A browser platformer for practising counting, addition and subtraction in 27 languages. Each stage has ten objectives and an exit portal. The 500 stages cover the numbers 1 through 5,000.
+
+The game supports Polish, English, German, French, Hungarian, Croatian, Ukrainian, Swedish, Portuguese, Spanish, Italian, Serbian, Latvian, Finnish, Japanese, Korean, Simplified Chinese, Thai, Hindi, Marathi, Arabic, Russian, Bengali, Indonesian, Turkish, Vietnamese and Urdu. Arabic and Urdu use right-to-left text. Equations, track choices and movement controls keep their original order.
 
 [Public game](https://math-pac.sysop.cat/)
 
@@ -34,7 +36,9 @@ From the repository root, start a static server.
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Open [the game](http://127.0.0.1:8765/). The browser needs WebGL and access to Three.js on unpkg. Digits are drawn locally. The game uses recordings in `assets/sounds/` for numbers 1–500 in Polish, English, German and French. Browser speech synthesis reads instructions, larger numbers and all numbers in other languages. Available voices depend on the device. The optional `getsound.sh` script regenerates the recordings.
+Open [the game](http://127.0.0.1:8765/). The browser needs WebGL and access to Three.js on unpkg. Digits are drawn locally. All languages include MP3 recordings for numbers 1–500 and a retry message in `assets/sounds/`. The game loads each file when needed. Instructions, numbers 501–5,000 and missing recordings use browser speech synthesis. Available voices depend on the device.
+
+To restore missing MP3 files, run `bash getsound.sh` with Node.js 22.12+ and curl installed. Pass language codes to limit downloads, for example `bash getsound.sh mr lv`. The script sends the number or localized retry text to Google Translate TTS. Existing files are preserved. Run `node tests/audio.mjs` to check the paths and MP3 headers for all languages.
 
 ## Play
 

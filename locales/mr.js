@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: 'खोली {0}',
+  tinyBathroom: 'स्नानगृह',
+  tinyHall: 'मार्गिका',
+  tinyKitchen: 'स्वयंपाकघर',
+  tinyLiving: 'बैठक',
   tinyChoice: 'चिमुकले जग',
   tinyTitle: 'खेळण्यांचे जग',
   tinyIntro: 'फर्निचरवर उड्या मार आणि शिडी चढ. F ने पंख उघड. G ने स्टेशनवर जा. तिथे G दाबून गाडीत बस.',

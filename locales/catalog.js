@@ -15,6 +15,13 @@ import zh from './zh.js';
 import th from './th.js';
 import hi from './hi.js';
 import mr from './mr.js';
+import ar from './ar.js';
+import ru from './ru.js';
+import bn from './bn.js';
+import id from './id.js';
+import tr from './tr.js';
+import vi from './vi.js';
+import ur from './ur.js';
 export const packs = {
   hu: ['hu-HU', '🇭🇺 Magyar', hu],
   hr: ['hr-HR', '🇭🇷 Hrvatski', hr],
@@ -32,4 +39,11 @@ export const packs = {
   th: ['th-TH', '🇹🇭 ภาษาไทย', th],
   hi: ['hi-IN', '🇮🇳 हिन्दी', hi],
   mr: ['mr-IN', '🇮🇳 मराठी', mr],
+  ar: ['ar-SA', '🇸🇦 العربية', ar],
+  ru: ['ru-RU', '🇷🇺 Русский', ru],
+  bn: ['bn-BD', '🇧🇩 বাংলা', bn],
+  id: ['id-ID', '🇮🇩 Bahasa Indonesia', id],
+  tr: ['tr-TR', '🇹🇷 Türkçe', tr],
+  vi: ['vi-VN', '🇻🇳 Tiếng Việt', vi],
+  ur: ['ur-PK', '🇵🇰 اردو', ur],
 };

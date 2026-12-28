@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: 'Soba {0}',
+  tinyBathroom: 'Kupaonica',
+  tinyHall: 'Hodnik',
+  tinyKitchen: 'Kuhinja',
+  tinyLiving: 'Dnevni boravak',
   tinyChoice: 'Mali svijet',
   tinyTitle: 'Zemlja igračaka',
   tinyIntro: 'Skači po namještaju i penji se ljestvama. F širi krila. G te vodi na stanicu. Ondje opet pritisni G za vožnju.',

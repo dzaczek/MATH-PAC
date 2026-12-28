@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: 'Habitación {0}',
+  tinyBathroom: 'Baño',
+  tinyHall: 'Recibidor',
+  tinyKitchen: 'Cocina',
+  tinyLiving: 'Sala de estar',
   tinyChoice: 'Minimundo',
   tinyTitle: 'El país de los juguetes',
   tinyIntro: 'Salta por los muebles y sube por las escaleras. F abre las alas. G te lleva a la estación. Allí pulsa G para viajar.',

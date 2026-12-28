@@ -39,6 +39,9 @@ try {
   }
   for (const code of Object.keys(locales)) {
     localize(code, false);
+    const dir = ['ar', 'ur'].includes(code) ? 'rtl' : 'ltr';
+    if (document.documentElement.dir !== dir || document.documentElement.lang !== code)
+      throw Error('Language direction ' + code);
     verifyCampaign(code);
     verifyNewCourses(scene);
     verifyRidge(scene);

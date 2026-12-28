@@ -1,5 +1,5 @@
 import { animalIcons, animalName } from './animals.js';
-import { t, language, locales, hasRecordings, speechParts } from './i18n.js';
+import { t, language, locales, recordingPath, speechParts, template } from './i18n.js';
 import { names } from './worlds.js';
 import { defaultMode, stageCount, stagePlan, modes, modeIcons } from './stages.js';
 
@@ -39,8 +39,9 @@ export function quiet() {
   clearTimeout(pauseTimer);
   queuedNumber = null;
   if (clip) {
-    clip.onended = null;
+    clip.onended = clip.onerror = null;
     clip.pause();
+    clip = null;
   }
   if (spoken) spoken.onend = null;
   spoken = null;
@@ -71,7 +72,9 @@ export function read(text, lang = locales[language], slow = false, repeatQuestio
     part.rate = slow ? 0.72 : 0.92;
     if (local) part.voice = local;
     part.onerror = (e) => {
-      if (!['interrupted', 'canceled'].includes(e.error)) $('voice-note').hidden = false;
+      if (part !== spoken || ['interrupted', 'canceled'].includes(e.error)) return;
+      $('voice-note').hidden = false;
+      playQueuedNumber();
     };
     part.onend = () => {
       if (part !== spoken || profile.mute) return;
@@ -79,14 +82,17 @@ export function read(text, lang = locales[language], slow = false, repeatQuestio
         pauseTimer = setTimeout(() => speakPart(index + 1), index + 1 === repeatAt ? 3200 : 950);
         return;
       }
-      if (!queuedNumber) return;
-      const [value, code] = queuedNumber;
-      queuedNumber = null;
-      playNumber(value, code);
+      playQueuedNumber();
     };
     speechSynthesis.speak(part);
   }
   speakPart(0);
+}
+function playQueuedNumber() {
+  if (!queuedNumber || profile.mute) return;
+  const [value, code] = queuedNumber;
+  queuedNumber = null;
+  playNumber(value, code);
 }
 export function pronounce(value, lang) {
   if (profile.mute) return;
@@ -96,19 +102,32 @@ export function pronounce(value, lang) {
   }
   playNumber(value, lang);
 }
+export function voiceBusy() {
+  return !!clip || !!window.speechSynthesis?.speaking;
+}
 function playNumber(value, lang, after) {
   quiet();
+  const path = recordingPath(value, lang);
   const fallback = () => {
-    read(String(value), locales[lang]);
+    const text = value === 'wrong' ? template('riverRetry', lang) : String(value);
+    read(text, locales[lang]);
     if (after && spoken) spoken.onend = after;
   };
-  if (!hasRecordings(lang) && value === 'wrong') return read(t('riverRetry'), locales[lang]);
-  if (value > 500 || !hasRecordings(lang)) return fallback();
-  clip = new Audio('assets/sounds/' + lang + '/' + value + '.mp3');
-  clip.volume = 0.8;
-  if (after) clip.onended = after;
-  clip.play().catch((e) => {
-    if (e.name !== 'AbortError' && value !== 'wrong') fallback();
+  if (!path) return fallback();
+  const audio = new Audio(path);
+  clip = audio;
+  audio.volume = 0.8;
+  audio.onended = () => {
+    if (clip !== audio) return;
+    clip = null;
+    after?.();
+  };
+  // A late error from a cancelled clip must not interrupt the next instruction.
+  audio.onerror = () => {
+    if (clip === audio && !profile.mute) fallback();
+  };
+  audio.play().catch((e) => {
+    if (e.name !== 'AbortError') audio.onerror?.();
   });
 }
 export function announceExit(value, lang, text) {
@@ -424,8 +443,10 @@ export function adventureMap(stage) {
           ? size + ' → ' + (size + plan.objectives.length)
           : plan.objectives[0] + ' – ' + plan.objectives.at(-1);
     const start = chosen - (chosen % names.length);
-    $('page-name').textContent =
-      t('pages') + ' ' + (start + 1) + ' – ' + Math.min(start + names.length, stageCount);
+    const pageRange = document.createElement('bdi');
+    pageRange.dir = 'ltr';
+    pageRange.textContent = (start + 1) + ' – ' + Math.min(start + names.length, stageCount);
+    $('page-name').replaceChildren(t('pages') + ' ', pageRange);
     $('prev').disabled = start === 0;
     $('next').disabled = start + names.length >= stageCount;
     const hadFocus = map.contains(document.activeElement);
@@ -444,6 +465,7 @@ export function adventureMap(stage) {
       modeBadge.textContent = island.icon;
       modeBadge.title = island.type;
       const caption = document.createElement('span');
+      caption.dir = document.documentElement.dir;
       caption.textContent = index + 1 + '. ' + island.name + (badge ? ' ' + badge : '');
       button.append(image, modeBadge, caption);
       button.style.setProperty('--pos', i >= 4 && i < 8 ? 7 - i : i % 4);

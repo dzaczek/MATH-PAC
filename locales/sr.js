@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: 'Соба {0}',
+  tinyBathroom: 'Купатило',
+  tinyHall: 'Ходник',
+  tinyKitchen: 'Кухиња',
+  tinyLiving: 'Дневна соба',
   tinyChoice: 'Мали свет',
   tinyTitle: 'Земља играчака',
   tinyIntro: 'Скачи по намештају и пењи се уз мердевине. F шири крила. G те води на станицу. Тамо притисни G за вожњу.',

@@ -1,4 +1,9 @@
 export default {
+  tinyRoom: '방 {0}',
+  tinyBathroom: '욕실',
+  tinyHall: '복도',
+  tinyKitchen: '부엌',
+  tinyLiving: '거실',
   tinyChoice: '미니 세계',
   tinyTitle: '장난감 나라',
   tinyIntro: '가구 위로 뛰고 사다리를 올라요. F로 날개를 펴고 G로 역에 가요. 역에서 G를 눌러 출발해요.',

@@ -10,7 +10,13 @@ const originals = {
 const columns = Object.keys(originals);
 const available = { ...originals, ...packs };
 export const locales = Object.fromEntries(Object.entries(available).map(([code, [tag]]) => [code, tag]));
-export const hasRecordings = (code) => columns.includes(code);
+export const recordedThrough = 500;
+export const hasRecordings = (code) => Object.hasOwn(available, code);
+export function recordingPath(value, code) {
+  if (!hasRecordings(code)) return null;
+  if (value !== 'wrong' && !(Number.isInteger(value) && value >= 1 && value <= recordedThrough)) return null;
+  return 'assets/sounds/' + code + '/' + value + '.mp3';
+}
 const languages = Object.keys(available);
 export let language = 'pl';
 try {
@@ -26,9 +32,17 @@ export function t(key, ...args) {
 }
 
 // River stories can mark a pause with a line break in languages such as Thai.
-// Japanese, Chinese and Hindi sentence endings need no following space.
+// Several scripts can end sentences without a following space.
 export function speechParts(text) {
-  return text.split(/(?<=[.!?])\s+|(?<=[。！？।])\s*|\n+/u).filter(Boolean);
+  return text.split(/(?<=[.!?])\s+|(?<=[。！？।؟۔])\s*|\n+/u).filter(Boolean);
+}
+
+const direction = (code) => (code === 'ar' || code === 'ur' ? 'rtl' : 'ltr');
+
+// Isolate mixed-text counters such as "2 / 4" for display only. Keep speech unchanged.
+export function displayCounters(text, code = language) {
+  if (!text || direction(code) === 'ltr') return text;
+  return text.replace(/\d+ \/ \d+/g, '\u2066$&\u2069');
 }
 
 export function localize(code, persist = true) {
@@ -40,6 +54,7 @@ export function localize(code, persist = true) {
     } catch {}
   }
   document.documentElement.lang = code;
+  document.documentElement.dir = direction(code);
   document.querySelectorAll('[data-text]').forEach((el) => (el.textContent = t(el.dataset.text)));
   document
     .querySelectorAll('[data-label]')
@@ -50,6 +65,7 @@ export function localize(code, persist = true) {
       for (const [id, [tag, name]] of Object.entries(available)) {
         const option = new Option(name, id);
         option.lang = tag;
+        option.dir = direction(id);
         menu.add(option);
       }
     }
@@ -60,6 +76,11 @@ export function localize(code, persist = true) {
 
 export const messageKeys = () => Object.keys(messages);
 const messages = {
+  tinyRoom: ['Pokój {0}', 'Room {0}', 'Zimmer {0}', 'Chambre {0}'],
+  tinyBathroom: ['Łazienka', 'Bathroom', 'Bad', 'Salle de bain'],
+  tinyHall: ['Przedpokój', 'Hallway', 'Flur', 'Entrée'],
+  tinyKitchen: ['Kuchnia', 'Kitchen', 'Küche', 'Cuisine'],
+  tinyLiving: ['Salon', 'Living room', 'Wohnzimmer', 'Salon'],
   tinyChoice: ['Miniświat', 'Tiny world', 'Miniwelt', 'Mini-monde'],
   tinyTitle: ['W krainie zabawek', 'Toyland Express', 'Spielzeugland', 'Au pays des jouets'],
   tinyIntro: [
