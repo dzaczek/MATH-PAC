@@ -8,6 +8,7 @@ import es from './es.js';
 import it from './it.js';
 import sr from './sr.js';
 import lv from './lv.js';
+import fi from './fi.js';
 export const packs = {
   hu: ['hu-HU', '🇭🇺 Magyar', hu],
   hr: ['hr-HR', '🇭🇷 Hrvatski', hr],
@@ -18,4 +19,5 @@ export const packs = {
   it: ['it-IT', '🇮🇹 Italiano', it],
   sr: ['sr-RS', '🇷🇸 Српски', sr],
   lv: ['lv-LV', '🇱🇻 Latviešu', lv],
+  fi: ['fi-FI', '🇫🇮 Suomi', fi],
 };
