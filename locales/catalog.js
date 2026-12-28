@@ -9,6 +9,7 @@ import it from './it.js';
 import sr from './sr.js';
 import lv from './lv.js';
 import fi from './fi.js';
+import ja from './ja.js';
 export const packs = {
   hu: ['hu-HU', '🇭🇺 Magyar', hu],
   hr: ['hr-HR', '🇭🇷 Hrvatski', hr],
@@ -20,4 +21,5 @@ export const packs = {
   sr: ['sr-RS', '🇷🇸 Српски', sr],
   lv: ['lv-LV', '🇱🇻 Latviešu', lv],
   fi: ['fi-FI', '🇫🇮 Suomi', fi],
+  ja: ['ja-JP', '🇯🇵 日本語', ja],
 };
