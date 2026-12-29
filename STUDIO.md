@@ -1,77 +1,67 @@
-# MATH-PAC · Organizacja pracy studia
+# MATH-PAC · Studio handbook
 
-Gra uczy dzieci porównywania liczb, liczenia, dodawania i odejmowania. Dziecko ma wiedzieć, dokąd iść, co zrobić i dlaczego odpowiedź jest poprawna. Po błędzie ma okazję spróbować ponownie.
+[Game guide](README.MD) · [Play online](https://math-pac.sysop.cat/) · [MIT license](LICENSE)
 
-## Kto podejmuje decyzje
+MATH-PAC helps children count, compare numbers, add and subtract. A child should be able to tell where to go, what to do and why an answer works. After a mistake, give them another chance.
 
-Właściciel projektu ustala priorytety i decyduje o publikacji. Prowadzący produkcję koordynuje prace nad wersją, uzgadnia wspólne zasady gry, rozstrzyga kolizje między modułami i składa całość. QA niezależnie sprawdza wynik. Poniższe role opisują odpowiedzialność w projekcie. Jedna osoba lub jeden agent może pełnić kilka funkcji.
+## Who makes decisions?
 
-```text
-Właściciel projektu
-└── Prowadzący produkcję
-    ├── Reżyseria i produkcja
-    │   ├── Creative Director + Game Director
-    │   └── Producer + Project Manager
-    ├── Projektowanie gry
-    │   ├── Lead Game Designer + System Designer
-    │   └── Level Designer + Narrative Designer + UI/UX Designer
-    ├── Programowanie
-    │   ├── Technical Director + Gameplay Programmer
-    │   └── Engine Programmer + AI Programmer
-    ├── Grafika i animacja
-    │   ├── Art Director + Concept Artist + 3D Artist
-    │   └── Animator + VFX Artist + Technical Artist
-    ├── Dźwięk
-    │   └── Audio Director + Sound Designer
-    └── Kontrola jakości
-        └── QA Lead + QA Tester
-```
+The project owner sets priorities and decides when to publish. The production lead coordinates each release, resolves conflicts between modules and integrates the work. QA checks the result independently. One contributor can cover several roles.
 
-W tej wersji gra działa w przeglądarce i zapisuje profil lokalnie. Odpowiedzialność za zapis należy do programistów rozgrywki. Stanowiska programisty serwerów i kompozytora pozostają do obsadzenia, gdy pojawi się zakres dla tych ról.
-
-## Podział pracy przy kampanii 500 etapów
-
-| Zespół | Odpowiedzialność | Główne pliki |
-| --- | --- | --- |
-| Produkcja i integracja | Kierunek gry, priorytety, zgodność modułów, sterowanie, kamera, HUD, decyzja o gotowości do testów | `game.js`, `modes.js`, `controls.js`, `camera.js`, `hero.js`, `navigation.js`, `play.css` |
-| Kampania i UX | Kolejność przygód, mapa, wybór trybu, krótkie zadania i tłumaczenia | `stages.js`, `lessons.js`, `i18n.js`, `locales/`, `index.html`, `map.css` |
-| Rozgrywka i AI | Potworki, porównywanie liczb, zachowanie pościgu, bezpieczeństwo po odrodzeniu | `monsters.js`, `monster-art.js`, `checkpoints.js` |
-| Rzeka i transport | Łódka, odnogi i nurt rzeki, śluzy, ruch po wybranej trasie, pociąg i rakieta | `river*.js`, `express.js`, `rail-logic.js`, `rocket-course.js` |
-| Projektowanie plansz | Rafa, wspinaczka, zjazd, bramy zamkowe, otwarte światy i platformy | `exploration*.js`, `course.js`, `open-land.js`, `worlds.js` |
-| Grafika i jazda | Modele, krajobraz, animacje, czytelność obiektów na telefonie, gokarty i sanki | `atlas*.js`, `racer*.js`, `blocks.js`, `animals.js` |
-| Dźwięk | Kolejność wypowiedzi, wyciszenie, efekty i współpraca z autorami tekstów | `lessons.js`, `effects-audio.js`, `assets/sounds/` |
-| QA | Testy tras, języków, arytmetyki, odpowiedzi, powrotów i portali | `tests/smoke.html`, `tests/smoke.js`, `tests/campaign.js` |
-
-## Nowy zespół pierwszej planszy
-
-Po zakończeniu prac nad kampanią poprzedni zespół zakończył zadania. Do przebudowy pierwszego etapu powołano sześciu nowych agentów. Prowadzący odpowiadał za mechanikę ruchu, animację pilota, model medalu, fizykę trasy, kamerę i integrację. Zespół działał w trakcie tej sesji.
-
-| Funkcja | Wynik |
+| Team | Roles |
 | --- | --- |
-| Dyrekcja artystyczna | Unoszące się wyspy z drzewami i ścieżkami w `sky-art.js` |
-| Projekt otoczenia | Niebo, chmury, zamek i balony w `sky-horizon.js` |
-| Programowanie grafiki | Mosty, stopnie i zjeżdżalnia w `sky-crossings.js` |
-| Projekt mapy | Nowy ekran wyboru wyspy w `map.css` i `sky-atlas.svg` |
-| Projekt interfejsu | Brama z kluczami i ekran gry w `sky-ui.css` |
-| Niezależne QA | Przejście trasy z asystą i bez niej, powrót po upadku i kontrola portalu w `tests/campaign.js` |
+| Direction and production | Creative director, game director, producer, project manager |
+| Game design | Lead designer, systems designer, level designer, narrative designer, UI/UX designer |
+| Engineering | Technical director, gameplay programmer, engine programmer, AI programmer |
+| Art and animation | Art director, concept artist, 3D artist, animator, VFX artist, technical artist |
+| Audio | Audio director, sound designer |
+| Quality assurance | QA lead, QA tester |
 
-Przy odbiorze pierwszej wyspy sprawdzamy trzy osobne widoki w Chrome. Na [mapie](docs/mapa-przygod.jpg) można rozpoznać etap po balonie. Zagadka wskazuje liczbę na bramie. [Po wejściu do ogrodów](docs/podniebne-ogrody.jpg) widać pilota, pierwszy medal, ścieżkę i wiatrak. Po zebraniu dziesiątki portal przenosi do Ekspresu liczb.
+Gameplay engineering owns the browser profile and local saves. The current scope does not require a dedicated backend programmer or composer.
 
-## Od pomysłu do grywalnej wersji
+## Responsibilities across the 500 stages
 
-1. **Produkcja** opisuje cel dziecka, prosty przykład zadania, sposób wygranej i powrotu po błędzie. Wyznacza właściciela modułu i osobę testującą.
-2. **Projektanci** uzgadniają sterowanie dotykowe i klawiaturę, balans, tekst oraz odczyt. Wybór liczby musi mieć jednoznaczne objaśnienie.
-3. **Programiści i artyści** przygotowują grywalny fragment. Plansza zarządza ruchem i światem. Wspólny kod obsługuje postęp, głos, pauzę i przejście do kolejnego etapu. Jeden moduł ma jednego autora w danym momencie.
-4. **Przegląd techniczny** obejmuje ponowne wejście, zmianę rozmiaru okna, wielokrotne kliknięcie, odrodzenie i sprzątanie poprzedniej sceny.
-5. **QA** odtwarza błąd na konkretnym etapie, zapisuje tryb, język, rozmiar, sterowanie, kroki, wynik oczekiwany i faktyczny. Autor poprawia kod, QA ponawia próbę.
-6. **Prowadzący** uruchamia pełne testy, ogląda grę na ekranie komputera i w widoku telefonu, raportuje ograniczenia i przekazuje wersję właścicielowi.
+| Team | Responsibilities | Main files |
+| --- | --- | --- |
+| Production and integration | Game direction, priorities, integration, controls, camera, HUD and readiness for testing | `game.js`, `modes.js`, `controls.js`, `camera.js`, `hero.js`, `navigation.js`, `play.css` |
+| Campaign and UX | Stage order, map, mode selection, short instructions and translations | `stages.js`, `lessons.js`, `i18n.js`, `locales/`, `index.html`, `map.css` |
+| Gameplay and AI | Number comparisons, monster behaviour, chases and protection after respawning | `monsters.js`, `monster-art.js`, `checkpoints.js` |
+| Rivers and transport | Boats, currents, locks, route choices, trains and rockets | `river*.js`, `express*.js`, `rail-logic.js`, `rocket-course.js` |
+| Level design | Reef, climbing, slides, castle gates, open worlds and platforms | `exploration*.js`, `submarine.js`, `course.js`, `open-land.js`, `worlds.js` |
+| Art and racing | Models, landscapes, animation, mobile legibility, karts and sleds | `atlas*.js`, `racer*.js`, `blocks.js`, `animals.js` |
+| Audio | Narration order, mute controls, sound effects and coordination with writers | `lessons.js`, `effects-audio.js`, `assets/sounds/` |
+| QA | Routes, languages, recordings, arithmetic, answer handling, recovery and portals | `tests/smoke.html`, `tests/smoke.js`, `tests/campaign.js`, `tests/locales.mjs`, `tests/audio.mjs` |
 
-## Kiedy etap jest gotowy
+## Stage 1 redesign
 
-- Na mapie, w poleceniu i na planszy widnieje ten sam rodzaj przygody.
-- Istnieje droga od startu przez wszystkie dziesięć celów do portalu. Portal działa tylko raz.
-- Na zwrotnicach i przy śluzach zły wybór pozwala spróbować ponownie. Potworki z równą liczbą odbijają się. Większy przeciwnik cofa do ostatniej flagi i daje trzy sekundy ochrony.
-- Powrót zachowuje uratowane zwierzęta. Gra nie wydaje dwa razy tej samej nagrody w ramach przejazdu.
-- Napisy i objaśnienia działają po polsku, angielsku, niemiecku i francusku. Z wyciszonym głosem dziecko nadal widzi instrukcję.
-- Sterowanie jest dostępne bez myszy. Tabliczki są czytelne także przy liczbach czterocyfrowych.
-- Testy w [lokalnej przeglądarce](http://127.0.0.1:8765/tests/smoke.html) kończą się wynikiem OK. Osobno sprawdzamy wygląd i sterowanie w działającej grze.
+After the campaign work, six agents redesigned Sky Gardens. The production lead handled movement, pilot animation, the medal model, route physics, the camera and integration.
+
+| Role | Contribution |
+| --- | --- |
+| Art direction | Floating islands, trees and paths in `sky-art.js` |
+| Environment design | Sky, clouds, castle and balloons in `sky-horizon.js` |
+| Graphics programming | Bridges, steps and the slide in `sky-crossings.js` |
+| Map design | Island selection in `map.css` and `sky-atlas.svg` |
+| Interface design | The key puzzle and in-game display in `sky-ui.css` |
+| Independent QA | Assisted and unassisted routes, fall recovery and the portal in `tests/campaign.js` |
+
+Check three views in Chrome. On the [map](docs/map-en.jpg), find the island with the balloon. At the gate, check that the prompt matches the number on the door. In [Sky Gardens](docs/stage-1.jpg), look for the pilot, first medal, path and windmill. Collect all ten medals and enter the portal to reach Number Express.
+
+## From concept to playable stage
+
+1. **Production** describes the child's goal, gives a sample puzzle and defines success and recovery. Assign a module owner and a tester.
+2. **Design** agrees on touch and keyboard input, difficulty, wording and narration. Each number choice should have a clear explanation.
+3. **Engineering and art** build a playable section. The stage owns movement and scenery. Shared code handles progress, speech, pausing and transitions. Keep one active editor per module.
+4. **Technical review** covers re-entry, resizing, repeated input, respawning and disposal of the previous scene.
+5. **QA** records the stage, mode, language, viewport, controls, steps, expected result and actual result. The author fixes the defect and QA repeats the steps.
+6. **The production lead** runs the full suite, inspects desktop and phone layouts, reports limitations and submits the release to the project owner.
+
+## Stage acceptance checklist
+
+- [ ] The map, instructions and playable stage describe the same adventure.
+- [ ] All ten objectives are reachable in order. The portal advances the campaign exactly once.
+- [ ] Wrong tracks and river channels allow retries. Equal monsters bounce. Larger monsters send the player to the last flag with three seconds of protection.
+- [ ] Recovery preserves rescued animals and cannot award the same reward twice in one run.
+- [ ] Check all 27 languages for missing text and audio. Keep instructions visible when speech is muted. In Arabic and Urdu, check right-to-left text alongside equations and directional controls.
+- [ ] The stage is playable without a mouse. Four-digit signs remain readable on a phone.
+- [ ] Follow the [verification steps](README.MD#verify-changes). The [local browser suite](http://127.0.0.1:8765/tests/smoke.html) reports `OK`. Check appearance and input separately in the running game.
