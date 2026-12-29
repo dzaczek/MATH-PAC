@@ -1,4 +1,5 @@
 export default {
+  countingPictures: '수 세기 그림',
   tinyRoom: '방 {0}',
   tinyBathroom: '욕실',
   tinyHall: '복도',

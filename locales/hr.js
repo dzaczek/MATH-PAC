@@ -1,4 +1,5 @@
 export default {
+  countingPictures: 'Sličice za brojanje',
   tinyRoom: 'Soba {0}',
   tinyBathroom: 'Kupaonica',
   tinyHall: 'Hodnik',

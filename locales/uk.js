@@ -1,4 +1,5 @@
 export default {
+  countingPictures: 'Малюнки для лічби',
   tinyRoom: 'Кімната {0}',
   tinyBathroom: 'Ванна',
   tinyHall: 'Передпокій',

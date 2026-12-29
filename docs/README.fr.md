@@ -16,6 +16,8 @@ MATH-PAC est un jeu libre pour apprendre à compter, à comparer des nombres, à
 
 ## Commandes
 
+Les **Images pour compter** sont désactivées par défaut. Pour les afficher, coche la case sous les icônes des parcours sur la carte. Sans les images, la voix explique toujours le calcul et le jeu ne montre pas la bonne réponse après une erreur. Le navigateur retient ton choix.
+
 | Touche ou bouton | Action |
 | --- | --- |
 | ↑ ← ↓ → / Z Q S D (AZERTY) / W A S D (QWERTY) | Marcher ou diriger un véhicule. |

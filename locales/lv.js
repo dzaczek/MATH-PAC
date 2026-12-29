@@ -1,4 +1,5 @@
 export default {
+  countingPictures: 'Attēli skaitīšanai',
   tinyRoom: 'Istaba {0}',
   tinyBathroom: 'Vannasistaba',
   tinyHall: 'Priekšnams',

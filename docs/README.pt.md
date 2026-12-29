@@ -16,6 +16,8 @@ O MATH-PAC é um jogo de código aberto para praticar a contagem, a comparação
 
 ## Controlos
 
+A opção **Imagens para contar** vem desativada. Para a ativar, marca a caixa por baixo dos ícones dos percursos no mapa. Sem imagens, a voz continua a explicar a conta e o jogo não assinala a resposta certa quando te enganas. O navegador guarda a tua escolha.
+
 | Tecla ou botão | Ação |
 | --- | --- |
 | W A S D / ↑ ← ↓ → | Andar ou conduzir. |

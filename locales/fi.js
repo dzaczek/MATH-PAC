@@ -1,4 +1,5 @@
 export default {
+  countingPictures: 'Laskukuvat',
   tinyRoom: 'Huone {0}',
   tinyBathroom: 'Kylpyhuone',
   tinyHall: 'Eteinen',

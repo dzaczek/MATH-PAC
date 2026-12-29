@@ -318,6 +318,9 @@ body.ridge-running {
   margin: 12px auto 9px;
   font-size: clamp(17px, 3.1vh, 25px);
 }
+.ridge-running #illustration[hidden] + #prompt {
+  margin-top: calc(var(--peak-height) * 0.7);
+}
 .ridge-running #clue-text {
   color: #20577d;
   font-size: clamp(15px, 2.5vh, 19px);

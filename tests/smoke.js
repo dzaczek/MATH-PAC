@@ -13,10 +13,47 @@ import { animalTrain, animalIcons, rescueIcon } from '../animals.js';
 import * as T from 'three';
 import { layout } from '../worlds.js';
 import { language, locales, localize, t } from '../i18n.js';
-import { task, journeyTask } from '../lessons.js';
+import { task, journeyTask, lesson, profile } from '../lessons.js';
 import { createCourse } from '../course.js';
 const result = document.getElementById('result');
+
+async function verifyCountingPictures() {
+  const html = await (await fetch('../index.html')).text();
+  const panel = new DOMParser().parseFromString(html, 'text/html').getElementById('lesson');
+  const saved = { mute: profile.mute, countingPictures: profile.countingPictures };
+  document.body.append(panel);
+  try {
+    profile.mute = true;
+    // Only try wrong answers so testing never writes to the player's profile.
+    for (const show of [true, false]) {
+      profile.countingPictures = show;
+      for (const kind of ['tunnel', 'grove']) {
+        const q = journeyTask(0, kind);
+        lesson(0, () => {}, kind);
+        const row = panel.querySelector('#illustration');
+        const count = q.a + (q.plus ? q.b : 0);
+        if (row.hidden === show || row.childElementCount !== (show ? count : 0))
+          throw Error('Counting pictures ' + kind);
+        const wrong = [...panel.querySelectorAll('#answers button')].find(
+          (button) => Number(button.textContent) !== q.correct,
+        );
+        wrong.click();
+        wrong.click();
+        const clue = panel.querySelector('#clue-text').textContent;
+        if (show !== (clue === t(q.plus ? 'countAll' : 'countLeft')))
+          throw Error('Counting instructions ' + kind);
+        if (!show && (panel.querySelector('#answers .clue') || !clue.includes(q.clue)))
+          throw Error('Unexpected answer hint ' + kind);
+      }
+    }
+  } finally {
+    panel.remove();
+    Object.assign(profile, saved);
+  }
+}
+
 try {
+  await verifyCountingPictures();
   const scene = new T.Scene();
   verifySwiss(scene);
   verifyMalbork(scene);

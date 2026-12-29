@@ -16,6 +16,8 @@ MATH-PAC is an open-source browser game for children learning to count, compare 
 
 ## Controls
 
+**Counting pictures** is off by default. Tick the box below the route icons on the map to show objects that children can count. With it off, the narrator still explains the calculation and the game never highlights the correct answer after a mistake. Your browser remembers this setting.
+
 | Control | Action |
 | --- | --- |
 | WASD or arrow keys | Walk or steer |

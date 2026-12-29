@@ -1,4 +1,5 @@
 export default {
+  countingPictures: 'গোনার জন্য ছবি',
   tinyRoom: 'ঘর {0}',
   tinyBathroom: 'গোসলখানা',
   tinyHall: 'করিডর',

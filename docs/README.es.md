@@ -16,6 +16,8 @@ MATH-PAC es un juego de código abierto para practicar el conteo, la comparació
 
 ## Controles
 
+La opción **Dibujos para contar** está desactivada al principio. Puedes marcar la casilla bajo los iconos de las rutas en el mapa. Sin dibujos, la voz sigue explicando la operación y el juego no señala la respuesta correcta tras un error. El navegador recuerda tu elección.
+
 | Tecla o botón | Acción |
 | --- | --- |
 | W A S D / ↑ ← ↓ → | Caminar o dirigir un vehículo. |

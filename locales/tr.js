@@ -1,4 +1,5 @@
 export default {
+  countingPictures: 'Sayma görselleri',
   tinyRoom: 'Oda {0}',
   tinyBathroom: 'Banyo',
   tinyHall: 'Antre',

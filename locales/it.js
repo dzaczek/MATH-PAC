@@ -1,4 +1,5 @@
 export default {
+  countingPictures: 'Immagini per contare',
   tinyRoom: 'Camera {0}',
   tinyBathroom: 'Bagno',
   tinyHall: 'Ingresso',

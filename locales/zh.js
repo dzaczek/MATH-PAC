@@ -1,4 +1,5 @@
 export default {
+  countingPictures: '数数用的图片',
   tinyRoom: '房间 {0}',
   tinyBathroom: '浴室',
   tinyHall: '走廊',

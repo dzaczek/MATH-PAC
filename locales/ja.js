@@ -1,4 +1,5 @@
 export default {
+  countingPictures: '数えるための絵',
   tinyRoom: '部屋 {0}',
   tinyBathroom: 'お風呂場',
   tinyHall: '廊下',

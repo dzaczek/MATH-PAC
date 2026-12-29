@@ -1,4 +1,5 @@
 export default {
+  countingPictures: 'Képek a számoláshoz',
   tinyRoom: '{0}. szoba',
   tinyBathroom: 'Fürdőszoba',
   tinyHall: 'Előszoba',

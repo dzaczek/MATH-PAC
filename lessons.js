@@ -14,6 +14,7 @@ const profile = {
   home: 0,
   mute: false,
   challenge: false,
+  countingPictures: false,
   mistakes: 0,
 };
 try {
@@ -246,10 +247,15 @@ export function journeyTask(index, kind) {
   );
 }
 
-// Added objects have a separate group. Removed objects remain visible for counting.
-function illustration(q) {
+function illustration(q, theme) {
   const row = $('illustration');
+  // The single coin is part of the two-number puzzle, not a counting aid.
+  row.hidden = q.goal ? theme !== 6 : !profile.countingPictures;
   row.classList.toggle('counters', !q.goal);
+  if (row.hidden) {
+    row.replaceChildren();
+    return;
+  }
   if (q.goal) {
     row.textContent = q.art;
     return;
@@ -289,8 +295,7 @@ export function lesson(index, done, checkpoint = null, plan = stagePlan(index)) 
   $('quest-name').textContent = plan.icon + '  ' + plan.name + '  ·  ' + t('stage') + ' ' + (index + 1);
   $('door').hidden = !q.goal || theme === 6;
   $('door-number').textContent = q.goal || '';
-  $('illustration').hidden = !!q.goal && theme !== 6;
-  illustration(q);
+  illustration(q, theme);
   const clue = $('clue-text');
   clue.textContent = q.clue || '';
   clue.hidden = !q.clue;
@@ -323,16 +328,20 @@ export function lesson(index, done, checkpoint = null, plan = stagePlan(index)) 
     const ok = q.goal ? value + first === q.goal : value === q.correct;
     if (!ok) {
       errors++;
-      const hint = q.goal ? t('wrongSum', first, value, first + value, q.goal) : q.clue;
-      message.textContent = q.goal ? hint : q.question;
-      if (!q.goal) clue.textContent = t(q.plus ? 'countAll' : 'countLeft');
-      if (errors >= 2)
+      message.textContent = q.goal ? t('wrongSum', first, value, first + value, q.goal) : q.question;
+      if (!q.goal) {
+        clue.textContent = profile.countingPictures
+          ? t(q.plus ? 'countAll' : 'countLeft')
+          : t('riverRetry') + ' ' + q.clue;
+      }
+      if (profile.countingPictures && errors >= 2)
         for (const b of choices.children) {
           const v = Number(b.textContent);
           b.classList.toggle('clue', !b.disabled && (q.goal ? v + first === q.goal : v === q.correct));
         }
       const question = q.goal ? t('howMuch', first, q.goal) : q.question;
-      explain(q.goal ? hint + '\n' + question : question + '\n' + clue.textContent, true, question);
+      const feedback = q.goal ? [message.textContent, question] : [question, clue.textContent];
+      explain(feedback.join('\n'), true, question);
       return;
     }
     solved = true;
@@ -484,11 +493,17 @@ export function adventureMap(stage) {
   $('next').onclick = () => select(Math.min(stageCount, Number(stage.value) + names.length));
   resetMode();
   for (const input of radios) input.onchange = paint;
-  $('mode').checked = profile.challenge;
-  $('mode').onchange = (e) => {
-    profile.challenge = e.target.checked;
-    save();
-  };
+  for (const [id, key] of [
+    ['mode', 'challenge'],
+    ['counting-pictures', 'countingPictures'],
+  ]) {
+    const input = $(id);
+    input.checked = profile[key];
+    input.onchange = () => {
+      profile[key] = input.checked;
+      save();
+    };
+  }
   stage.addEventListener('input', () => {
     resetMode();
     paint();

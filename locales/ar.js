@@ -1,4 +1,5 @@
 export default {
+  countingPictures: 'صور للمساعدة في العدّ',
   tinyRoom: 'الغرفة {0}',
   tinyBathroom: 'الحمّام',
   tinyHall: 'الممر',

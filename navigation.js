@@ -94,7 +94,7 @@ const markers = flags.map((step) => {
 });
 const options = $('rail-options');
 const landmarks = { peaks: '🏔️', reef: '🐠', gorge: '🌉', jungle: '🌴' };
-function updateSigns(camera, course, hints) {
+function updateSigns(camera, course, showDots) {
   const { choices } = course.question;
   if (options.childElementCount !== choices.length) {
     options.replaceChildren(
@@ -136,7 +136,7 @@ function updateSigns(camera, course, hints) {
     }
     const counters = button.lastElementChild;
     const dots =
-      hints && course.mistakes && course.express && course.engineValue < 10
+      showDots && course.mistakes && course.express && course.engineValue < 10
         ? '●'.repeat(Math.min(number, 5)) + (number > 5 ? '\n' + '●'.repeat(number - 5) : '')
         : '';
     if (counters.textContent !== dots) counters.textContent = dots;
@@ -153,7 +153,7 @@ function updateSigns(camera, course, hints) {
   }
 }
 
-export function updateNavigation(camera, course, p, target, hints) {
+export function updateNavigation(camera, course, p, target, hints, countingPictures) {
   const guide = course.guide(p, hints);
   document.body.classList.toggle('ridge-orbit', !!course.ridge && !!course.orbitView);
   const prompt = course.actionPrompt;
@@ -186,7 +186,7 @@ export function updateNavigation(camera, course, p, target, hints) {
     label.classList.toggle('correct', !course.waiting);
     label.classList.toggle('retry', !!course.feedback && course.waiting);
     options.hidden = !course.waiting;
-    if (course.waiting) updateSigns(camera, course, hints);
+    if (course.waiting) updateSigns(camera, course, hints && countingPictures);
     return guide;
   }
   if (course.exploring || !hints || !target || course.finished || course.orbitView) return guide;

@@ -1,4 +1,5 @@
 export default {
+  countingPictures: 'Hình minh họa để đếm',
   tinyRoom: 'Phòng {0}',
   tinyBathroom: 'Phòng tắm',
   tinyHall: 'Hành lang',

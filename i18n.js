@@ -76,6 +76,7 @@ export function localize(code, persist = true) {
 
 export const messageKeys = () => Object.keys(messages);
 const messages = {
+  countingPictures: ['Obrazki do liczenia', 'Counting pictures', 'Bilder zum Zählen', 'Images pour compter'],
   tinyRoom: ['Pokój {0}', 'Room {0}', 'Zimmer {0}', 'Chambre {0}'],
   tinyBathroom: ['Łazienka', 'Bathroom', 'Bad', 'Salle de bain'],
   tinyHall: ['Przedpokój', 'Hallway', 'Flur', 'Entrée'],

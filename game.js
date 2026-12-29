@@ -587,7 +587,7 @@ function updateCamera(dt) {
     keys.a || keys.w || keys.d || keys.s || course.airborne,
     gameState.hintsEnabled ? target : null,
   );
-  const guide = updateNavigation(camera, course, p, target, gameState.hintsEnabled);
+  const guide = updateNavigation(camera, course, p, target, gameState.hintsEnabled, profile.countingPictures);
   if (course.choose) {
     if (course.waiting && guide !== lastGuide) {
       lastGuide = guide;
