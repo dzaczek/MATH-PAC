@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'Salaperäinen huone',
+  mysteryChoice: 'Kirjasto',
+  mysteryIntro: 'Hypi kirjoilla. Pidä ↑ pohjassa tikkailla. Paina ylhäällä F ja lennä.',
+  mysteryFly: 'Lennä',
+  bookTask: 'Hyllyllä oli {0} kirjaa. Pöllö toi vielä {1} kirjaa. Montako kirjaa nyt on?',
+  roomStarsTask: 'Huoneessa loisti {0} tähteä. Niistä sammui {1}. Kuinka moni loistaa vielä?',
   countingPictures: 'Laskukuvat',
   tinyRoom: 'Huone {0}',
   tinyBathroom: 'Kylpyhuone',

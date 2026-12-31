@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'Noslēpumainā istaba',
+  mysteryChoice: 'Bibliotēka',
+  mysteryIntro: 'Lēkā pa grāmatām. Pie kāpnēm turi ↑. Augšā spied F, lai lidotu.',
+  mysteryFly: 'Lidot',
+  bookTask: 'Plauktā bija {0} grāmatas. Pūce pielika vēl {1}. Cik grāmatu ir tagad?',
+  roomStarsTask: 'Istabā mirdzēja {0} zvaigznes. Nodzisa {1}. Cik vēl mirdz?',
   countingPictures: 'Attēli skaitīšanai',
   tinyRoom: 'Istaba {0}',
   tinyBathroom: 'Vannasistaba',

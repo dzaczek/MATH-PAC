@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'ふしぎなへや',
+  mysteryChoice: 'としょしつ',
+  mysteryIntro: '本の上をジャンプ。はしごでは ↑ をおしつづけよう。てっぺんで F をおしてとぼう。',
+  mysteryFly: 'ひこうきでとぶ',
+  bookTask: 'たなに本が{0}さつありました。フクロウが{1}さつおきました。いま何さつあるかな？',
+  roomStarsTask: 'へやで星が{0}こ光っていました。{1}こきえました。まだ光っている星は何こかな？',
   countingPictures: '数えるための絵',
   tinyRoom: '部屋 {0}',
   tinyBathroom: 'お風呂場',

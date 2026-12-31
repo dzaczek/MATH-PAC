@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'Det mystiska rummet',
+  mysteryChoice: 'Bibliotek',
+  mysteryIntro: 'Hoppa på böckerna. Håll ↑ vid stegen. Tryck på F högst upp för att flyga.',
+  mysteryFly: 'Flyg planet',
+  bookTask: 'Det fanns {0} böcker på hyllan. Ugglan lade dit {1} till. Hur många finns där nu?',
+  roomStarsTask: 'I rummet lyste {0} stjärnor. Sedan slocknade {1}. Hur många lyser ännu?',
   countingPictures: 'Bilder att räkna',
   tinyRoom: 'Rum {0}',
   tinyBathroom: 'Badrum',

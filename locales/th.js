@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'ห้องปริศนา',
+  mysteryChoice: 'ห้องสมุด',
+  mysteryIntro: 'กระโดดบนหนังสือ กด ↑ ค้างที่บันได เมื่อถึงยอดกด F เพื่อบิน',
+  mysteryFly: 'ขึ้นเครื่องบิน',
+  bookTask: 'บนชั้นมีหนังสือ {0} เล่ม นกฮูกวางเพิ่ม {1} เล่ม ตอนนี้มีกี่เล่ม?',
+  roomStarsTask: 'ในห้องมีดาวส่องแสง {0} ดวง ดับไป {1} ดวง ยังส่องแสงกี่ดวง?',
   countingPictures: 'ภาพช่วยนับ',
   tinyRoom: 'ห้อง {0}',
   tinyBathroom: 'ห้องน้ำ',

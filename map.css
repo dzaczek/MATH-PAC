@@ -407,7 +407,7 @@ html:lang(ur) #rail-question {
 }
 .route-modes {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 5px;
 }
 .route-modes label {
@@ -670,7 +670,7 @@ html:lang(ur) #rail-question {
     margin: 0;
   }
   .route-modes {
-    grid-template-columns: repeat(9, minmax(0, 1fr));
+    grid-template-columns: repeat(10, minmax(0, 1fr));
   }
   #islands {
     min-height: clamp(285px, 46vh, 530px);

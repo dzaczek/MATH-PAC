@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'O quarto misterioso',
+  mysteryChoice: 'Biblioteca',
+  mysteryIntro: 'Salta nos livros. Mantém ↑ na escada. No topo, prime F para voar.',
+  mysteryFly: 'Voar de avião',
+  bookTask: 'Havia {0} livros na prateleira. A coruja pôs lá mais {1}. Quantos há agora?',
+  roomStarsTask: 'Brilhavam {0} estrelas no quarto. Apagaram-se {1}. Quantas ainda brilham?',
   countingPictures: 'Imagens para contar',
   tinyRoom: 'Quarto {0}',
   tinyBathroom: 'Casa de banho',

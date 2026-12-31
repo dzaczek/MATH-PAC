@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'Gizemli oda',
+  mysteryChoice: 'Kütüphane',
+  mysteryIntro: 'Kitapların üstünde zıpla. Merdivende ↑ tuşunu basılı tut. Tepede F ile uç.',
+  mysteryFly: 'Uçakla uç',
+  bookTask: 'Rafta {0} kitap vardı. Baykuş {1} kitap daha koydu. Şimdi kaç kitap var?',
+  roomStarsTask: 'Odada {0} yıldız parlıyordu. Sonra {1} tanesi söndü. Kaç yıldız hâlâ parlıyor?',
   countingPictures: 'Sayma görselleri',
   tinyRoom: 'Oda {0}',
   tinyBathroom: 'Banyo',

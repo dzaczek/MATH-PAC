@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'Tajanstvena soba',
+  mysteryChoice: 'Knjižnica',
+  mysteryIntro: 'Skači po knjigama. Kod ljestava drži ↑. Na vrhu pritisni F za let.',
+  mysteryFly: 'Poleti',
+  bookTask: 'Na polici je bilo {0} knjiga. Sova je dodala još {1}. Koliko ih je sada?',
+  roomStarsTask: 'U sobi je sjalo {0} zvijezda. Ugasilo se njih {1}. Koliko ih još sjaji?',
   countingPictures: 'Sličice za brojanje',
   tinyRoom: 'Soba {0}',
   tinyBathroom: 'Kupaonica',

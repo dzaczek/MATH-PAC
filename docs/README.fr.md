@@ -30,9 +30,9 @@ Les **Images pour compter** sont désactivées par défaut. Pour les afficher, c
 | H | Afficher ou masquer les indices. |
 | Esc / Ⅱ | Faire une pause, revenir au dernier endroit sûr, régler la voix ou retourner à la carte. |
 
-## Les 20 premiers niveaux
+## Les 21 premiers niveaux
 
-Choisis un numéro pour ouvrir le niveau sur la carte. Chaque niveau a dix objectifs. Les repères s’allument après le 3e, le 6e et le 9e. Tu peux essayer les 18 modes avec les mêmes nombres. Le portail te ramène ensuite à la campagne.
+Choisis un numéro pour ouvrir le niveau sur la carte. Chaque niveau a dix objectifs. Les repères s’allument après le 3e, le 6e et le 9e. Tu peux essayer les 19 modes avec les mêmes nombres. Le portail te ramène ensuite à la campagne.
 
 | Niveau | Aventure | Comment avancer |
 | --- | --- | --- |
@@ -56,6 +56,7 @@ Choisis un numéro pour ouvrir le niveau sur la carte. Chaque niveau a dix objec
 | [18](https://math-pac.sysop.cat/?stage=18) | Le Danube en kayak | Ramasse les bouées en pagayant vers Budapest. F accélère et G arrête ou relance le kayak. Résous une addition et une soustraction. |
 | [19](https://math-pac.sysop.cat/?stage=19) | Château de Malbork | Abaisse le pont, pousse la caisse sur la dalle, sonne la cloche et trouve le trésor souterrain. Fais deux calculs et marche sur les dalles dans l’ordre du nombre de points. |
 | [20](https://math-pac.sysop.cat/?stage=20) | Au pays des jouets | Saute sur les meubles, grimpe aux échelles et traverse les anneaux étoilés en volant jusqu’au plan de travail de la cuisine. Monte dans le train et choisis une voie. |
+| [21](https://math-pac.sysop.cat/?stage=21) | La chambre mystérieuse | Saute du canapé au projecteur. Maintiens ↑ pour grimper aux échelles de la bibliothèque. En haut, appuie sur F pour rejoindre la table en avion de papier. |
 
 ## Conseils pour explorer
 

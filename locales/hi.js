@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'रहस्यमय कमरा',
+  mysteryChoice: 'पुस्तकालय',
+  mysteryIntro: 'किताबों पर कूदो। सीढ़ी पर ↑ दबाए रखो। ऊपर पहुँचकर F से उड़ो।',
+  mysteryFly: 'विमान उड़ाओ',
+  bookTask: 'शेल्फ़ पर {0} किताबें थीं। उल्लू ने {1} और रखीं। अब कितनी किताबें हैं?',
+  roomStarsTask: 'कमरे में {0} तारे चमक रहे थे। {1} बुझ गए। कितने अब भी चमक रहे हैं?',
   countingPictures: 'गिनती के लिए चित्र',
   tinyRoom: 'कमरा {0}',
   tinyBathroom: 'स्नानघर',

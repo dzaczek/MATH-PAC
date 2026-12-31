@@ -30,9 +30,9 @@ La opción **Dibujos para contar** está desactivada al principio. Puedes marcar
 | H | Activar o desactivar las pistas. |
 | Esc / Ⅱ | Pausar, volver al último lugar seguro, ajustar la voz o regresar al mapa. |
 
-## Los primeros 20 niveles
+## Los primeros 21 niveles
 
-Pulsa un número para seleccionar el nivel en el mapa. Cada nivel tiene diez objetivos. Las marcas se iluminan al completar 3, 6 y 9. Puedes probar cualquiera de los 18 modos con los mismos números. Al cruzar el portal, vuelves a la ruta de la campaña.
+Pulsa un número para seleccionar el nivel en el mapa. Cada nivel tiene diez objetivos. Las marcas se iluminan al completar 3, 6 y 9. Puedes probar cualquiera de los 19 modos con los mismos números. Al cruzar el portal, vuelves a la ruta de la campaña.
 
 | Nivel | Aventura | Cómo avanzar |
 | --- | --- | --- |
@@ -56,6 +56,7 @@ Pulsa un número para seleccionar el nivel en el mapa. Cada nivel tiene diez obj
 | [18](https://math-pac.sysop.cat/?stage=18) | En kayak por el Danubio | Recoge boyas de camino a Budapest. F acelera y G detiene o pone en marcha el kayak. Resuelve una suma y una resta. |
 | [19](https://math-pac.sysop.cat/?stage=19) | Castillo de Malbork | Baja el puente, empuja la caja sobre la placa, toca la campana y busca el tesoro bajo tierra. Resuelve dos operaciones y pisa las baldosas en orden según sus puntos. |
 | [20](https://math-pac.sysop.cat/?stage=20) | El país de los juguetes | Salta por los muebles, sube por las escaleras y vuela entre aros de estrellas hasta la encimera. Sube al tren y elige una vía. |
+| [21](https://math-pac.sysop.cat/?stage=21) | La habitación misteriosa | Salta del sofá al proyector. Mantén ↑ para subir por las escaleras de la estantería. Arriba, pulsa F para volar hasta la mesa en un avión de papel. |
 
 ## Consejos para explorar
 

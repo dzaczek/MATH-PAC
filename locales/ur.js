@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'پراسرار کمرہ',
+  mysteryChoice: 'کتب خانہ',
+  mysteryIntro: 'کتابوں پر چھلانگ لگاؤ۔ سیڑھی پر ↑ دبائے رکھو۔ اوپر پہنچ کر F سے اُڑو۔',
+  mysteryFly: 'جہاز اڑاؤ',
+  bookTask: 'شیلف پر {0} کتابیں تھیں۔ اُلو نے مزید {1} رکھیں۔ اب کتنی کتابیں ہیں؟',
+  roomStarsTask: 'کمرے میں {0} ستارے چمک رہے تھے۔ {1} بجھ گئے۔ اب کتنے چمک رہے ہیں؟',
   countingPictures: 'گنتی کے لیے تصویریں',
   tinyRoom: 'کمرہ {0}',
   tinyBathroom: 'غسل خانہ',

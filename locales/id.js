@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'Kamar misterius',
+  mysteryChoice: 'Perpustakaan',
+  mysteryIntro: 'Lompat di atas buku. Tahan ↑ di tangga. Tekan F untuk terbang di puncak.',
+  mysteryFly: 'Terbang',
+  bookTask: 'Ada {0} buku di rak. Burung hantu menambah {1} buku. Berapa buku sekarang?',
+  roomStarsTask: 'Ada {0} bintang bersinar di kamar. Lalu {1} padam. Berapa yang masih bersinar?',
   countingPictures: 'Gambar untuk berhitung',
   tinyRoom: 'Kamar {0}',
   tinyBathroom: 'Kamar mandi',

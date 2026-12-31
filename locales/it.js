@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'La stanza misteriosa',
+  mysteryChoice: 'Biblioteca',
+  mysteryIntro: 'Salta sui libri. Tieni premuto ↑ alla scala. In cima premi F per volare.',
+  mysteryFly: 'Decolla',
+  bookTask: 'Sul ripiano c’erano {0} libri. Il gufo ne ha aggiunti {1}. Quanti ce ne sono ora?',
+  roomStarsTask: 'Nella stanza brillavano {0} stelle. Poi {1} si sono spente. Quante brillano ancora?',
   countingPictures: 'Immagini per contare',
   tinyRoom: 'Camera {0}',
   tinyBathroom: 'Bagno',

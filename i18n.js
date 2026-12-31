@@ -76,6 +76,12 @@ export function localize(code, persist = true) {
 
 export const messageKeys = () => Object.keys(messages);
 const messages = {
+  mysteryTitle: ['Tajemniczy pokój', 'The Mystery Room', 'Das geheimnisvolle Zimmer', 'La chambre mystérieuse'],
+  mysteryChoice: ['Biblioteka', 'Library', 'Bibliothek', 'Bibliothèque'],
+  mysteryIntro: ['Skacz po książkach. Przy drabince trzymaj ↑. Na szczycie naciśnij F, żeby polecieć samolotem.', 'Jump on the books. Hold ↑ at each ladder. At the top, press F to fly.', 'Spring über Bücher. Halte ↑ an der Leiter. Oben fliegst du mit F los.', 'Saute sur les livres. Maintiens ↑ à l’échelle. En haut, appuie sur F pour décoller.'],
+  mysteryFly: ['Leć samolotem', 'Fly the plane', 'Losfliegen', 'Décoller'],
+  bookTask: ['Na półce było {0} książek. Sowa dołożyła jeszcze {1}. Ile książek jest teraz na półce?', 'There were {0} books on a shelf. The owl added {1} more. How many books are there now?', 'Im Regal standen {0} Bücher. Die Eule stellte noch {1} dazu. Wie viele sind es jetzt?', 'Il y avait {0} livres sur l’étagère. Le hibou en ajoute {1}. Combien y en a-t-il maintenant ?'],
+  roomStarsTask: ['W pokoju świeciło {0} gwiazd. Zgasły {1}. Ile gwiazd nadal świeci?', 'There were {0} glowing stars in the room. Then {1} went dark. How many still glow?', 'Im Zimmer leuchteten {0} Sterne. Dann erloschen {1}. Wie viele leuchten noch?', 'Dans la chambre, {0} étoiles brillaient. Puis {1} se sont éteintes. Combien brillent encore ?'],
   countingPictures: ['Obrazki do liczenia', 'Counting pictures', 'Bilder zum Zählen', 'Images pour compter'],
   tinyRoom: ['Pokój {0}', 'Room {0}', 'Zimmer {0}', 'Chambre {0}'],
   tinyBathroom: ['Łazienka', 'Bathroom', 'Bad', 'Salle de bain'],

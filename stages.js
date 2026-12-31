@@ -37,6 +37,7 @@ export const modeIcons = {
   hungary: '🇭🇺',
   malbork: '🛡️',
   tiny: '🧸',
+  mystery: '📚',
 };
 export const modes = Object.keys(modeIcons);
 
@@ -65,6 +66,7 @@ const campaign = [
   'tiny',
 ];
 const expeditions = {
+  mystery: '🪜  📚  🛩️',
   tiny: '🪜  🦋  🚂',
   malbork: '🏰  🦅  🗝️',
   hungary: '🛶  🌉  🏰',
@@ -86,6 +88,8 @@ while (campaign.length < stageCount) {
   if (chapter[0] === campaign.at(-1)) chapter.push(chapter.shift());
   campaign.push(...chapter);
 }
+// Replace only the first shuffled stage. Saved games beyond it retain their routes.
+campaign[20] = 'mystery';
 export const defaultMode = (index) => campaign[index] ?? 'adventure';
 
 // The map and the game must agree about the terrain, transport and number range.

@@ -4,7 +4,7 @@
 
 [Play online](https://math-pac.sysop.cat/) · [Controls](#controls) · [Level guide](#level-guide) · [Run locally](#run-locally) · [Studio handbook](STUDIO.md) · [MIT license](LICENSE)
 
-MATH-PAC is an open-source browser game for children learning to count, compare numbers, add and subtract. Its 500 levels cover numbers from 1 to 5,000 across 18 game modes.
+MATH-PAC is an open-source browser game for children learning to count, compare numbers, add and subtract. Its 500 levels cover numbers from 1 to 5,000 across 19 game modes.
 
 ## Your first game
 
@@ -32,7 +32,7 @@ MATH-PAC is an open-source browser game for children learning to count, compare 
 
 ## Level guide
 
-Select a level number below to open it on the map. Each level has ten objectives. Progress markers light up at 3, 6 and 9. Choose another route under **Route for this stage** to try any of the 18 modes with the same number range. The portal returns you to the campaign. After level 20, each group of ten levels rotates through the original ten modes.
+Select a level number below to open it on the map. Each level has ten objectives. Progress markers light up at 3, 6 and 9. Choose another route under **Route for this stage** to try any of the 19 modes with the same number range. The portal returns you to the campaign. After level 21, the campaign returns to the original ten modes.
 
 | Level | Adventure | What to do |
 | --- | --- | --- |
@@ -56,6 +56,7 @@ Select a level number below to open it on the map. Each level has ten objectives
 | [18](https://math-pac.sysop.cat/?stage=18) | Kayaking the Danube | Paddle to Budapest. Choose a channel around each island and collect the numbered buoys. F gives a short boost. G stops or restarts the kayak. Solve one addition and one subtraction puzzle. |
 | [19](https://math-pac.sysop.cat/?stage=19) | Malbork Castle | Lower the drawbridge, push a crate onto a pressure plate, ring the bell in Gdanisko and find the underground treasury. Solve two arithmetic puzzles and step on the tiles in order of their dots. |
 | [20](https://math-pac.sysop.cat/?stage=20) | Toyland Express | Bounce up to the sofas, climb ladders and explore the rooms of a toy apartment. Fly through star hoops, reach the kitchen counter, ride the train and choose a track. |
+| [21](https://math-pac.sysop.cat/?stage=21) | The Mystery Room | Hop from the sofa to the projector. Hold ↑ to climb the ladders between shelves. At the top press F to fly a paper plane through the rings and land on the table. |
 
 ## Screenshots
 
@@ -149,6 +150,7 @@ To restore missing MP3 files, run `bash getsound.sh` with Node.js 22.12+ and cur
 | Course registry and progress flags | `modes.js`, `checkpoints.js` |
 | Swiss Grand Tour | `swiss.js`, `swiss-map.js`, `swiss-travel.js`, `swiss-land.js`, `swiss-towns.js`, `swiss-food.js`, `swiss-coaster.js`, `swiss-alpine.js` |
 | Malbork Castle | `malbork.js`, `malbork-route.js`, `malbork-guide.js`, `malbork-land.js`, `malbork-middle.js`, `malbork-high.js`, `malbork-machines.js`, `malbork-vault.js` |
+| The Mystery Room | `mystery.js`, `mystery-art.js` |
 | Toyland Express | `tiny.js`, `tiny-room.js`, `tiny-shapes.js`, `toy-details.js`, `tiny-art.js`, `tiny-rail.js` |
 | River and boat | `hungary.js`, `danube.js`, `aare.js`, `river.js`, `river-logic.js`, `river-land.js` |
 | Monster arena | `monsters.js`, `monster-art.js` |

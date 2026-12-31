@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'La habitación misteriosa',
+  mysteryChoice: 'Biblioteca',
+  mysteryIntro: 'Salta sobre los libros. Mantén ↑ en la escalera. Arriba, pulsa F para volar.',
+  mysteryFly: 'Volar en avión',
+  bookTask: 'Había {0} libros en la estantería. El búho añadió {1} más. ¿Cuántos hay ahora?',
+  roomStarsTask: 'Brillaban {0} estrellas en la habitación. Se apagaron {1}. ¿Cuántas siguen brillando?',
   countingPictures: 'Dibujos para contar',
   tinyRoom: 'Habitación {0}',
   tinyBathroom: 'Baño',

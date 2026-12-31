@@ -12,6 +12,9 @@ const ride = $('ride'),
 const cue = $('action-cue');
 // These pictograms stay the same across languages and keyboard layouts.
 const icons = {
+  plane: `<path fill="#fff9df" d="M2 17 50 3 26 39 20 25Z"/>
+    <path fill="#69ccef" d="M20 25 50 3 14 21 12 36Z"/>
+    <path fill="#355791" d="M12 36 20 25 22 31Z"/>`,
   wings: `<path fill="#79edff" d="M25 29Q22 12 3 6Q2 18 11 22Q9 30 18 32L25 29Z"/>
     <path fill="#fffdf3" d="M25 29Q20 21 9 18Q10 27 16 28Q16 35 25 32Z"/>
     <path fill="#79edff" d="M27 29Q30 12 49 6Q50 18 41 22Q43 30 34 32L27 29Z"/>
@@ -189,7 +192,7 @@ export function updateNavigation(camera, course, p, target, hints, countingPictu
     if (course.waiting) updateSigns(camera, course, hints && countingPictures);
     return guide;
   }
-  if (course.exploring || !hints || !target || course.finished || course.orbitView) return guide;
+  if (course.kind === 'mystery' || course.exploring || !hints || !target || course.finished || course.orbitView) return guide;
   screen.copy(target).project(camera);
   const visible =
     screen.z < 1 && screen.z > -1 && Math.abs(screen.x) < 0.85 && screen.y < 0.71 && screen.y > -0.74;

@@ -38,10 +38,11 @@ const opening = [
   'hungary',
   'malbork',
   'tiny',
+  'mystery',
 ];
 
 export function verifyCampaign(code) {
-  check(stageCount === 500 && new Set(modes).size === 18, 'Campaign size');
+  check(stageCount === 500 && new Set(modes).size === 19, 'Campaign size');
   let previous;
   for (let i = 0; i < stageCount; i++) {
     const plan = stagePlan(i);

@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'Căn phòng bí ẩn',
+  mysteryChoice: 'Thư viện',
+  mysteryIntro: 'Nhảy trên sách. Giữ ↑ ở thang. Lên đỉnh rồi nhấn F để bay.',
+  mysteryFly: 'Bay thôi',
+  bookTask: 'Trên kệ có {0} quyển sách. Cú mèo đặt thêm {1} quyển. Bây giờ có bao nhiêu quyển?',
+  roomStarsTask: 'Trong phòng có {0} ngôi sao sáng. Có {1} ngôi sao tắt. Còn bao nhiêu ngôi sao sáng?',
   countingPictures: 'Hình minh họa để đếm',
   tinyRoom: 'Phòng {0}',
   tinyBathroom: 'Phòng tắm',

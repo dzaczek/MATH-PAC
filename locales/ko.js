@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: '신비한 방',
+  mysteryChoice: '도서관',
+  mysteryIntro: '책 위로 뛰어요. 사다리에서 ↑를 길게 눌러요. 꼭대기에서 F로 날아요.',
+  mysteryFly: '비행기 타기',
+  bookTask: '책꽂이에 책이 {0}권 있었어요. 부엉이가 {1}권을 더 놓았어요. 지금 몇 권일까요?',
+  roomStarsTask: '방에 별 {0}개가 빛났어요. {1}개가 꺼졌어요. 아직 빛나는 별은 몇 개일까요?',
   countingPictures: '수 세기 그림',
   tinyRoom: '방 {0}',
   tinyBathroom: '욕실',

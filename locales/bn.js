@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'রহস্যময় ঘর',
+  mysteryChoice: 'লাইব্রেরি',
+  mysteryIntro: 'বইয়ের ওপর লাফাও। মইয়ের কাছে ↑ ধরে রাখো। ওপরে উঠে F দিয়ে ওড়ো।',
+  mysteryFly: 'বিমান ওড়াও',
+  bookTask: 'তাকে {0}টি বই ছিল। পেঁচা আরও {1}টি রাখল। এখন কটি বই আছে?',
+  roomStarsTask: 'ঘরে {0}টি তারা জ্বলছিল। {1}টি নিভে গেল। কটি এখনও জ্বলছে?',
   countingPictures: 'গোনার জন্য ছবি',
   tinyRoom: 'ঘর {0}',
   tinyBathroom: 'গোসলখানা',

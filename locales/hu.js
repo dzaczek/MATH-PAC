@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: 'A titokzatos szoba',
+  mysteryChoice: 'Könyvtár',
+  mysteryIntro: 'Ugrálj a könyveken. A létránál tartsd lenyomva a ↑ gombot. Fent az F indítja a gépet.',
+  mysteryFly: 'Felszállás',
+  bookTask: 'A polcon {0} könyv volt. A bagoly még {1} könyvet tett oda. Hány van most a polcon?',
+  roomStarsTask: 'A szobában {0} csillag fénylett. Ebből {1} kialudt. Hány világít még?',
   countingPictures: 'Képek a számoláshoz',
   tinyRoom: '{0}. szoba',
   tinyBathroom: 'Fürdőszoba',

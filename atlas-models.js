@@ -1,6 +1,7 @@
 // Each miniature is assembled from shared atlas primitives. The slot changes
 // accent colours so two excursions of the same kind can share a page.
 export const bases = {
+  mystery: [0x9862ee, 0x563980],
   tiny: [0xffc867, 0x964271],
   malbork: [0x93d86a, 0x7d4630],
   hungary: [0x33c8eb, 0x3271b5],
@@ -39,6 +40,22 @@ export function excursion(put, mode, i) {
     put('disc', x, y, z + Math.sign(z) * 0.11, r * 0.52, 0.24, r * 0.52, gold).rotation.x = Math.PI / 2;
   }
   switch (mode) {
+    case 'mystery':
+      [0x177e93, red, 0x6053ca].forEach((c, j) => {
+        const y = 0.28 + j * 0.42, x = j === 1 ? -0.16 : 0.1;
+        box(x, y, 0, 1.9, 0.35, 1.15, cream);
+        for (const dy of [-0.18, 0.18]) box(x, y + dy, 0, 2.06, 0.08, 1.24, c);
+        box(x - 0.95, y, 0, 0.19, 0.4, 1.24, c);
+        box(x + 0.57, y, 0.6, 0.21, 0.42, 0.05, gold);
+      });
+      sphere(0, 1.64, 0, 1.2, 1.07, 0.78, 0xa35839);
+      for (const s of [-1, 1]) {
+        sphere(s * 0.25, 1.68, 0.32, 0.53, 0.53, 0.19, cream);
+        sphere(s * 0.25, 1.68, 0.42, 0.24, 0.27, 0.12, dark);
+        put('cone', s * 0.39, 2.05, 0, 0.33, 0.4, 0.33, 0xa35839, -s * 0.4);
+      }
+      box(0, 1.49, 0.46, 0.18, 0.18, 0.12, gold, Math.PI / 4);
+      return true;
     case 'tiny':
       box(0, 0.63, -0.3, 2.25, 1, 0.6, 0xab54a5);
       box(0, 0.38, 0.25, 2.25, 0.48, 1.15, 0xf45c90);

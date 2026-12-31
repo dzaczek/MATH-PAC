@@ -232,9 +232,11 @@ const storyIcons = {
   torch: '🔥',
   ore: '💎',
   lantern: '💡',
+  book: '📕',
+  roomStars: '⭐',
 };
 export function journeyTask(index, kind) {
-  const plus = ['crane', 'tunnel', 'fan', 'loops', 'flight', 'wings', 'lock', 'torch', 'ore'].includes(
+  const plus = ['crane', 'tunnel', 'fan', 'loops', 'flight', 'wings', 'lock', 'torch', 'ore', 'book'].includes(
     kind,
   );
   const seed = index + Object.keys(storyIcons).indexOf(kind);

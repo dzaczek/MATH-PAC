@@ -1,4 +1,10 @@
 export default {
+  mysteryTitle: '神秘房间',
+  mysteryChoice: '图书室',
+  mysteryIntro: '跳上书本，在梯子旁按住 ↑。爬到顶后按 F 起飞。',
+  mysteryFly: '乘飞机',
+  bookTask: '书架上有 {0} 本书。猫头鹰又放了 {1} 本。现在有几本书？',
+  roomStarsTask: '房间里有 {0} 颗星星在发光。熄灭了 {1} 颗。还有几颗在发光？',
   countingPictures: '数数用的图片',
   tinyRoom: '房间 {0}',
   tinyBathroom: '浴室',
